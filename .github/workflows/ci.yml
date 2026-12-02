@@ -40,6 +40,9 @@ jobs:
       - name: Core tests
         run: pnpm test:core
 
+      - name: Package type-resolution tests
+        run: pnpm test:types
+
       - name: Build registry assets
         run: pnpm registry:build
 
