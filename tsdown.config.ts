@@ -13,9 +13,7 @@ export default defineConfig({
   treeshake: true,
   minify: false,
   platform: 'neutral',
-  // @ts-expect-error - exports is valid in tsdown 0.3.1 but types may be outdated
-  exports: {
-    all: true,
+  deps: {
+    neverBundle: ['react', 'react-dom', 'echarts'],
   },
-  external: ['react', 'react-dom', 'echarts'],
 })

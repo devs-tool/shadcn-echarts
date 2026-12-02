@@ -8,7 +8,7 @@ This repository is intentionally focused: it exists to provide a minimal, reliab
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 22.18+ or 24.11+ (Node 24 LTS recommended)
 - pnpm 10+
 - Git
 

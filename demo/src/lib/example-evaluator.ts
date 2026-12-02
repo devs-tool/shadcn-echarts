@@ -734,7 +734,7 @@ export async function evaluateExampleOption(
   }
 
   const scriptSource = await scriptResponse.text();
-  const echartsProxy = { ...echarts, init: () => mockChart } as typeof echarts;
+  const echartsProxy = { ...echarts, init: () => mockChart } as unknown as typeof echarts;
   const documentStub = createDocumentShim();
   const windowStub: Record<string, unknown> = {
     addEventListener: () => undefined,

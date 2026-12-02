@@ -135,8 +135,8 @@ import 'echarts-gl'
 
 ### Requirements
 
-- Node.js 18+
-- pnpm 9+
+- Node.js 22.18+ or 24.11+ (Node 24 LTS recommended for local builds; runtime package supports Node 20+)
+- pnpm 10+
 
 ### Setup
 
