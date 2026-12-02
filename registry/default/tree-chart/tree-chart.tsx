@@ -1,11 +1,45 @@
-"use client"
+/**
+ * Tree Chart component
+ */
 
-import React from "react"
-import { TreeChart } from "@devstool/shadcn-echarts"
-import type { TreeChartProps } from "@devstool/shadcn-echarts"
+'use client'
 
-export type { TreeChartProps }
+import * as echarts from 'echarts/core'
+import { TreeChart } from 'echarts/charts'
+import {
+  TitleComponent,
+  TooltipComponent,
+  LegendComponent,
+  DatasetComponent,
+} from 'echarts/components'
+import { LabelLayout, UniversalTransition } from 'echarts/features'
+import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
+import { Chart, type ChartProps } from '@/components/charts/chart'
+import type { TreeChartOption } from '@/lib/shadcn-echarts/core/types'
 
-export function TreeChartComponent(props: TreeChartProps) {
-  return <TreeChart {...props} />
+// Register required components synchronously at module load
+let registered = false
+if (!registered) {
+  echarts.use([
+    TreeChart,
+    TitleComponent,
+    TooltipComponent,
+    LegendComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+    SVGRenderer,
+  ])
+  registered = true
 }
+
+export interface TreeChartProps extends Omit<ChartProps, 'option'> {
+  option: TreeChartOption
+}
+
+export function TreeChartComponent(props: TreeChartProps): React.JSX.Element {
+  return <Chart {...props} />
+}
+
+export { TreeChartComponent as TreeChart }

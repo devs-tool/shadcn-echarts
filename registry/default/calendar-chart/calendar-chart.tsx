@@ -1,11 +1,47 @@
-"use client"
+/**
+ * Calendar Chart component
+ */
 
-import React from "react"
-import { CalendarChart } from "@devstool/shadcn-echarts"
-import type { CalendarChartProps } from "@devstool/shadcn-echarts"
+'use client'
 
-export type { CalendarChartProps }
+import * as echarts from 'echarts/core'
+import { HeatmapChart } from 'echarts/charts'
+import {
+  TitleComponent,
+  TooltipComponent,
+  CalendarComponent,
+  VisualMapComponent,
+  DatasetComponent,
+} from 'echarts/components'
+import { LabelLayout, UniversalTransition } from 'echarts/features'
+import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
+import { Chart, type ChartProps } from '@/components/charts/chart'
+import type { CalendarChartOption } from '@/lib/shadcn-echarts/core/types'
 
-export function CalendarChartComponent(props: CalendarChartProps) {
-  return <CalendarChart {...props} />
+// Register required components synchronously at module load
+let registered = false
+if (!registered) {
+  echarts.use([
+    HeatmapChart,
+    TitleComponent,
+    TooltipComponent,
+    CalendarComponent,
+    VisualMapComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+    SVGRenderer,
+  ])
+  registered = true
 }
+
+export interface CalendarChartProps extends Omit<ChartProps, 'option'> {
+  option: CalendarChartOption
+}
+
+export function CalendarChartComponent(props: CalendarChartProps): React.JSX.Element {
+  return <Chart {...props} />
+}
+
+export { CalendarChartComponent as CalendarChart }

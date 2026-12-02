@@ -26,7 +26,7 @@ export function oklchToHex(value: string): string {
 
   try {
     const parsed = parse(input)
-    return parsed ? formatHex(parsed) : '#000000'
+    return (parsed ? formatHex(parsed) : undefined) ?? '#000000'
   } catch {
     return '#000000'
   }

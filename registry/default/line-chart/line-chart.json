@@ -3,12 +3,18 @@
   "name": "line-chart",
   "type": "registry:component",
   "title": "Line Chart",
-  "description": "A line chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
-  "dependencies": ["@devstool/shadcn-echarts", "echarts@^6.0.0", "react@>=18.0.0"],
+  "description": "Line Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
+  "dependencies": [
+    "echarts@^6.0.0"
+  ],
+  "registryDependencies": [
+    "devs-tool/shadcn-echarts/chart"
+  ],
   "files": [
     {
       "path": "registry/default/line-chart/line-chart.tsx",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/charts/line-chart.tsx"
     }
   ]
 }

@@ -1,11 +1,47 @@
-"use client"
+/**
+ * Map Chart component
+ */
 
-import React from "react"
-import { MapChart } from "@devstool/shadcn-echarts"
-import type { MapChartProps } from "@devstool/shadcn-echarts"
+'use client'
 
-export type { MapChartProps }
+import * as echarts from 'echarts/core'
+import { MapChart } from 'echarts/charts'
+import {
+  TitleComponent,
+  TooltipComponent,
+  LegendComponent,
+  GeoComponent,
+  DatasetComponent,
+} from 'echarts/components'
+import { LabelLayout, UniversalTransition } from 'echarts/features'
+import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
+import { Chart, type ChartProps } from '@/components/charts/chart'
+import type { MapChartOption } from '@/lib/shadcn-echarts/core/types'
 
-export function MapChartComponent(props: MapChartProps) {
-  return <MapChart {...props} />
+// Register required components synchronously at module load
+let registered = false
+if (!registered) {
+  echarts.use([
+    MapChart,
+    TitleComponent,
+    TooltipComponent,
+    LegendComponent,
+    GeoComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+    SVGRenderer,
+  ])
+  registered = true
 }
+
+export interface MapChartProps extends Omit<ChartProps, 'option'> {
+  option: MapChartOption
+}
+
+export function MapChartComponent(props: MapChartProps): React.JSX.Element {
+  return <Chart {...props} />
+}
+
+export { MapChartComponent as MapChart }

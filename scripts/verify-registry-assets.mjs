@@ -35,6 +35,8 @@ if (!Array.isArray(registry.items)) {
 }
 
 const missing = [];
+const invalid = [];
+
 for (const item of registry.items) {
   const itemName = item?.name;
   if (!itemName || typeof itemName !== "string") {
@@ -45,6 +47,26 @@ for (const item of registry.items) {
   const itemPath = join(registryOutputDir, `${itemName}.json`);
   if (!existsSync(itemPath)) {
     missing.push(itemName);
+    continue;
+  }
+
+  const built = JSON.parse(readFileSync(itemPath, "utf8"));
+  const deps = Array.isArray(built.dependencies) ? built.dependencies : [];
+  if (deps.some((dep) => dep === "@devstool/shadcn-echarts" || dep.startsWith("@devstool/shadcn-echarts@"))) {
+    invalid.push(`${itemName}: must not depend on @devstool/shadcn-echarts`);
+  }
+
+  const files = Array.isArray(built.files) ? built.files : [];
+  if (files.length === 0) {
+    invalid.push(`${itemName}: missing files`);
+  }
+  const pkgImportRe = /(?:from|import|require)\s*\(?\s*['"]@devstool\/shadcn-echarts(?:\/[^'"]*)?['"]/;
+  for (const file of files) {
+    if (!file?.content || typeof file.content !== "string") {
+      invalid.push(`${itemName}: empty content for ${file?.path ?? "<unknown>"}`);
+    } else if (pkgImportRe.test(file.content)) {
+      invalid.push(`${itemName}: ${file.path} must not import @devstool/shadcn-echarts`);
+    }
   }
 }
 
@@ -54,4 +76,8 @@ if (missing.length > 0) {
   );
 }
 
-console.log(`✅ Registry assets verified (${registry.items.length} items).`);
+if (invalid.length > 0) {
+  fail(`Invalid built registry items:\n- ${invalid.join("\n- ")}`);
+}
+
+console.log(`✅ Registry assets verified (${registry.items.length} standalone items).`);

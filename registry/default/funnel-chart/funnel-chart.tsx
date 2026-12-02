@@ -1,11 +1,45 @@
-"use client"
+/**
+ * Funnel Chart component
+ */
 
-import React from "react"
-import { FunnelChart } from "@devstool/shadcn-echarts"
-import type { FunnelChartProps } from "@devstool/shadcn-echarts"
+'use client'
 
-export type { FunnelChartProps }
+import * as echarts from 'echarts/core'
+import { FunnelChart } from 'echarts/charts'
+import {
+  TitleComponent,
+  TooltipComponent,
+  LegendComponent,
+  DatasetComponent,
+} from 'echarts/components'
+import { LabelLayout, UniversalTransition } from 'echarts/features'
+import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
+import { Chart, type ChartProps } from '@/components/charts/chart'
+import type { FunnelChartOption } from '@/lib/shadcn-echarts/core/types'
 
-export function FunnelChartComponent(props: FunnelChartProps) {
-  return <FunnelChart {...props} />
+// Register required components synchronously at module load
+let registered = false
+if (!registered) {
+  echarts.use([
+    FunnelChart,
+    TitleComponent,
+    TooltipComponent,
+    LegendComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+    SVGRenderer,
+  ])
+  registered = true
 }
+
+export interface FunnelChartProps extends Omit<ChartProps, 'option'> {
+  option: FunnelChartOption
+}
+
+export function FunnelChartComponent(props: FunnelChartProps): React.JSX.Element {
+  return <Chart {...props} />
+}
+
+export { FunnelChartComponent as FunnelChart }

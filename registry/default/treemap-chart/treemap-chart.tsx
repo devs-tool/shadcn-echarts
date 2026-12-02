@@ -1,11 +1,45 @@
-"use client"
+/**
+ * Treemap Chart component
+ */
 
-import React from "react"
-import { TreemapChart } from "@devstool/shadcn-echarts"
-import type { TreemapChartProps } from "@devstool/shadcn-echarts"
+'use client'
 
-export type { TreemapChartProps }
+import * as echarts from 'echarts/core'
+import { TreemapChart } from 'echarts/charts'
+import {
+  TitleComponent,
+  TooltipComponent,
+  LegendComponent,
+  DatasetComponent,
+} from 'echarts/components'
+import { LabelLayout, UniversalTransition } from 'echarts/features'
+import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
+import { Chart, type ChartProps } from '@/components/charts/chart'
+import type { TreemapChartOption } from '@/lib/shadcn-echarts/core/types'
 
-export function TreemapChartComponent(props: TreemapChartProps) {
-  return <TreemapChart {...props} />
+// Register required components synchronously at module load
+let registered = false
+if (!registered) {
+  echarts.use([
+    TreemapChart,
+    TitleComponent,
+    TooltipComponent,
+    LegendComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+    SVGRenderer,
+  ])
+  registered = true
 }
+
+export interface TreemapChartProps extends Omit<ChartProps, 'option'> {
+  option: TreemapChartOption
+}
+
+export function TreemapChartComponent(props: TreemapChartProps): React.JSX.Element {
+  return <Chart {...props} />
+}
+
+export { TreemapChartComponent as TreemapChart }

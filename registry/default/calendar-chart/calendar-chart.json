@@ -5,14 +5,16 @@
   "title": "Calendar Chart",
   "description": "Calendar Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
   "dependencies": [
-    "@devstool/shadcn-echarts",
-    "echarts@^6.0.0",
-    "react@>=18.0.0"
+    "echarts@^6.0.0"
+  ],
+  "registryDependencies": [
+    "devs-tool/shadcn-echarts/chart"
   ],
   "files": [
     {
       "path": "registry/default/calendar-chart/calendar-chart.tsx",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/charts/calendar-chart.tsx"
     }
   ]
 }

@@ -3,16 +3,19 @@
   "name": "lines-gl-chart",
   "type": "registry:component",
   "title": "Lines GL Chart",
-  "description": "Lines GL Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
+  "description": "Lines GL Chart component built with Apache ECharts and echarts-gl, styled to match shadcn/ui's design language with automatic dark/light mode support.",
   "dependencies": [
-    "@devstool/shadcn-echarts",
     "echarts@^6.0.0",
-    "react@>=18.0.0"
+    "echarts-gl@^2.1.0"
+  ],
+  "registryDependencies": [
+    "devs-tool/shadcn-echarts/chart"
   ],
   "files": [
     {
       "path": "registry/default/lines-gl-chart/lines-gl-chart.tsx",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/charts/lines-gl-chart.tsx"
     }
   ]
 }

@@ -1,11 +1,44 @@
-"use client"
+/**
+ * Lines GL Chart component (WebGL-based)
+ */
 
-import React from "react"
-import { LinesGLChart } from "@devstool/shadcn-echarts"
-import type { LinesGLChartProps } from "@devstool/shadcn-echarts"
+'use client'
 
-export type { LinesGLChartProps }
+import * as echarts from 'echarts/core'
+import {
+  TitleComponent,
+  TooltipComponent,
+  GeoComponent,
+  LegendComponent,
+  DatasetComponent,
+} from 'echarts/components'
+import { LabelLayout, UniversalTransition } from 'echarts/features'
+import { CanvasRenderer } from 'echarts/renderers'
+import { Chart, type ChartProps } from '@/components/charts/chart'
+import type { LinesGLChartOption } from '@/lib/shadcn-echarts/core/types'
 
-export function LinesGLChartComponent(props: LinesGLChartProps) {
-  return <LinesGLChart {...props} />
+// Register required components synchronously at module load
+let registered = false
+if (!registered) {
+  echarts.use([
+    TitleComponent,
+    TooltipComponent,
+    GeoComponent,
+    LegendComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+  ])
+  registered = true
 }
+
+export interface LinesGLChartProps extends Omit<ChartProps, 'option'> {
+  option: LinesGLChartOption
+}
+
+export function LinesGLChartComponent(props: LinesGLChartProps): React.JSX.Element {
+  return <Chart {...props} />
+}
+
+export { LinesGLChartComponent as LinesGLChart }

@@ -80,7 +80,7 @@ export function resolveColor(value: string, options?: ResolveColorOptions): stri
   try {
     const parsed = parse(input)
     if (parsed) {
-      return formatRgb(parsed)
+      return formatRgb(parsed) ?? fallback
     }
   } catch {
     // ignore

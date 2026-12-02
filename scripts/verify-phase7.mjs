@@ -178,19 +178,26 @@ function verifyRegistryItem(chartName) {
   }
   
   // Verify registry JSON structure
-  const requiredFields = ['name', 'type', 'title', 'description', 'dependencies', 'files']
+  const requiredFields = ['name', 'type', 'title', 'description', 'dependencies', 'registryDependencies', 'files']
   for (const field of requiredFields) {
     if (!(field in registryJson)) {
       return { success: false, error: `Missing field in registry JSON: ${field}` }
     }
   }
-  
-  // Verify registry TSX imports from @devstool/shadcn-echarts
-  const registryTsxContent = readFileSync(registryTsxPath, 'utf-8')
-  if (!registryTsxContent.includes('@devstool/shadcn-echarts')) {
-    return { success: false, error: `Registry TSX doesn't import from @devstool/shadcn-echarts` }
+
+  if (registryJson.dependencies.some((dep) => dep === '@devstool/shadcn-echarts' || dep.startsWith('@devstool/shadcn-echarts@'))) {
+    return { success: false, error: `Registry JSON must not depend on @devstool/shadcn-echarts` }
   }
-  
+
+  // Verify registry TSX is standalone copy-and-own source (no npm wrapper import)
+  const registryTsxContent = readFileSync(registryTsxPath, 'utf-8')
+  if (/(?:from|import|require)\s*\(?\s*['"]@devstool\/shadcn-echarts(?:\/[^'"]*)?['"]/.test(registryTsxContent)) {
+    return { success: false, error: `Registry TSX must not import @devstool/shadcn-echarts` }
+  }
+  if (!registryTsxContent.includes("from '@/components/charts/chart'")) {
+    return { success: false, error: `Registry TSX missing base chart import` }
+  }
+
   return { success: true }
 }
 
@@ -239,7 +246,7 @@ function verifyRegistryJson() {
   }
   
   const registryItems = registryJson.items.map(item => item.name)
-  const missing = ALL_CHARTS.filter(chart => !registryItems.includes(chart))
+  const missing = ['chart', ...ALL_CHARTS].filter(item => !registryItems.includes(item))
   
   if (missing.length > 0) {
     return { success: false, error: `Missing registry items: ${missing.join(', ')}` }
