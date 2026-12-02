@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createRequire } from 'node:module'
 import {
   mkdirSync,
   mkdtempSync,
@@ -19,12 +20,9 @@ import { fileURLToPath } from 'node:url'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const rootDir = resolve(__dirname, '..')
 const distDir = join(rootDir, 'dist')
-const tscBin = join(
-  rootDir,
-  'node_modules',
-  '.bin',
-  process.platform === 'win32' ? 'tsc.cmd' : 'tsc',
-)
+const require = createRequire(import.meta.url)
+const tscScript = require.resolve('typescript/bin/tsc')
+const dirSymlinkType = process.platform === 'win32' ? 'junction' : 'dir'
 
 function collectDeclarationFiles(dir, files = []) {
   for (const entry of readdirSync(dir)) {
@@ -45,21 +43,21 @@ function withConsumerProject(fn) {
     mkdirSync(join(nmDir, '@devstool'), { recursive: true })
     mkdirSync(join(nmDir, '@types'), { recursive: true })
 
-    symlinkSync(rootDir, join(nmDir, '@devstool', 'shadcn-echarts'), 'dir')
+    symlinkSync(rootDir, join(nmDir, '@devstool', 'shadcn-echarts'), dirSymlinkType)
     symlinkSync(
       realpathSync(join(rootDir, 'node_modules', 'echarts')),
       join(nmDir, 'echarts'),
-      'dir',
+      dirSymlinkType,
     )
     symlinkSync(
       realpathSync(join(rootDir, 'node_modules', 'react')),
       join(nmDir, 'react'),
-      'dir',
+      dirSymlinkType,
     )
     symlinkSync(
       realpathSync(join(rootDir, 'node_modules', '@types', 'react')),
       join(nmDir, '@types', 'react'),
-      'dir',
+      dirSymlinkType,
     )
 
     writeFileSync(
@@ -95,7 +93,7 @@ function withConsumerProject(fn) {
 function runTsc(workDir, tsconfig) {
   writeFileSync(join(workDir, 'tsconfig.json'), JSON.stringify(tsconfig, null, 2))
   try {
-    execFileSync(tscBin, ['-p', workDir], { encoding: 'utf8', stdio: 'pipe' })
+    execFileSync(process.execPath, [tscScript, '-p', workDir], { encoding: 'utf8', stdio: 'pipe' })
   } catch (error) {
     const stdout = error?.stdout ? String(error.stdout) : ''
     const stderr = error?.stderr ? String(error.stderr) : ''
