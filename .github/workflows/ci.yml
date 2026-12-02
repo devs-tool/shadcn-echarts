@@ -22,7 +22,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: Install dependencies
@@ -37,14 +37,23 @@ jobs:
       - name: Build package
         run: pnpm build
 
+      - name: Core tests
+        run: pnpm test:core
+
       - name: Build registry assets
         run: pnpm registry:build
 
       - name: Verify registry assets
         run: pnpm registry:verify
 
+      - name: Lint docs app
+        run: pnpm -C apps/www lint
+
       - name: Build docs app
         run: pnpm -C apps/www build
+
+      - name: Build demo app
+        run: pnpm -C demo build
 
       - name: Verification suite (without visual baseline)
         run: pnpm verify
