@@ -18,22 +18,24 @@ import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
 import { Chart, type ChartProps } from '@/components/charts/chart'
 import type { AreaChartOption } from '@/lib/shadcn-echarts/core/types'
 
-// Register required components synchronously at module load
+// Lazily register required ECharts components on first render (side-effect-free module)
 let registered = false
-if (!registered) {
-  echarts.use([
-    LineChart,
-    TitleComponent,
-    TooltipComponent,
-    GridComponent,
-    LegendComponent,
-    DatasetComponent,
-    LabelLayout,
-    UniversalTransition,
-    CanvasRenderer,
-    SVGRenderer,
-  ])
-  registered = true
+function registerChart(): void {
+  if (!registered) {
+    echarts.use([
+      LineChart,
+      TitleComponent,
+      TooltipComponent,
+      GridComponent,
+      LegendComponent,
+      DatasetComponent,
+      LabelLayout,
+      UniversalTransition,
+      CanvasRenderer,
+      SVGRenderer,
+    ])
+    registered = true
+  }
 }
 
 export interface AreaChartProps extends Omit<ChartProps, 'option'> {
@@ -41,6 +43,7 @@ export interface AreaChartProps extends Omit<ChartProps, 'option'> {
 }
 
 export function AreaChartComponent(props: AreaChartProps): React.JSX.Element {
+  registerChart()
   return <Chart {...props} />
 }
 

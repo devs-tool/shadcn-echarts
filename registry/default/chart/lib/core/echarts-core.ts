@@ -9,67 +9,50 @@ import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
 import {
   AriaComponent,
   AxisPointerComponent,
-  BrushComponent,
-  CalendarComponent,
   DataZoomComponent,
   DataZoomInsideComponent,
   DataZoomSliderComponent,
   DatasetComponent,
-  GeoComponent,
   GraphicComponent,
   GridComponent,
   LegendComponent,
   MarkAreaComponent,
   MarkLineComponent,
   MarkPointComponent,
-  MatrixComponent,
-  ParallelComponent,
-  PolarComponent,
-  RadarComponent,
-  SingleAxisComponent,
-  TimelineComponent,
   TitleComponent,
   ToolboxComponent,
   TooltipComponent,
   TransformComponent,
-  VisualMapComponent,
 } from 'echarts/components'
 import type { EChartsCoreOption, EChartsType } from 'echarts/core'
 
-// Ensure renderer and shared components are always registered.
+// Lazily register renderers and shared core components on first chart init
+// so importing this module has zero top-level side effects (tree-shakeable).
 let baseRegistered = false
-if (!baseRegistered) {
-  echarts.use([
-    CanvasRenderer,
-    SVGRenderer,
-    AriaComponent,
-    AxisPointerComponent,
-    BrushComponent,
-    CalendarComponent,
-    DataZoomComponent,
-    DataZoomInsideComponent,
-    DataZoomSliderComponent,
-    DatasetComponent,
-    GeoComponent,
-    GraphicComponent,
-    GridComponent,
-    LegendComponent,
-    MarkAreaComponent,
-    MarkLineComponent,
-    MarkPointComponent,
-    MatrixComponent,
-    ParallelComponent,
-    PolarComponent,
-    RadarComponent,
-    SingleAxisComponent,
-    TimelineComponent,
-    TitleComponent,
-    ToolboxComponent,
-    TooltipComponent,
-    TransformComponent,
-    VisualMapComponent,
-  ])
-  baseRegistered = true
+function ensureBaseRegistered(): void {
+  if (!baseRegistered) {
+    echarts.use([
+      CanvasRenderer,
+      SVGRenderer,
+      AriaComponent,
+      AxisPointerComponent,
+      DataZoomComponent,
+      DataZoomInsideComponent,
+      DataZoomSliderComponent,
+      DatasetComponent,
+      GraphicComponent,
+      GridComponent,
+      LegendComponent,
+      MarkAreaComponent,
+      MarkLineComponent,
+      MarkPointComponent,
+      TitleComponent,
+      ToolboxComponent,
+      TooltipComponent,
+      TransformComponent,
+    ])
+    baseRegistered = true
+  }
 }
 
 /**
@@ -107,6 +90,7 @@ export function initChart(
   theme?: string | object,
   opts?: InitOptions
 ): EChartsType {
+  ensureBaseRegistered()
   const options = {
     renderer: opts?.renderer || 'canvas',
     ssr: opts?.ssr || false,

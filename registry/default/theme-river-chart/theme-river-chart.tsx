@@ -18,22 +18,24 @@ import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
 import { Chart, type ChartProps } from '@/components/charts/chart'
 import type { ThemeRiverChartOption } from '@/lib/shadcn-echarts/core/types'
 
-// Register required components synchronously at module load
+// Lazily register required ECharts components on first render (side-effect-free module)
 let registered = false
-if (!registered) {
-  echarts.use([
-    ThemeRiverChart,
-    TitleComponent,
-    TooltipComponent,
-    LegendComponent,
-    SingleAxisComponent,
-    DatasetComponent,
-    LabelLayout,
-    UniversalTransition,
-    CanvasRenderer,
-    SVGRenderer,
-  ])
-  registered = true
+function registerChart(): void {
+  if (!registered) {
+    echarts.use([
+      ThemeRiverChart,
+      TitleComponent,
+      TooltipComponent,
+      LegendComponent,
+      SingleAxisComponent,
+      DatasetComponent,
+      LabelLayout,
+      UniversalTransition,
+      CanvasRenderer,
+      SVGRenderer,
+    ])
+    registered = true
+  }
 }
 
 export interface ThemeRiverChartProps extends Omit<ChartProps, 'option'> {
@@ -41,6 +43,7 @@ export interface ThemeRiverChartProps extends Omit<ChartProps, 'option'> {
 }
 
 export function ThemeRiverChartComponent(props: ThemeRiverChartProps): React.JSX.Element {
+  registerChart()
   return <Chart {...props} />
 }
 

@@ -18,22 +18,24 @@ import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
 import { Chart, type ChartProps } from '../../chart'
 import type { BoxplotChartOption } from '../../../core/types'
 
-// Register required components synchronously at module load
+// Lazily register required ECharts components on first render (side-effect-free module)
 let registered = false
-if (!registered) {
-  echarts.use([
-    BoxplotChart,
-    TitleComponent,
-    TooltipComponent,
-    GridComponent,
-    LegendComponent,
-    DatasetComponent,
-    LabelLayout,
-    UniversalTransition,
-    CanvasRenderer,
-    SVGRenderer,
-  ])
-  registered = true
+function registerChart(): void {
+  if (!registered) {
+    echarts.use([
+      BoxplotChart,
+      TitleComponent,
+      TooltipComponent,
+      GridComponent,
+      LegendComponent,
+      DatasetComponent,
+      LabelLayout,
+      UniversalTransition,
+      CanvasRenderer,
+      SVGRenderer,
+    ])
+    registered = true
+  }
 }
 
 export interface BoxplotChartProps extends Omit<ChartProps, 'option'> {
@@ -41,5 +43,6 @@ export interface BoxplotChartProps extends Omit<ChartProps, 'option'> {
 }
 
 export function BoxplotChartComponent(props: BoxplotChartProps): React.JSX.Element {
+  registerChart()
   return <Chart {...props} />
 }

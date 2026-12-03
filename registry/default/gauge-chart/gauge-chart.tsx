@@ -17,21 +17,23 @@ import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
 import { Chart, type ChartProps } from '@/components/charts/chart'
 import type { GaugeChartOption } from '@/lib/shadcn-echarts/core/types'
 
-// Register required components synchronously at module load
+// Lazily register required ECharts components on first render (side-effect-free module)
 let registered = false
-if (!registered) {
-  echarts.use([
-    GaugeChart,
-    TitleComponent,
-    TooltipComponent,
-    LegendComponent,
-    DatasetComponent,
-    LabelLayout,
-    UniversalTransition,
-    CanvasRenderer,
-    SVGRenderer,
-  ])
-  registered = true
+function registerChart(): void {
+  if (!registered) {
+    echarts.use([
+      GaugeChart,
+      TitleComponent,
+      TooltipComponent,
+      LegendComponent,
+      DatasetComponent,
+      LabelLayout,
+      UniversalTransition,
+      CanvasRenderer,
+      SVGRenderer,
+    ])
+    registered = true
+  }
 }
 
 export interface GaugeChartProps extends Omit<ChartProps, 'option'> {
@@ -39,6 +41,7 @@ export interface GaugeChartProps extends Omit<ChartProps, 'option'> {
 }
 
 export function GaugeChartComponent(props: GaugeChartProps): React.JSX.Element {
+  registerChart()
   return <Chart {...props} />
 }
 

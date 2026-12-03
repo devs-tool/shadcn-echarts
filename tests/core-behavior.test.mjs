@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import * as echarts from 'echarts/core'
+import { BarChart as EChartsBarChart } from 'echarts/charts'
+import { GridComponent } from 'echarts/components'
 import {
   applyMinimalPreset,
   buildEChartsTheme,
@@ -413,6 +416,7 @@ test('minimal preset applies type-specific emphasis.focus, category yAxis splitL
 })
 
 test('renderToSVGString renders SVG and respects animation: false', () => {
+  echarts.use([EChartsBarChart, GridComponent])
   const svg = renderToSVGString(
     {
       xAxis: { type: 'category', data: ['A', 'B'] },
