@@ -1,22 +1,109 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "shadcn-echarts",
-  "homepage": "https://shadcn-echarts.devstool.dev",
+  "homepage": "https://github.com/devs-tool/shadcn-echarts",
   "items": [
+    {
+      "name": "chart",
+      "type": "registry:block",
+      "title": "Chart",
+      "description": "Base Apache ECharts Chart component, ChartProvider, shadcn/ui theme sync, minimal preset, and useEChartsTheme hook.",
+      "dependencies": [
+        "echarts@^6.0.0",
+        "culori@^4.0.2"
+      ],
+      "devDependencies": [
+        "@types/culori@^4.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/default/chart/chart.tsx",
+          "type": "registry:component",
+          "target": "@components/charts/chart.tsx"
+        },
+        {
+          "path": "registry/default/chart/chart-provider.tsx",
+          "type": "registry:component",
+          "target": "@components/charts/chart-provider.tsx"
+        },
+        {
+          "path": "registry/default/chart/lib/core/echarts-core.ts",
+          "type": "registry:lib",
+          "target": "@lib/shadcn-echarts/core/echarts-core.ts"
+        },
+        {
+          "path": "registry/default/chart/lib/core/types.ts",
+          "type": "registry:lib",
+          "target": "@lib/shadcn-echarts/core/types.ts"
+        },
+        {
+          "path": "registry/default/chart/lib/core/ssr.ts",
+          "type": "registry:lib",
+          "target": "@lib/shadcn-echarts/core/ssr.ts"
+        },
+        {
+          "path": "registry/default/chart/lib/themes/types.ts",
+          "type": "registry:lib",
+          "target": "@lib/shadcn-echarts/themes/types.ts"
+        },
+        {
+          "path": "registry/default/chart/lib/themes/resolveColor.ts",
+          "type": "registry:lib",
+          "target": "@lib/shadcn-echarts/themes/resolveColor.ts"
+        },
+        {
+          "path": "registry/default/chart/lib/themes/resolveOptionColorTokens.ts",
+          "type": "registry:lib",
+          "target": "@lib/shadcn-echarts/themes/resolveOptionColorTokens.ts"
+        },
+        {
+          "path": "registry/default/chart/lib/themes/builder.ts",
+          "type": "registry:lib",
+          "target": "@lib/shadcn-echarts/themes/builder.ts"
+        },
+        {
+          "path": "registry/default/chart/lib/themes/registry.ts",
+          "type": "registry:lib",
+          "target": "@lib/shadcn-echarts/themes/registry.ts"
+        },
+        {
+          "path": "registry/default/chart/lib/themes/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/shadcn-echarts/themes/index.ts"
+        },
+        {
+          "path": "registry/default/chart/lib/presets/minimal.ts",
+          "type": "registry:lib",
+          "target": "@lib/shadcn-echarts/presets/minimal.ts"
+        },
+        {
+          "path": "registry/default/chart/lib/presets/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/shadcn-echarts/presets/index.ts"
+        },
+        {
+          "path": "registry/default/chart/hooks/use-echarts-theme.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-echarts-theme.ts"
+        }
+      ]
+    },
     {
       "name": "area-chart",
       "type": "registry:component",
       "title": "Area Chart",
       "description": "Area Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/area-chart/area-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/area-chart.tsx"
         }
       ]
     },
@@ -24,16 +111,19 @@
       "name": "bar-3d-chart",
       "type": "registry:component",
       "title": "Bar 3D Chart",
-      "description": "Bar 3D Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
+      "description": "Bar 3D Chart component built with Apache ECharts and echarts-gl, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
         "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts-gl@^2.1.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/bar-3d-chart/bar-3d-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/bar-3d-chart.tsx"
         }
       ]
     },
@@ -41,16 +131,18 @@
       "name": "bar-chart",
       "type": "registry:component",
       "title": "Bar Chart",
-      "description": "A bar chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
+      "description": "Bar Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/bar-chart/bar-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/bar-chart.tsx"
         }
       ]
     },
@@ -60,14 +152,16 @@
       "title": "Boxplot Chart",
       "description": "Boxplot Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/boxplot-chart/boxplot-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/boxplot-chart.tsx"
         }
       ]
     },
@@ -77,14 +171,16 @@
       "title": "Calendar Chart",
       "description": "Calendar Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/calendar-chart/calendar-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/calendar-chart.tsx"
         }
       ]
     },
@@ -94,14 +190,16 @@
       "title": "Candlestick Chart",
       "description": "Candlestick Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/candlestick-chart/candlestick-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/candlestick-chart.tsx"
         }
       ]
     },
@@ -111,14 +209,16 @@
       "title": "Chord Chart",
       "description": "Chord Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/chord-chart/chord-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/chord-chart.tsx"
         }
       ]
     },
@@ -128,14 +228,16 @@
       "title": "Custom Chart",
       "description": "Custom Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/custom-chart/custom-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/custom-chart.tsx"
         }
       ]
     },
@@ -145,14 +247,16 @@
       "title": "Funnel Chart",
       "description": "Funnel Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/funnel-chart/funnel-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/funnel-chart.tsx"
         }
       ]
     },
@@ -162,14 +266,16 @@
       "title": "Gauge Chart",
       "description": "Gauge Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/gauge-chart/gauge-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/gauge-chart.tsx"
         }
       ]
     },
@@ -179,14 +285,16 @@
       "title": "Geo Chart",
       "description": "Geo Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/geo-chart/geo-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/geo-chart.tsx"
         }
       ]
     },
@@ -194,16 +302,19 @@
       "name": "globe-3d-chart",
       "type": "registry:component",
       "title": "Globe 3D Chart",
-      "description": "Globe 3D Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
+      "description": "Globe 3D Chart component built with Apache ECharts and echarts-gl, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
         "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts-gl@^2.1.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/globe-3d-chart/globe-3d-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/globe-3d-chart.tsx"
         }
       ]
     },
@@ -213,14 +324,16 @@
       "title": "Graph Chart",
       "description": "Graph Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/graph-chart/graph-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/graph-chart.tsx"
         }
       ]
     },
@@ -228,16 +341,19 @@
       "name": "graph-gl-chart",
       "type": "registry:component",
       "title": "Graph GL Chart",
-      "description": "Graph GL Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
+      "description": "Graph GL Chart component built with Apache ECharts and echarts-gl, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
         "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts-gl@^2.1.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/graph-gl-chart/graph-gl-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/graph-gl-chart.tsx"
         }
       ]
     },
@@ -247,14 +363,16 @@
       "title": "Heatmap Chart",
       "description": "Heatmap Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/heatmap-chart/heatmap-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/heatmap-chart.tsx"
         }
       ]
     },
@@ -262,16 +380,19 @@
       "name": "line-3d-chart",
       "type": "registry:component",
       "title": "Line 3D Chart",
-      "description": "Line 3D Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
+      "description": "Line 3D Chart component built with Apache ECharts and echarts-gl, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
         "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts-gl@^2.1.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/line-3d-chart/line-3d-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/line-3d-chart.tsx"
         }
       ]
     },
@@ -279,16 +400,18 @@
       "name": "line-chart",
       "type": "registry:component",
       "title": "Line Chart",
-      "description": "A line chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
+      "description": "Line Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/line-chart/line-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/line-chart.tsx"
         }
       ]
     },
@@ -296,16 +419,19 @@
       "name": "lines-3d-chart",
       "type": "registry:component",
       "title": "Lines 3D Chart",
-      "description": "Lines 3D Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
+      "description": "Lines 3D Chart component built with Apache ECharts and echarts-gl, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
         "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts-gl@^2.1.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/lines-3d-chart/lines-3d-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/lines-3d-chart.tsx"
         }
       ]
     },
@@ -315,14 +441,16 @@
       "title": "Lines Chart",
       "description": "Lines Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/lines-chart/lines-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/lines-chart.tsx"
         }
       ]
     },
@@ -330,16 +458,19 @@
       "name": "lines-gl-chart",
       "type": "registry:component",
       "title": "Lines GL Chart",
-      "description": "Lines GL Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
+      "description": "Lines GL Chart component built with Apache ECharts and echarts-gl, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
         "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts-gl@^2.1.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/lines-gl-chart/lines-gl-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/lines-gl-chart.tsx"
         }
       ]
     },
@@ -347,16 +478,19 @@
       "name": "map-3d-chart",
       "type": "registry:component",
       "title": "Map 3D Chart",
-      "description": "Map 3D Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
+      "description": "Map 3D Chart component built with Apache ECharts and echarts-gl, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
         "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts-gl@^2.1.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/map-3d-chart/map-3d-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/map-3d-chart.tsx"
         }
       ]
     },
@@ -366,14 +500,16 @@
       "title": "Map Chart",
       "description": "Map Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/map-chart/map-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/map-chart.tsx"
         }
       ]
     },
@@ -383,14 +519,16 @@
       "title": "Matrix Chart",
       "description": "Matrix Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/matrix-chart/matrix-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/matrix-chart.tsx"
         }
       ]
     },
@@ -400,14 +538,16 @@
       "title": "Parallel Chart",
       "description": "Parallel Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/parallel-chart/parallel-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/parallel-chart.tsx"
         }
       ]
     },
@@ -417,14 +557,16 @@
       "title": "Pictorial Bar Chart",
       "description": "Pictorial Bar Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/pictorial-bar-chart/pictorial-bar-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/pictorial-bar-chart.tsx"
         }
       ]
     },
@@ -434,14 +576,16 @@
       "title": "Pie Chart",
       "description": "Pie Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/pie-chart/pie-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/pie-chart.tsx"
         }
       ]
     },
@@ -451,14 +595,16 @@
       "title": "Radar Chart",
       "description": "Radar Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/radar-chart/radar-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/radar-chart.tsx"
         }
       ]
     },
@@ -468,14 +614,16 @@
       "title": "Sankey Chart",
       "description": "Sankey Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/sankey-chart/sankey-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/sankey-chart.tsx"
         }
       ]
     },
@@ -483,16 +631,19 @@
       "name": "scatter-3d-chart",
       "type": "registry:component",
       "title": "Scatter 3D Chart",
-      "description": "Scatter 3D Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
+      "description": "Scatter 3D Chart component built with Apache ECharts and echarts-gl, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
         "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts-gl@^2.1.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/scatter-3d-chart/scatter-3d-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/scatter-3d-chart.tsx"
         }
       ]
     },
@@ -502,14 +653,16 @@
       "title": "Scatter Chart",
       "description": "Scatter Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/scatter-chart/scatter-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/scatter-chart.tsx"
         }
       ]
     },
@@ -517,16 +670,19 @@
       "name": "scatter-gl-chart",
       "type": "registry:component",
       "title": "Scatter GL Chart",
-      "description": "Scatter GL Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
+      "description": "Scatter GL Chart component built with Apache ECharts and echarts-gl, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
         "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts-gl@^2.1.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/scatter-gl-chart/scatter-gl-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/scatter-gl-chart.tsx"
         }
       ]
     },
@@ -536,14 +692,16 @@
       "title": "Sunburst Chart",
       "description": "Sunburst Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/sunburst-chart/sunburst-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/sunburst-chart.tsx"
         }
       ]
     },
@@ -551,16 +709,19 @@
       "name": "surface-3d-chart",
       "type": "registry:component",
       "title": "Surface 3D Chart",
-      "description": "Surface 3D Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
+      "description": "Surface 3D Chart component built with Apache ECharts and echarts-gl, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
         "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts-gl@^2.1.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/surface-3d-chart/surface-3d-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/surface-3d-chart.tsx"
         }
       ]
     },
@@ -570,14 +731,16 @@
       "title": "Theme River Chart",
       "description": "Theme River Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/theme-river-chart/theme-river-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/theme-river-chart.tsx"
         }
       ]
     },
@@ -587,14 +750,16 @@
       "title": "Tree Chart",
       "description": "Tree Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/tree-chart/tree-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/tree-chart.tsx"
         }
       ]
     },
@@ -604,14 +769,16 @@
       "title": "Treemap Chart",
       "description": "Treemap Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
       "dependencies": [
-        "@devstool/shadcn-echarts",
-        "echarts@^6.0.0",
-        "react@>=18.0.0"
+        "echarts@^6.0.0"
+      ],
+      "registryDependencies": [
+        "devs-tool/shadcn-echarts/chart"
       ],
       "files": [
         {
           "path": "registry/default/treemap-chart/treemap-chart.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/charts/treemap-chart.tsx"
         }
       ]
     }

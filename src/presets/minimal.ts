@@ -120,7 +120,7 @@ function formatTooltipValue(value: unknown): string {
     if (typeof last === "number") {
       return formatNumber(last);
     }
-    return escapeHtml(value.join(", "));
+    return value.join(", ");
   }
 
   if (isPlainObject(value)) {
@@ -130,7 +130,7 @@ function formatTooltipValue(value: unknown): string {
     }
   }
 
-  return escapeHtml(String(value));
+  return String(value);
 }
 
 function getTooltipColor(param: any): string {
@@ -313,53 +313,40 @@ function applySeriesDefaults(
   const next = list.map((s) => {
     const type = s?.type;
 
-    // Defaults shared across most series (safe no-op for unsupported types)
-    const base = mergeDefaults(s, {
-      emphasis: { focus: "series" },
-    });
+    let typed = s;
 
     if (type === "line") {
-      const isArea = base?.areaStyle !== undefined;
-      return mergeDefaults(base, {
+      const isArea = s?.areaStyle !== undefined;
+      typed = mergeDefaults(s, {
         showSymbol: false,
         symbolSize: 6,
         lineStyle: { width: 2 },
         ...(isArea ? { areaStyle: { opacity: 0.18 } } : {}),
       });
-    }
-
-    if (type === "bar") {
-      return mergeDefaults(base, {
+    } else if (type === "bar") {
+      typed = mergeDefaults(s, {
         barMaxWidth: 48,
-        itemStyle: { borderRadius: defaultBarBorderRadius(base, option) },
+        itemStyle: { borderRadius: defaultBarBorderRadius(s, option) },
       });
-    }
-
-    if (type === "scatter") {
-      return mergeDefaults(base, {
+    } else if (type === "scatter") {
+      typed = mergeDefaults(s, {
         symbolSize: 8,
       });
-    }
-
-    if (type === "pie") {
-      return mergeDefaults(base, {
+    } else if (type === "pie") {
+      typed = mergeDefaults(s, {
         avoidLabelOverlap: true,
         label: { show: true, fontSize: 12 },
         labelLine: { show: true },
         itemStyle: { borderWidth: 0.5 },
       });
-    }
-
-    if (type === "radar") {
-      return mergeDefaults(base, {
+    } else if (type === "radar") {
+      typed = mergeDefaults(s, {
         symbolSize: 4,
         lineStyle: { width: 2 },
         areaStyle: { opacity: 0.12 },
       });
-    }
-
-    if (type === "heatmap") {
-      return mergeDefaults(base, {
+    } else if (type === "heatmap") {
+      typed = mergeDefaults(s, {
         itemStyle: {
           borderWidth: 0,
           borderColor: "transparent",
@@ -368,10 +355,8 @@ function applySeriesDefaults(
         label: { show: false },
         emphasis: { focus: "self" },
       });
-    }
-
-    if (type === "treemap") {
-      return mergeDefaults(base, {
+    } else if (type === "treemap") {
+      typed = mergeDefaults(s, {
         itemStyle: { borderWidth: 0.5, gapWidth: 1, borderColor },
         emphasis: {
           itemStyle: {
@@ -386,18 +371,14 @@ function applySeriesDefaults(
           { itemStyle: { gapWidth: 1, borderColor } },
         ],
       });
-    }
-
-    if (type === "sunburst") {
-      return mergeDefaults(base, {
+    } else if (type === "sunburst") {
+      typed = mergeDefaults(s, {
         itemStyle: { borderWidth: 0.5, borderColor },
         label: { overflow: "truncate", fontSize: 11 },
         radius: ["15%", "90%"],
       });
-    }
-
-    if (type === "gauge") {
-      return mergeDefaults(base, {
+    } else if (type === "gauge") {
+      typed = mergeDefaults(s, {
         radius: "80%",
         startAngle: 200,
         endAngle: -20,
@@ -415,10 +396,8 @@ function applySeriesDefaults(
           offsetCenter: [0, "4%"],
         },
       });
-    }
-
-    if (type === "sankey") {
-      return mergeDefaults(base, {
+    } else if (type === "sankey") {
+      typed = mergeDefaults(s, {
         nodeGap: 12,
         nodeWidth: 20,
         layoutIterations: 32,
@@ -426,10 +405,8 @@ function applySeriesDefaults(
         lineStyle: { opacity: 0.4, curveness: 0.5 },
         emphasis: { focus: "adjacency" },
       });
-    }
-
-    if (type === "graph") {
-      return mergeDefaults(base, {
+    } else if (type === "graph") {
+      typed = mergeDefaults(s, {
         symbolSize: 30,
         label: { show: true, fontSize: 11, position: "right" },
         lineStyle: { curveness: 0.1, opacity: 0.6 },
@@ -437,10 +414,8 @@ function applySeriesDefaults(
         emphasis: { focus: "adjacency" },
         force: { repulsion: 200, edgeLength: [80, 200] },
       });
-    }
-
-    if (type === "tree") {
-      return mergeDefaults(base, {
+    } else if (type === "tree") {
+      typed = mergeDefaults(s, {
         symbolSize: 8,
         label: { fontSize: 11 },
         lineStyle: { width: 1.5, curveness: 0.5 },
@@ -450,10 +425,8 @@ function applySeriesDefaults(
         animationDurationUpdate: 750,
         initialTreeDepth: 3,
       });
-    }
-
-    if (type === "funnel") {
-      return mergeDefaults(base, {
+    } else if (type === "funnel") {
+      typed = mergeDefaults(s, {
         left: "10%",
         width: "80%",
         sort: "descending",
@@ -463,52 +436,43 @@ function applySeriesDefaults(
         itemStyle: { borderWidth: 0 },
         emphasis: { label: { fontSize: 14 } },
       });
-    }
-
-    if (type === "candlestick") {
-      return mergeDefaults(base, {
+    } else if (type === "candlestick") {
+      typed = mergeDefaults(s, {
         itemStyle: { borderWidth: 1 },
         barMaxWidth: 20,
       });
-    }
-
-    if (type === "boxplot") {
-      return mergeDefaults(base, {
+    } else if (type === "boxplot") {
+      typed = mergeDefaults(s, {
         itemStyle: {
           borderWidth: 1,
           borderColor: emphasisBorderColor,
           color: boxplotFillColor,
         },
       });
-    }
-
-    if (type === "pictorialBar") {
-      return mergeDefaults(base, {
+    } else if (type === "pictorialBar") {
+      typed = mergeDefaults(s, {
         barMaxWidth: 48,
       });
-    }
-
-    if (type === "themeRiver") {
-      return mergeDefaults(base, {
+    } else if (type === "themeRiver") {
+      typed = mergeDefaults(s, {
         label: { fontSize: 10 },
         emphasis: { focus: "self" },
       });
-    }
-
-    if (type === "parallel") {
-      return mergeDefaults(base, {
+    } else if (type === "parallel") {
+      typed = mergeDefaults(s, {
         lineStyle: { width: 1.5, opacity: 0.5 },
         smooth: true,
       });
-    }
-
-    if (type === "lines") {
-      return mergeDefaults(base, {
+    } else if (type === "lines") {
+      typed = mergeDefaults(s, {
         lineStyle: { width: 1.5, opacity: 0.6, curveness: 0.2 },
       });
     }
 
-    return base;
+    // Shared fallback defaults applied after type-specific defaults
+    return mergeDefaults(typed, {
+      emphasis: { focus: "series" },
+    });
   });
 
   return restoreArrayOrSingle(series, next);
@@ -599,16 +563,12 @@ export function applyMinimalPreset(
           const y = applyAxisDefaults(base.yAxis);
           const ys = asArray<any>(y);
           if (!ys) return y;
-          const next = ys.map((a) =>
-            mergeDefaults(a, {
-              splitLine: { show: true },
-            }),
-          );
-          for (const axis of next) {
-            if (isPlainObject(axis) && axis.type === "category") {
-              axis.splitLine = mergeDefaults(axis.splitLine, { show: false });
-            }
-          }
+          const next = ys.map((a) => {
+            const isCategory = isPlainObject(a) && a.type === "category";
+            return mergeDefaults(a, {
+              splitLine: { show: !isCategory },
+            });
+          });
           return restoreArrayOrSingle(y, next);
         })()
       : base.yAxis,

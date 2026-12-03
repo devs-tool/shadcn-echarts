@@ -300,8 +300,8 @@ export interface SSRRenderOptions {
   width: number
   /** Chart height (required for SSR) */
   height: number
-  /** Renderer type */
-  renderer?: 'svg' | 'canvas'
+  /** Renderer type (SVG string rendering requires the 'svg' renderer) */
+  renderer?: 'svg'
   /** Whether to include animations */
   animation?: boolean
 }

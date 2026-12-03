@@ -5,7 +5,7 @@
  */
 
 import * as echarts from 'echarts/core'
-import { CanvasRenderer } from 'echarts/renderers'
+import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
 import {
   AriaComponent,
   AxisPointerComponent,
@@ -41,6 +41,7 @@ let baseRegistered = false
 if (!baseRegistered) {
   echarts.use([
     CanvasRenderer,
+    SVGRenderer,
     AriaComponent,
     AxisPointerComponent,
     BrushComponent,

@@ -17,14 +17,19 @@ for (const chartDir of chartDirs) {
   const jsonPath = join(registryDir, chartDir, `${chartDir}.json`)
   try {
     const jsonContent = JSON.parse(readFileSync(jsonPath, 'utf-8'))
-    items.push({
+    const item = {
       name: jsonContent.name,
       type: jsonContent.type,
       title: jsonContent.title,
       description: jsonContent.description,
       dependencies: jsonContent.dependencies,
+      ...(jsonContent.devDependencies ? { devDependencies: jsonContent.devDependencies } : {}),
+      ...(jsonContent.registryDependencies
+        ? { registryDependencies: jsonContent.registryDependencies }
+        : {}),
       files: jsonContent.files,
-    })
+    }
+    items.push(item)
   } catch (error) {
     console.error(`Error reading ${jsonPath}:`, error.message)
   }
@@ -33,7 +38,7 @@ for (const chartDir of chartDirs) {
 const registryJson = {
   $schema: "https://ui.shadcn.com/schema/registry.json",
   name: "shadcn-echarts",
-  homepage: "https://shadcn-echarts.devstool.dev",
+  homepage: "https://github.com/devs-tool/shadcn-echarts",
   items: items,
 }
 

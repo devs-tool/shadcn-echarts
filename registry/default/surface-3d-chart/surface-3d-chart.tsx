@@ -1,11 +1,46 @@
-"use client"
+/**
+ * Surface 3D Chart component
+ */
 
-import React from "react"
-import { Surface3DChart } from "@devstool/shadcn-echarts"
-import type { Surface3DChartProps } from "@devstool/shadcn-echarts"
+'use client'
 
-export type { Surface3DChartProps }
+import * as echarts from 'echarts/core'
+import {
+  TitleComponent,
+  TooltipComponent,
+  GridComponent,
+  VisualMapComponent,
+  LegendComponent,
+  DatasetComponent,
+} from 'echarts/components'
+import { LabelLayout, UniversalTransition } from 'echarts/features'
+import { CanvasRenderer } from 'echarts/renderers'
+import { Chart, type ChartProps } from '@/components/charts/chart'
+import type { Surface3DChartOption } from '@/lib/shadcn-echarts/core/types'
 
-export function Surface3DChartComponent(props: Surface3DChartProps) {
-  return <Surface3DChart {...props} />
+// Register required components synchronously at module load
+let registered = false
+if (!registered) {
+  echarts.use([
+    TitleComponent,
+    TooltipComponent,
+    GridComponent,
+    VisualMapComponent,
+    LegendComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+  ])
+  registered = true
 }
+
+export interface Surface3DChartProps extends Omit<ChartProps, 'option'> {
+  option: Surface3DChartOption
+}
+
+export function Surface3DChartComponent(props: Surface3DChartProps): React.JSX.Element {
+  return <Chart {...props} />
+}
+
+export { Surface3DChartComponent as Surface3DChart }

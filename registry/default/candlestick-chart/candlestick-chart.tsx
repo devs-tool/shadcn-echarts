@@ -1,11 +1,47 @@
-"use client"
+/**
+ * Candlestick Chart component
+ */
 
-import React from "react"
-import { CandlestickChart } from "@devstool/shadcn-echarts"
-import type { CandlestickChartProps } from "@devstool/shadcn-echarts"
+'use client'
 
-export type { CandlestickChartProps }
+import * as echarts from 'echarts/core'
+import { CandlestickChart } from 'echarts/charts'
+import {
+  TitleComponent,
+  TooltipComponent,
+  GridComponent,
+  LegendComponent,
+  DatasetComponent,
+} from 'echarts/components'
+import { LabelLayout, UniversalTransition } from 'echarts/features'
+import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
+import { Chart, type ChartProps } from '@/components/charts/chart'
+import type { CandlestickChartOption } from '@/lib/shadcn-echarts/core/types'
 
-export function CandlestickChartComponent(props: CandlestickChartProps) {
-  return <CandlestickChart {...props} />
+// Register required components synchronously at module load
+let registered = false
+if (!registered) {
+  echarts.use([
+    CandlestickChart,
+    TitleComponent,
+    TooltipComponent,
+    GridComponent,
+    LegendComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+    SVGRenderer,
+  ])
+  registered = true
 }
+
+export interface CandlestickChartProps extends Omit<ChartProps, 'option'> {
+  option: CandlestickChartOption
+}
+
+export function CandlestickChartComponent(props: CandlestickChartProps): React.JSX.Element {
+  return <Chart {...props} />
+}
+
+export { CandlestickChartComponent as CandlestickChart }

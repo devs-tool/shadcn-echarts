@@ -1,11 +1,47 @@
-"use client"
+/**
+ * Boxplot Chart component
+ */
 
-import React from "react"
-import { BoxplotChart } from "@devstool/shadcn-echarts"
-import type { BoxplotChartProps } from "@devstool/shadcn-echarts"
+'use client'
 
-export type { BoxplotChartProps }
+import * as echarts from 'echarts/core'
+import { BoxplotChart } from 'echarts/charts'
+import {
+  TitleComponent,
+  TooltipComponent,
+  GridComponent,
+  LegendComponent,
+  DatasetComponent,
+} from 'echarts/components'
+import { LabelLayout, UniversalTransition } from 'echarts/features'
+import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
+import { Chart, type ChartProps } from '@/components/charts/chart'
+import type { BoxplotChartOption } from '@/lib/shadcn-echarts/core/types'
 
-export function BoxplotChartComponent(props: BoxplotChartProps) {
-  return <BoxplotChart {...props} />
+// Register required components synchronously at module load
+let registered = false
+if (!registered) {
+  echarts.use([
+    BoxplotChart,
+    TitleComponent,
+    TooltipComponent,
+    GridComponent,
+    LegendComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+    SVGRenderer,
+  ])
+  registered = true
 }
+
+export interface BoxplotChartProps extends Omit<ChartProps, 'option'> {
+  option: BoxplotChartOption
+}
+
+export function BoxplotChartComponent(props: BoxplotChartProps): React.JSX.Element {
+  return <Chart {...props} />
+}
+
+export { BoxplotChartComponent as BoxplotChart }

@@ -1,11 +1,45 @@
-"use client"
+/**
+ * Graph Chart component (Network/Relationship charts)
+ */
 
-import React from "react"
-import { GraphChart } from "@devstool/shadcn-echarts"
-import type { GraphChartProps } from "@devstool/shadcn-echarts"
+'use client'
 
-export type { GraphChartProps }
+import * as echarts from 'echarts/core'
+import { GraphChart } from 'echarts/charts'
+import {
+  TitleComponent,
+  TooltipComponent,
+  LegendComponent,
+  DatasetComponent,
+} from 'echarts/components'
+import { LabelLayout, UniversalTransition } from 'echarts/features'
+import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
+import { Chart, type ChartProps } from '@/components/charts/chart'
+import type { GraphChartOption } from '@/lib/shadcn-echarts/core/types'
 
-export function GraphChartComponent(props: GraphChartProps) {
-  return <GraphChart {...props} />
+// Register required components synchronously at module load
+let registered = false
+if (!registered) {
+  echarts.use([
+    GraphChart,
+    TitleComponent,
+    TooltipComponent,
+    LegendComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+    SVGRenderer,
+  ])
+  registered = true
 }
+
+export interface GraphChartProps extends Omit<ChartProps, 'option'> {
+  option: GraphChartOption
+}
+
+export function GraphChartComponent(props: GraphChartProps): React.JSX.Element {
+  return <Chart {...props} />
+}
+
+export { GraphChartComponent as GraphChart }

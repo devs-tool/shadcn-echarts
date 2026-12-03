@@ -1,11 +1,46 @@
-"use client"
+/**
+ * Scatter 3D Chart component
+ */
 
-import React from "react"
-import { Scatter3DChart } from "@devstool/shadcn-echarts"
-import type { Scatter3DChartProps } from "@devstool/shadcn-echarts"
+'use client'
 
-export type { Scatter3DChartProps }
+import * as echarts from 'echarts/core'
+import {
+  TitleComponent,
+  TooltipComponent,
+  GridComponent,
+  VisualMapComponent,
+  LegendComponent,
+  DatasetComponent,
+} from 'echarts/components'
+import { LabelLayout, UniversalTransition } from 'echarts/features'
+import { CanvasRenderer } from 'echarts/renderers'
+import { Chart, type ChartProps } from '@/components/charts/chart'
+import type { Scatter3DChartOption } from '@/lib/shadcn-echarts/core/types'
 
-export function Scatter3DChartComponent(props: Scatter3DChartProps) {
-  return <Scatter3DChart {...props} />
+// Register required components synchronously at module load
+let registered = false
+if (!registered) {
+  echarts.use([
+    TitleComponent,
+    TooltipComponent,
+    GridComponent,
+    VisualMapComponent,
+    LegendComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+  ])
+  registered = true
 }
+
+export interface Scatter3DChartProps extends Omit<ChartProps, 'option'> {
+  option: Scatter3DChartOption
+}
+
+export function Scatter3DChartComponent(props: Scatter3DChartProps): React.JSX.Element {
+  return <Chart {...props} />
+}
+
+export { Scatter3DChartComponent as Scatter3DChart }

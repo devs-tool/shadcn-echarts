@@ -3,12 +3,18 @@
   "name": "bar-chart",
   "type": "registry:component",
   "title": "Bar Chart",
-  "description": "A bar chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
-  "dependencies": ["@devstool/shadcn-echarts", "echarts@^6.0.0", "react@>=18.0.0"],
+  "description": "Bar Chart component built with Apache ECharts, styled to match shadcn/ui's design language with automatic dark/light mode support.",
+  "dependencies": [
+    "echarts@^6.0.0"
+  ],
+  "registryDependencies": [
+    "devs-tool/shadcn-echarts/chart"
+  ],
   "files": [
     {
       "path": "registry/default/bar-chart/bar-chart.tsx",
-      "type": "registry:component"
+      "type": "registry:component",
+      "target": "@components/charts/bar-chart.tsx"
     }
   ]
 }

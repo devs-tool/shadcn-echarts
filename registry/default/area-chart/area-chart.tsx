@@ -1,11 +1,47 @@
-"use client"
+/**
+ * Area Chart component (Line chart with areaStyle)
+ */
 
-import React from "react"
-import { AreaChart } from "@devstool/shadcn-echarts"
-import type { AreaChartProps } from "@devstool/shadcn-echarts"
+'use client'
 
-export type { AreaChartProps }
+import * as echarts from 'echarts/core'
+import { LineChart } from 'echarts/charts'
+import {
+  TitleComponent,
+  TooltipComponent,
+  GridComponent,
+  LegendComponent,
+  DatasetComponent,
+} from 'echarts/components'
+import { LabelLayout, UniversalTransition } from 'echarts/features'
+import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
+import { Chart, type ChartProps } from '@/components/charts/chart'
+import type { AreaChartOption } from '@/lib/shadcn-echarts/core/types'
 
-export function AreaChartComponent(props: AreaChartProps) {
-  return <AreaChart {...props} />
+// Register required components synchronously at module load
+let registered = false
+if (!registered) {
+  echarts.use([
+    LineChart,
+    TitleComponent,
+    TooltipComponent,
+    GridComponent,
+    LegendComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+    SVGRenderer,
+  ])
+  registered = true
 }
+
+export interface AreaChartProps extends Omit<ChartProps, 'option'> {
+  option: AreaChartOption
+}
+
+export function AreaChartComponent(props: AreaChartProps): React.JSX.Element {
+  return <Chart {...props} />
+}
+
+export { AreaChartComponent as AreaChart }

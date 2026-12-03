@@ -6,7 +6,16 @@
 
 import * as echarts from 'echarts/core'
 import type { EChartsCoreOption } from 'echarts/core'
+import { SVGRenderer } from 'echarts/renderers'
 import type { SSRRenderOptions } from './types'
+
+let ssrRendererRegistered = false
+function ensureSSRRenderer(): void {
+  if (!ssrRendererRegistered) {
+    echarts.use([SVGRenderer])
+    ssrRendererRegistered = true
+  }
+}
 
 /**
  * Render chart to SVG string (SSR)
@@ -19,15 +28,19 @@ export function renderToSVGString(
   option: EChartsCoreOption,
   opts: SSRRenderOptions
 ): string {
+  ensureSSRRenderer()
   const chart = echarts.init(null, null, {
-    renderer: opts.renderer || 'svg',
+    renderer: 'svg',
     ssr: true,
     width: opts.width,
     height: opts.height,
   })
 
   try {
-    chart.setOption(option, { notMerge: true })
+    const finalOption = opts.animation === false
+      ? { ...option, animation: false }
+      : option
+    chart.setOption(finalOption, { notMerge: true })
     const svgStr = chart.renderToSVGString()
     return svgStr
   } finally {
@@ -48,8 +61,9 @@ export function renderToSVGStringWithTheme(
   opts: SSRRenderOptions,
   theme?: string | object
 ): string {
+  ensureSSRRenderer()
   const chart = echarts.init(null, theme || null, {
-    renderer: opts.renderer || 'svg',
+    renderer: 'svg',
     ssr: true,
     width: opts.width,
     height: opts.height,

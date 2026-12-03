@@ -1,11 +1,47 @@
-"use client"
+/**
+ * Lines Chart component (Flow/Path charts)
+ */
 
-import React from "react"
-import { LinesChart } from "@devstool/shadcn-echarts"
-import type { LinesChartProps } from "@devstool/shadcn-echarts"
+'use client'
 
-export type { LinesChartProps }
+import * as echarts from 'echarts/core'
+import { LinesChart } from 'echarts/charts'
+import {
+  TitleComponent,
+  TooltipComponent,
+  GeoComponent,
+  LegendComponent,
+  DatasetComponent,
+} from 'echarts/components'
+import { LabelLayout, UniversalTransition } from 'echarts/features'
+import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
+import { Chart, type ChartProps } from '@/components/charts/chart'
+import type { LinesChartOption } from '@/lib/shadcn-echarts/core/types'
 
-export function LinesChartComponent(props: LinesChartProps) {
-  return <LinesChart {...props} />
+// Register required components synchronously at module load
+let registered = false
+if (!registered) {
+  echarts.use([
+    LinesChart,
+    TitleComponent,
+    TooltipComponent,
+    GeoComponent,
+    LegendComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+    SVGRenderer,
+  ])
+  registered = true
 }
+
+export interface LinesChartProps extends Omit<ChartProps, 'option'> {
+  option: LinesChartOption
+}
+
+export function LinesChartComponent(props: LinesChartProps): React.JSX.Element {
+  return <Chart {...props} />
+}
+
+export { LinesChartComponent as LinesChart }

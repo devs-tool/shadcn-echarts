@@ -1,11 +1,66 @@
-"use client"
+/**
+ * Line Chart component
+ * 
+ * Tree-shakeable line chart component with proper ECharts registration
+ */
 
-import React from "react"
-import { LineChart } from "@devstool/shadcn-echarts"
-import type { LineChartProps } from "@devstool/shadcn-echarts"
+'use client'
 
-export type { LineChartProps }
+import * as echarts from 'echarts/core'
+import { LineChart } from 'echarts/charts'
+import {
+  TitleComponent,
+  TooltipComponent,
+  GridComponent,
+  PolarComponent,
+  LegendComponent,
+  DatasetComponent,
+} from 'echarts/components'
+import { LabelLayout, UniversalTransition } from 'echarts/features'
+import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
+import { Chart, type ChartProps } from '@/components/charts/chart'
+import type { LineChartOption } from '@/lib/shadcn-echarts/core/types'
 
-export function LineChartComponent(props: LineChartProps) {
-  return <LineChart {...props} />
+// Register required components synchronously at module load
+let registered = false
+if (!registered) {
+  echarts.use([
+    LineChart,
+    TitleComponent,
+    TooltipComponent,
+    GridComponent,
+    PolarComponent,
+    LegendComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+    SVGRenderer,
+  ])
+  registered = true
 }
+
+export interface LineChartProps extends Omit<ChartProps, 'option'> {
+  /** Line chart option */
+  option: LineChartOption
+}
+
+/**
+ * Line Chart component
+ * 
+ * @example
+ * ```tsx
+ * <LineChart
+ *   option={{
+ *     xAxis: { type: 'category', data: ['Mon', 'Tue', 'Wed'] },
+ *     yAxis: { type: 'value' },
+ *     series: [{ type: 'line', data: [150, 230, 224] }]
+ *   }}
+ * />
+ * ```
+ */
+export function LineChartComponent(props: LineChartProps): React.JSX.Element {
+  return <Chart {...props} />
+}
+
+export { LineChartComponent as LineChart }

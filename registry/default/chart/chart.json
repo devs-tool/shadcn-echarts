@@ -1,0 +1,86 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chart",
+  "type": "registry:block",
+  "title": "Chart",
+  "description": "Base Apache ECharts Chart component, ChartProvider, shadcn/ui theme sync, minimal preset, and useEChartsTheme hook.",
+  "dependencies": [
+    "echarts@^6.0.0",
+    "culori@^4.0.2"
+  ],
+  "devDependencies": [
+    "@types/culori@^4.0.1"
+  ],
+  "files": [
+    {
+      "path": "registry/default/chart/chart.tsx",
+      "type": "registry:component",
+      "target": "@components/charts/chart.tsx"
+    },
+    {
+      "path": "registry/default/chart/chart-provider.tsx",
+      "type": "registry:component",
+      "target": "@components/charts/chart-provider.tsx"
+    },
+    {
+      "path": "registry/default/chart/lib/core/echarts-core.ts",
+      "type": "registry:lib",
+      "target": "@lib/shadcn-echarts/core/echarts-core.ts"
+    },
+    {
+      "path": "registry/default/chart/lib/core/types.ts",
+      "type": "registry:lib",
+      "target": "@lib/shadcn-echarts/core/types.ts"
+    },
+    {
+      "path": "registry/default/chart/lib/core/ssr.ts",
+      "type": "registry:lib",
+      "target": "@lib/shadcn-echarts/core/ssr.ts"
+    },
+    {
+      "path": "registry/default/chart/lib/themes/types.ts",
+      "type": "registry:lib",
+      "target": "@lib/shadcn-echarts/themes/types.ts"
+    },
+    {
+      "path": "registry/default/chart/lib/themes/resolveColor.ts",
+      "type": "registry:lib",
+      "target": "@lib/shadcn-echarts/themes/resolveColor.ts"
+    },
+    {
+      "path": "registry/default/chart/lib/themes/resolveOptionColorTokens.ts",
+      "type": "registry:lib",
+      "target": "@lib/shadcn-echarts/themes/resolveOptionColorTokens.ts"
+    },
+    {
+      "path": "registry/default/chart/lib/themes/builder.ts",
+      "type": "registry:lib",
+      "target": "@lib/shadcn-echarts/themes/builder.ts"
+    },
+    {
+      "path": "registry/default/chart/lib/themes/registry.ts",
+      "type": "registry:lib",
+      "target": "@lib/shadcn-echarts/themes/registry.ts"
+    },
+    {
+      "path": "registry/default/chart/lib/themes/index.ts",
+      "type": "registry:lib",
+      "target": "@lib/shadcn-echarts/themes/index.ts"
+    },
+    {
+      "path": "registry/default/chart/lib/presets/minimal.ts",
+      "type": "registry:lib",
+      "target": "@lib/shadcn-echarts/presets/minimal.ts"
+    },
+    {
+      "path": "registry/default/chart/lib/presets/index.ts",
+      "type": "registry:lib",
+      "target": "@lib/shadcn-echarts/presets/index.ts"
+    },
+    {
+      "path": "registry/default/chart/hooks/use-echarts-theme.ts",
+      "type": "registry:hook",
+      "target": "@hooks/use-echarts-theme.ts"
+    }
+  ]
+}

@@ -49,6 +49,9 @@ jobs:
       - name: Verify registry assets
         run: pnpm registry:verify
 
+      - name: Standalone registry install test
+        run: pnpm test:registry
+
       - name: Lint docs app
         run: pnpm -C apps/www lint
 
