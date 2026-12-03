@@ -8,7 +8,13 @@ export default function InstallPage() {
         Choose the workflow that fits your project. All methods below are supported.
       </p>
 
-      <h2>1) npm package (core library)</h2>
+      <h2>1) shadcn GitHub registry (copy-and-own)</h2>
+      <p>Install standalone source directly from GitHub with zero package dependency:</p>
+      <pre>
+        <code>{`npx shadcn@latest add devs-tool/shadcn-echarts/bar-chart`}</code>
+      </pre>
+
+      <h2>2) npm package (tree-shakeable library)</h2>
       <pre>
         <code>{`pnpm add ${PACKAGE_NAME} echarts react`}</code>
       </pre>
@@ -16,16 +22,11 @@ export default function InstallPage() {
         <code>{`import { BarChart } from "${PACKAGE_NAME}"`}</code>
       </pre>
 
-      <h2>2) Direct shadcn add URL</h2>
-      <p>Install a single chart component directly from this registry:</p>
+      <h2>3) Hosted registry URL / namespace (optional)</h2>
+      <p>Install from a hosted registry URL or configure a namespace in <code>components.json</code>:</p>
       <pre>
         <code>{`npx shadcn@latest add ${registryItemUrl("line-chart")}`}</code>
       </pre>
-
-      <h2>3) Namespace registry in components.json</h2>
-      <p>
-        Add a registry namespace once, then install components with a short name:
-      </p>
       <pre>
         <code>{`{
   "$schema": "https://ui.shadcn.com/schema.json",
@@ -37,12 +38,6 @@ export default function InstallPage() {
       <pre>
         <code>{`npx shadcn@latest add ${NAMESPACE}/bar-chart`}</code>
       </pre>
-
-      <h2>4) Manual copy and ownership</h2>
-      <p>
-        If you want full ownership, copy components from
-        <code>registry/default/</code> into your project and adapt as needed.
-      </p>
 
       <h2>3D/WebGL setup (optional)</h2>
       <p>
@@ -67,11 +62,11 @@ import 'echarts-gl'`}</code>
       <p>
         Source code:{" "}
         <a
-          href="https://github.com/noobships/shadcn-echarts-demo"
+          href="https://github.com/devs-tool/shadcn-echarts-demo"
           target="_blank"
           rel="noreferrer"
         >
-          github.com/noobships/shadcn-echarts-demo
+          github.com/devs-tool/shadcn-echarts-demo
         </a>
       </p>
 

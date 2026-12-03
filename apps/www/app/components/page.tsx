@@ -1,5 +1,3 @@
-import { registryItemUrl } from "../../lib/site-config";
-
 const componentExamples = [
   "area-chart",
   "bar-chart",
@@ -32,7 +30,7 @@ export default function ComponentsPage() {
       <h2>Install examples</h2>
       {componentExamples.map((name) => (
         <pre key={name}>
-          <code>{`npx shadcn@latest add ${registryItemUrl(name)}`}</code>
+          <code>{`npx shadcn@latest add devs-tool/shadcn-echarts/${name}`}</code>
         </pre>
       ))}
 
@@ -46,11 +44,11 @@ export default function ComponentsPage() {
       <p>
         Demo repository:{" "}
         <a
-          href="https://github.com/noobships/shadcn-echarts-demo"
+          href="https://github.com/devs-tool/shadcn-echarts-demo"
           target="_blank"
           rel="noreferrer"
         >
-          github.com/noobships/shadcn-echarts-demo
+          github.com/devs-tool/shadcn-echarts-demo
         </a>
       </p>
       <p>
