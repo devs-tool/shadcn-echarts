@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: npm Package
+    url: https://www.npmjs.com/package/@devstool/shadcn-echarts
+    about: View published releases on npm
+  - name: Contributing Guide
+    url: https://github.com/devs-tool/shadcn-echarts/blob/main/CONTRIBUTING.md
+    about: Fork-and-PR workflow and verification checklist

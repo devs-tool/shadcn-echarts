@@ -35,12 +35,13 @@ All 36 chart components properly exported:
 
 ### ✅ Registry Verification
 
-All 36 registry items verified:
+All 37 registry items verified (1 standalone base `chart` + 36 chart components):
+- ✅ Base `chart` registry item exists (`registry/default/chart/chart.json` and 14 source files)
 - ✅ Registry JSON files exist for all charts (`registry/default/{chart-name}/{chart-name}.json`)
 - ✅ Registry TSX files exist for all charts (`registry/default/{chart-name}/{chart-name}.tsx`)
-- ✅ Registry JSON files contain required fields: `name`, `type`, `title`, `description`, `dependencies`, `files`
-- ✅ Registry TSX files import from `@devstool/shadcn-echarts` package
-- ✅ All registry items listed in `registry.json` (36 items)
+- ✅ Registry JSON files contain required fields: `name`, `type`, `title`, `description`, `dependencies`, `registryDependencies`, `files`
+- ✅ Registry TSX files are standalone copy-and-own source with zero dependency on `@devstool/shadcn-echarts`
+- ✅ All registry items listed in `registry.json` (37 items) and validated via `shadcn registry validate`
 
 ### ✅ TypeScript Type Verification
 
@@ -101,11 +102,10 @@ The script will output:
 - [x] Types exported from index files
 
 ### Registry Items
-- [x] All 36 registry items have JSON files
-- [x] All 36 registry items have TSX files
-- [x] Registry TSX files import from `@devstool/shadcn-echarts`
-- [x] Registry JSON files have correct dependencies
-- [x] All items listed in `registry.json`
+- [x] Standalone base `chart` item exists with zero package dependency
+- [x] All 36 chart items have JSON and standalone TSX files
+- [x] Registry items depend on `devs-tool/shadcn-echarts/chart` instead of `@devstool/shadcn-echarts`
+- [x] All 37 items listed in `registry.json` and pass `pnpm registry:verify` + `pnpm test:registry`
 
 ### Build & Distribution
 - [x] TypeScript compilation passes

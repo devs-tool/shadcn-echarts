@@ -79,13 +79,13 @@
     "dark-mode"
   ],
   "author": "",
-  "homepage": "https://github.com/noobships/shadcn-echarts#readme",
+  "homepage": "https://github.com/devs-tool/shadcn-echarts#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/noobships/shadcn-echarts.git"
+    "url": "git+https://github.com/devs-tool/shadcn-echarts.git"
   },
   "bugs": {
-    "url": "https://github.com/noobships/shadcn-echarts/issues"
+    "url": "https://github.com/devs-tool/shadcn-echarts/issues"
   },
   "license": "MIT",
   "engines": {

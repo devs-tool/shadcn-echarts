@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PACKAGE_NAME, registryItemUrl } from "../lib/site-config";
+import { PACKAGE_NAME } from "../lib/site-config";
 
 export default function HomePage() {
   return (
@@ -28,14 +28,14 @@ export default function HomePage() {
         </Link>
       </div>
 
-      <h2>Quick install</h2>
+      <h2>Quick shadcn add (GitHub registry)</h2>
       <pre>
-        <code>{`pnpm add ${PACKAGE_NAME} echarts react`}</code>
+        <code>{`npx shadcn@latest add devs-tool/shadcn-echarts/bar-chart`}</code>
       </pre>
 
-      <h2>Quick shadcn add</h2>
+      <h2>Quick npm install</h2>
       <pre>
-        <code>{`npx shadcn@latest add ${registryItemUrl("bar-chart")}`}</code>
+        <code>{`pnpm add ${PACKAGE_NAME} echarts react`}</code>
       </pre>
 
       <h2>Live demo</h2>
@@ -52,11 +52,11 @@ export default function HomePage() {
       <p>
         Source code:{" "}
         <a
-          href="https://github.com/noobships/shadcn-echarts-demo"
+          href="https://github.com/devs-tool/shadcn-echarts-demo"
           target="_blank"
           rel="noreferrer"
         >
-          github.com/noobships/shadcn-echarts-demo
+          github.com/devs-tool/shadcn-echarts-demo
         </a>
       </p>
 
