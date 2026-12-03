@@ -50,6 +50,7 @@
     "prepublishOnly": "pnpm run build",
     "test:core": "pnpm run build && node --test tests/core-behavior.test.mjs",
     "test:types": "pnpm run build && node --test tests/package-types.test.mjs",
+    "test:treeshake": "pnpm run build && node --test tests/tree-shaking.test.mjs",
     "test:registry": "pnpm run registry:build && node --test tests/registry-install.test.mjs",
     "type-check": "tsc --noEmit",
     "lint": "oxlint src registry scripts demo/src demo/tests apps/www",

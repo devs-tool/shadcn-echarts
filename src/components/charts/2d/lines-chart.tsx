@@ -18,22 +18,24 @@ import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
 import { Chart, type ChartProps } from '../../chart'
 import type { LinesChartOption } from '../../../core/types'
 
-// Register required components synchronously at module load
+// Lazily register required ECharts components on first render (side-effect-free module)
 let registered = false
-if (!registered) {
-  echarts.use([
-    LinesChart,
-    TitleComponent,
-    TooltipComponent,
-    GeoComponent,
-    LegendComponent,
-    DatasetComponent,
-    LabelLayout,
-    UniversalTransition,
-    CanvasRenderer,
-    SVGRenderer,
-  ])
-  registered = true
+function registerChart(): void {
+  if (!registered) {
+    echarts.use([
+      LinesChart,
+      TitleComponent,
+      TooltipComponent,
+      GeoComponent,
+      LegendComponent,
+      DatasetComponent,
+      LabelLayout,
+      UniversalTransition,
+      CanvasRenderer,
+      SVGRenderer,
+    ])
+    registered = true
+  }
 }
 
 export interface LinesChartProps extends Omit<ChartProps, 'option'> {
@@ -41,5 +43,6 @@ export interface LinesChartProps extends Omit<ChartProps, 'option'> {
 }
 
 export function LinesChartComponent(props: LinesChartProps): React.JSX.Element {
+  registerChart()
   return <Chart {...props} />
 }

@@ -1,3 +1,16 @@
+import * as echarts from "echarts/core";
+import {
+  BrushComponent,
+  CalendarComponent,
+  GeoComponent,
+  MatrixComponent,
+  ParallelComponent,
+  PolarComponent,
+  RadarComponent,
+  SingleAxisComponent,
+  TimelineComponent,
+  VisualMapComponent,
+} from "echarts/components";
 import {
   AreaChart,
   BarChart,
@@ -29,6 +42,21 @@ import {
 import type { ComponentType, JSX } from "react";
 import type { EChartsCoreOption } from "echarts/core";
 import type { ChartComponentKey } from "@/types/examples";
+
+// Demo workbench evaluates arbitrary ECharts gallery examples that may mix
+// extra coordinate systems or interactive components across chart types.
+echarts.use([
+  BrushComponent,
+  CalendarComponent,
+  GeoComponent,
+  MatrixComponent,
+  ParallelComponent,
+  PolarComponent,
+  RadarComponent,
+  SingleAxisComponent,
+  TimelineComponent,
+  VisualMapComponent,
+]);
 
 type ChartRenderer = "svg" | "canvas";
 

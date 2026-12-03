@@ -20,20 +20,22 @@ import { CanvasRenderer } from 'echarts/renderers'
 import { Chart, type ChartProps } from '../../chart'
 import type { Globe3DChartOption } from '../../../core/types'
 
-// Register required components synchronously at module load
+// Lazily register required ECharts components on first render (side-effect-free module)
 let registered = false
-if (!registered) {
-  echarts.use([
-    TitleComponent,
-    TooltipComponent,
-    LegendComponent,
-    GeoComponent,
-    DatasetComponent,
-    LabelLayout,
-    UniversalTransition,
-    CanvasRenderer,
-  ])
-  registered = true
+function registerChart(): void {
+  if (!registered) {
+    echarts.use([
+      TitleComponent,
+      TooltipComponent,
+      LegendComponent,
+      GeoComponent,
+      DatasetComponent,
+      LabelLayout,
+      UniversalTransition,
+      CanvasRenderer,
+    ])
+    registered = true
+  }
 }
 
 export interface Globe3DChartProps extends Omit<ChartProps, 'option'> {
@@ -41,5 +43,6 @@ export interface Globe3DChartProps extends Omit<ChartProps, 'option'> {
 }
 
 export function Globe3DChartComponent(props: Globe3DChartProps): React.JSX.Element {
+  registerChart()
   return <Chart {...props} />
 }

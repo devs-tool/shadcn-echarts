@@ -7,6 +7,7 @@ export default defineConfig({
     'themes/index': 'src/themes/index.ts',
   },
   format: ['esm', 'cjs'],
+  unbundle: true,
   dts: true,
   sourcemap: true,
   clean: true,

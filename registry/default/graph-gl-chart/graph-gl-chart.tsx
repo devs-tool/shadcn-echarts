@@ -16,19 +16,21 @@ import { CanvasRenderer } from 'echarts/renderers'
 import { Chart, type ChartProps } from '@/components/charts/chart'
 import type { GraphGLChartOption } from '@/lib/shadcn-echarts/core/types'
 
-// Register required components synchronously at module load
+// Lazily register required ECharts components on first render (side-effect-free module)
 let registered = false
-if (!registered) {
-  echarts.use([
-    TitleComponent,
-    TooltipComponent,
-    LegendComponent,
-    DatasetComponent,
-    LabelLayout,
-    UniversalTransition,
-    CanvasRenderer,
-  ])
-  registered = true
+function registerChart(): void {
+  if (!registered) {
+    echarts.use([
+      TitleComponent,
+      TooltipComponent,
+      LegendComponent,
+      DatasetComponent,
+      LabelLayout,
+      UniversalTransition,
+      CanvasRenderer,
+    ])
+    registered = true
+  }
 }
 
 export interface GraphGLChartProps extends Omit<ChartProps, 'option'> {
@@ -36,6 +38,7 @@ export interface GraphGLChartProps extends Omit<ChartProps, 'option'> {
 }
 
 export function GraphGLChartComponent(props: GraphGLChartProps): React.JSX.Element {
+  registerChart()
   return <Chart {...props} />
 }
 
