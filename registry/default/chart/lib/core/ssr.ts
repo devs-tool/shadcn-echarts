@@ -19,7 +19,12 @@ function ensureSSRRenderer(): void {
 
 /**
  * Render chart to SVG string (SSR)
- * 
+ *
+ * Registers `SVGRenderer` automatically. Because the package is tree-shakeable
+ * and does not run global chart registrations on import, callers should
+ * register the ECharts series and components used in `option` via
+ * `echarts.use([...])` before calling this helper on the server.
+ *
  * @param option - ECharts option
  * @param opts - SSR render options
  * @returns SVG string
@@ -50,7 +55,11 @@ export function renderToSVGString(
 
 /**
  * Render chart to SVG string with theme (SSR)
- * 
+ *
+ * Registers `SVGRenderer` automatically. Callers should register the ECharts
+ * series and components used in `option` via `echarts.use([...])` before
+ * calling this helper on the server.
+ *
  * @param option - ECharts option
  * @param opts - SSR render options
  * @param theme - Theme name or theme object
