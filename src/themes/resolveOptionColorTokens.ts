@@ -56,6 +56,30 @@ function resolveColorString(input: string, resolveNonTokenColors: boolean): stri
   return resolveColor(input, { fallback: input })
 }
 
+function isGradientObject(value: unknown): value is AnyRecord & { colorStops: unknown[] } {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Array.isArray((value as AnyRecord).colorStops)
+  )
+}
+
+function resolveColorStops(stops: unknown[], resolveNonTokenColors: boolean): unknown[] {
+  return stops.map((stop) => {
+    if (!isPlainObject(stop)) {
+      return stop
+    }
+    return {
+      ...stop,
+      color:
+        typeof stop.color === 'string'
+          ? resolveColorString(stop.color, resolveNonTokenColors)
+          : transformColorValue(stop.color, resolveNonTokenColors),
+    }
+  })
+}
+
 function transformColorValue(value: unknown, resolveNonTokenColors: boolean): unknown {
   if (typeof value === 'string') {
     return resolveColorString(value, resolveNonTokenColors)
@@ -66,24 +90,22 @@ function transformColorValue(value: unknown, resolveNonTokenColors: boolean): un
   }
 
   if (!isPlainObject(value)) {
+    // Preserve ECharts gradient class instances (e.g. LinearGradient / RadialGradient)
+    // while still resolving token colors in their colorStops.
+    if (isGradientObject(value)) {
+      const cloned = Object.create(Object.getPrototypeOf(value)) as AnyRecord
+      Object.assign(cloned, value, {
+        colorStops: resolveColorStops(value.colorStops, resolveNonTokenColors),
+      })
+      return cloned
+    }
     return value
   }
 
   const out: AnyRecord = {}
   for (const [key, nested] of Object.entries(value)) {
     if (key === 'colorStops' && Array.isArray(nested)) {
-      out[key] = nested.map((stop) => {
-        if (!isPlainObject(stop)) {
-          return stop
-        }
-        return {
-          ...stop,
-          color:
-            typeof stop.color === 'string'
-              ? resolveColorString(stop.color, resolveNonTokenColors)
-              : transformColorValue(stop.color, resolveNonTokenColors),
-        }
-      })
+      out[key] = resolveColorStops(nested, resolveNonTokenColors)
       continue
     }
 

@@ -115,7 +115,7 @@ function restoreMountAnimationOption(option: EChartsCoreOption): EChartsCoreOpti
       }
       return {
         ...series,
-        animation: series.animation ?? true,
+        animation: series.animation ?? optionRecord.animation ?? true,
       }
     })
     restored.series = restoreArrayOrSingle(seriesInput, seriesList as AnyRecord[])
@@ -210,6 +210,7 @@ export const Chart: ForwardRefExoticComponent<ChartProps & RefAttributes<ChartRe
   const chartRef = useRef<EChartsType | null>(null)
   const resizeObserverRef = useRef<ResizeObserver | null>(null)
   const lastOptionRef = useRef<EChartsCoreOption | null>(null)
+  const lastNotMergeRef = useRef<boolean>(notMerge)
   const lastAppliedThemeRef = useRef<string | null>(null)
   const mountAnimationDoneRef = useRef<boolean>(false)
   const mountAnimationActiveRef = useRef<boolean>(false)
@@ -311,6 +312,7 @@ export const Chart: ForwardRefExoticComponent<ChartProps & RefAttributes<ChartRe
     if (chart && option) {
       const effectiveOption = preset ? applyMinimalPreset(option, { mode: resolvedTheme.mode ?? autoMode }) : option
       lastOptionRef.current = effectiveOption
+      lastNotMergeRef.current = notMerge
 
       const hasSeedableData = hasSeedableSeriesData(effectiveOption)
       const canAnimateOnMount =
@@ -322,6 +324,7 @@ export const Chart: ForwardRefExoticComponent<ChartProps & RefAttributes<ChartRe
 
       if (canAnimateOnMount) {
         mountAnimationActiveRef.current = true
+        const seedSourceOption = effectiveOption
         const seedOption = createMountSeedOption(effectiveOption)
         setChartOption(chart, seedOption, { notMerge: true, lazyUpdate: false })
 
@@ -339,10 +342,15 @@ export const Chart: ForwardRefExoticComponent<ChartProps & RefAttributes<ChartRe
             return
           }
 
-          setChartOption(currentChart, restoreMountAnimationOption(currentOption), {
-            notMerge: false,
-            lazyUpdate: false,
-          })
+          const shouldReplace = currentOption !== seedSourceOption && lastNotMergeRef.current
+          setChartOption(
+            currentChart,
+            shouldReplace ? currentOption : restoreMountAnimationOption(currentOption),
+            {
+              notMerge: shouldReplace,
+              lazyUpdate: false,
+            },
+          )
           mountAnimationDoneRef.current = true
         }, delayMs)
         return

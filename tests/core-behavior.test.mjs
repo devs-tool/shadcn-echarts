@@ -351,18 +351,39 @@ test('createMountSeedOption preserves dataset-backed series without injecting em
   assert.equal('data' in seed.series[0], false)
 })
 
-test('resolveOptionColorTokens preserves Date and TypedArray instances', () => {
+test('resolveOptionColorTokens preserves Date and TypedArray instances and resolves gradient class colorStops', () => {
+  class MockLinearGradient {
+    constructor(colorStops) {
+      this.type = 'linear'
+      this.colorStops = colorStops
+    }
+  }
+
   const timestamp = new Date('2026-01-01T00:00:00Z')
   const typed = new Float32Array([1, 2, 3])
+  const gradient = new MockLinearGradient([
+    { offset: 0, color: 'oklch(0.62 0.22 264)' },
+    { offset: 1, color: 'oklch(0.62 0.22 264 / 0.1)' },
+  ])
   const out = resolveOptionColorTokens({
     dataset: { source: typed },
-    series: [{ type: 'line', data: [[timestamp, 10]], lineStyle: { color: 'oklch(0.62 0.22 264)' } }],
+    series: [
+      {
+        type: 'line',
+        data: [[timestamp, 10]],
+        itemStyle: { color: gradient },
+        lineStyle: { color: 'oklch(0.62 0.22 264)' },
+      },
+    ],
   })
 
   assert.ok(out.series[0].data[0][0] instanceof Date)
   assert.equal(out.series[0].data[0][0].getTime(), timestamp.getTime())
   assert.ok(out.dataset.source instanceof Float32Array)
   assert.deepEqual(Array.from(out.dataset.source), [1, 2, 3])
+  assert.ok(out.series[0].itemStyle.color instanceof MockLinearGradient)
+  assert.match(out.series[0].itemStyle.color.colorStops[0].color, /^rgb/)
+  assert.match(out.series[0].itemStyle.color.colorStops[1].color, /^rgba/)
 })
 
 test('minimal preset applies type-specific emphasis.focus, category yAxis splitLine, and single HTML escaping', () => {
