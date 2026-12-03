@@ -72,10 +72,8 @@ export function registerShadcnThemes(
   registerShadcnTheme('light', targetElement)
 
   // Register dark theme
-  // Temporarily add dark class to read dark theme variables
-  if (!hadDarkClass) {
-    targetElement.classList.add('dark')
-  }
+  // Ensure dark class is present to read dark theme variables
+  targetElement.classList.add('dark')
   registerShadcnTheme('dark', targetElement)
 
   // Restore original dark class state
@@ -211,7 +209,7 @@ export function watchThemeChanges(
 
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['class'],
+    attributeFilter: ['class', 'data-theme', 'data-mode', 'data-color-scheme'],
   })
 
   // Initial update
@@ -243,6 +241,7 @@ export function registerThemeFromColors(
   const name = themeName ?? (mode === 'dark' ? 'shadcn-dark' : 'shadcn-light')
   const theme = buildEChartsTheme(colors, mode)
   echarts.registerTheme(name, theme)
+  delete lastThemeSignatureByName[name]
 }
 
 /**
@@ -256,6 +255,7 @@ export function registerTheme(
   themeName: string
 ): void {
   echarts.registerTheme(themeName, theme)
+  delete lastThemeSignatureByName[themeName]
 }
 
 /**

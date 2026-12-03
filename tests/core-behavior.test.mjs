@@ -4,6 +4,7 @@ import {
   applyMinimalPreset,
   buildEChartsTheme,
   createMountSeedOption,
+  renderToSVGString,
   resolveColor,
   resolveOptionColorTokens,
 } from '../dist/index.js'
@@ -339,4 +340,69 @@ test('theme axisPointer defaults are set', () => {
   assert.ok(theme.axisPointer?.label?.color)
   assert.ok(theme.axisPointer?.lineStyle?.color)
 })
+
+test('createMountSeedOption preserves dataset-backed series without injecting empty data', () => {
+  const option = {
+    dataset: { source: [['Mon', 120], ['Tue', 200]] },
+    series: [{ type: 'bar', name: 'Sales' }],
+  }
+
+  const seed = createMountSeedOption(option)
+  assert.equal('data' in seed.series[0], false)
+})
+
+test('resolveOptionColorTokens preserves Date and TypedArray instances', () => {
+  const timestamp = new Date('2026-01-01T00:00:00Z')
+  const typed = new Float32Array([1, 2, 3])
+  const out = resolveOptionColorTokens({
+    dataset: { source: typed },
+    series: [{ type: 'line', data: [[timestamp, 10]], lineStyle: { color: 'oklch(0.62 0.22 264)' } }],
+  })
+
+  assert.ok(out.series[0].data[0][0] instanceof Date)
+  assert.equal(out.series[0].data[0][0].getTime(), timestamp.getTime())
+  assert.ok(out.dataset.source instanceof Float32Array)
+  assert.deepEqual(Array.from(out.dataset.source), [1, 2, 3])
+})
+
+test('minimal preset applies type-specific emphasis.focus, category yAxis splitLine, and single HTML escaping', () => {
+  const out = applyMinimalPreset(
+    {
+      xAxis: { type: 'value' },
+      yAxis: { type: 'category', data: ['A&B'] },
+      series: [
+        { type: 'graph', data: [] },
+        { type: 'heatmap', data: [] },
+        { type: 'tree', data: [] },
+        { type: 'bar', data: [10] },
+      ],
+    },
+    { mode: 'dark' },
+  )
+
+  assert.equal(out.series[0].emphasis.focus, 'adjacency')
+  assert.equal(out.series[1].emphasis.focus, 'self')
+  assert.equal(out.series[2].emphasis.focus, 'descendant')
+  assert.equal(out.series[3].emphasis.focus, 'series')
+  assert.equal(out.yAxis.splitLine.show, false)
+
+  const html = out.tooltip.formatter([{ seriesName: 'S1', value: ['A&B', 'C'], color: '#fff' }])
+  assert.ok(html.includes('A&amp;B, C'))
+  assert.ok(!html.includes('A&amp;amp;B'))
+})
+
+test('renderToSVGString renders SVG and respects animation: false', () => {
+  const svg = renderToSVGString(
+    {
+      xAxis: { type: 'category', data: ['A', 'B'] },
+      yAxis: { type: 'value' },
+      series: [{ type: 'bar', data: [10, 20] }],
+    },
+    { width: 400, height: 300, animation: false },
+  )
+
+  assert.match(svg, /^<svg\b/)
+  assert.ok(svg.includes('</svg>'))
+})
+
 

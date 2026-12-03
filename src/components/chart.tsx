@@ -37,17 +37,24 @@ function restoreArrayOrSingle<T>(original: T | T[] | undefined, next: T[]): T | 
   return Array.isArray(original) ? next : next[0]
 }
 
-function hasSeriesEntries(option: EChartsCoreOption): boolean {
+function hasSeedableSeriesData(option: EChartsCoreOption): boolean {
   const optionRecord = option as AnyRecord
   const series = asArray(optionRecord.series as AnyRecord | AnyRecord[] | undefined)
-  return series.length > 0
+  return series.some(
+    (entry) =>
+      typeof entry === 'object' &&
+      entry !== null &&
+      !Array.isArray(entry) &&
+      ('data' in entry || 'links' in entry || 'nodes' in entry),
+  )
 }
 
 /**
  * Build an inert "seed" option for the mount animation first frame.
  *
- * Preserves series structure (type, name) but empties data so the
- * second-frame merge triggers a visible entrance animation.
+ * Preserves series structure (type, name) but empties explicit data/links/nodes
+ * so the second-frame merge triggers a visible entrance animation without
+ * breaking dataset-backed series that omit `data`.
  *
  * Exported for testing — not intended as a public API.
  */
@@ -61,7 +68,10 @@ export function createMountSeedOption(option: EChartsCoreOption): EChartsCoreOpt
       return series
     }
 
-    const seeded: AnyRecord = { ...series, animation: false, data: [] }
+    const seeded: AnyRecord = { ...series, animation: false }
+    if ('data' in seeded) {
+      seeded.data = []
+    }
     if ('links' in seeded) {
       seeded.links = []
     }
@@ -84,6 +94,34 @@ export function createMountSeedOption(option: EChartsCoreOption): EChartsCoreOpt
   }
 
   return seededOption as EChartsCoreOption
+}
+
+/**
+ * Restore effective animation flags on the final option merged after a mount seed,
+ * since the seed sets `animation: false` at top level and per-series.
+ */
+function restoreMountAnimationOption(option: EChartsCoreOption): EChartsCoreOption {
+  const optionRecord = option as AnyRecord
+  const seriesInput = optionRecord.series as AnyRecord | AnyRecord[] | undefined
+  const restored: AnyRecord = {
+    ...optionRecord,
+    animation: optionRecord.animation ?? true,
+  }
+
+  if (seriesInput !== undefined) {
+    const seriesList = asArray(seriesInput).map((series) => {
+      if (typeof series !== 'object' || series === null || Array.isArray(series)) {
+        return series
+      }
+      return {
+        ...series,
+        animation: series.animation ?? true,
+      }
+    })
+    restored.series = restoreArrayOrSingle(seriesInput, seriesList as AnyRecord[])
+  }
+
+  return restored as EChartsCoreOption
 }
 
 function normalizeTheme(
@@ -178,6 +216,7 @@ export const Chart: ForwardRefExoticComponent<ChartProps & RefAttributes<ChartRe
   const mountAnimationTimerRef = useRef<number | null>(null)
 
   const [autoMode, setAutoMode] = useState<ThemeMode>(() => getThemeMode())
+  const [instanceVersion, setInstanceVersion] = useState(0)
   const resolvedTheme = useMemo(() => normalizeTheme(theme, autoMode), [theme, autoMode])
 
   // Watch for mode changes only when theme isn't explicitly provided
@@ -200,7 +239,7 @@ export const Chart: ForwardRefExoticComponent<ChartProps & RefAttributes<ChartRe
     const observer = new MutationObserver(update)
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['class'],
+      attributeFilter: ['class', 'data-theme', 'data-mode', 'data-color-scheme'],
     })
 
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
@@ -248,6 +287,7 @@ export const Chart: ForwardRefExoticComponent<ChartProps & RefAttributes<ChartRe
     lastAppliedThemeRef.current = resolvedTheme.themeName
     mountAnimationDoneRef.current = false
     mountAnimationActiveRef.current = false
+    setInstanceVersion((v) => v + 1)
 
     // Cleanup function
     return () => {
@@ -272,10 +312,11 @@ export const Chart: ForwardRefExoticComponent<ChartProps & RefAttributes<ChartRe
       const effectiveOption = preset ? applyMinimalPreset(option, { mode: resolvedTheme.mode ?? autoMode }) : option
       lastOptionRef.current = effectiveOption
 
+      const hasSeedableData = hasSeedableSeriesData(effectiveOption)
       const canAnimateOnMount =
         typeof window !== 'undefined' &&
         animateOnMount &&
-        hasSeriesEntries(effectiveOption) &&
+        hasSeedableData &&
         !mountAnimationDoneRef.current &&
         !mountAnimationActiveRef.current
 
@@ -298,7 +339,10 @@ export const Chart: ForwardRefExoticComponent<ChartProps & RefAttributes<ChartRe
             return
           }
 
-          setChartOption(currentChart, currentOption, { notMerge: false, lazyUpdate: false })
+          setChartOption(currentChart, restoreMountAnimationOption(currentOption), {
+            notMerge: false,
+            lazyUpdate: false,
+          })
           mountAnimationDoneRef.current = true
         }, delayMs)
         return
@@ -308,12 +352,13 @@ export const Chart: ForwardRefExoticComponent<ChartProps & RefAttributes<ChartRe
         return
       }
 
-      if (hasSeriesEntries(effectiveOption)) {
+      if (hasSeedableData) {
         mountAnimationDoneRef.current = true
       }
       setChartOption(chart, effectiveOption, { notMerge, lazyUpdate })
     }
   }, [
+    instanceVersion,
     option,
     preset,
     notMerge,
@@ -344,7 +389,7 @@ export const Chart: ForwardRefExoticComponent<ChartProps & RefAttributes<ChartRe
         chart.off(eventName)
       })
     }
-  }, [onEvents])
+  }, [instanceVersion, onEvents])
 
   // Update theme (auto or explicit) and re-apply option to pick up theme defaults
   useEffect(() => {
@@ -371,7 +416,7 @@ export const Chart: ForwardRefExoticComponent<ChartProps & RefAttributes<ChartRe
       setChartOption(chart, currentOption, { notMerge: true, lazyUpdate: true })
     }
     lastAppliedThemeRef.current = nextThemeName
-  }, [resolvedTheme.themeName, resolvedTheme.isShadcn, resolvedTheme.mode])
+  }, [instanceVersion, resolvedTheme.themeName, resolvedTheme.isShadcn, resolvedTheme.mode])
 
   // Handle loading state
   useEffect(() => {
@@ -384,7 +429,7 @@ export const Chart: ForwardRefExoticComponent<ChartProps & RefAttributes<ChartRe
     } else {
       chartRef.current.hideLoading()
     }
-  }, [loading, loadingOption])
+  }, [instanceVersion, loading, loadingOption])
 
   // Handle responsive resizing
   useEffect(() => {
@@ -432,7 +477,7 @@ export const Chart: ForwardRefExoticComponent<ChartProps & RefAttributes<ChartRe
       window.removeEventListener('resize', handleResize)
       resizeObserverRef.current = null
     }
-  }, [autoResize, ssr, width, height])
+  }, [instanceVersion, autoResize, ssr, width, height])
 
   // Expose chart instance via ref
   useImperativeHandle(
