@@ -1,0 +1,34 @@
+---
+title: Matrix Chart
+description: Matrix coordinate and correlation grid compositions.
+---
+
+<ComponentPreview name="matrix-chart" />
+
+## Installation
+
+```bash
+npx shadcn@latest add devs-tool/shadcn-echarts/matrix-chart
+```
+
+Or import directly from the npm package.
+
+```tsx
+import { MatrixChart } from "@devstool/shadcn-echarts";
+```
+
+## Usage
+
+MatrixChart registers ECharts 6 matrix coordinate modules for structured grids, correlation tables, and tile layouts.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `option` | `MatrixChartOption` | required | ECharts option object |
+| `height` | `number \| string` | `400` | Chart container height |
+| `width` | `number \| string` | `"100%"` | Chart container width |
+| `theme` | `string` | auto | `"light"`, `"dark"`, or custom registered theme |
+| `preset` | `boolean` | `true` | Applies defaults-only shadcn styling |
+| `renderer` | `"canvas" \| "svg"` | `"canvas"` | Canvas or SVG rendering engine |
+| `onEvents` | `Record<string, EChartsEventHandler>` | `undefined` | ECharts instance event handlers |

@@ -1,0 +1,55 @@
+---
+title: Registry
+description: Standalone copy-and-own shadcn registry endpoints, installed file paths, and CLI inspection commands.
+---
+
+`shadcn-echarts` publishes a 37-item shadcn registry consisting of 1 base `chart` foundation and 36 chart components, with no runtime dependency on `@devstool/shadcn-echarts`.
+
+## Installed file layout
+
+When you install via `shadcn add`, files write into dedicated directories so they never collide with shadcn/ui's Recharts `components/ui/chart.tsx`.
+
+| Role | Target path |
+| --- | --- |
+| Base Chart & Provider | `@components/charts/chart.tsx`, `@components/charts/chart-provider.tsx` |
+| Chart Components | `@components/charts/<name>-chart.tsx` |
+| Core, Themes & Presets | `@lib/shadcn-echarts/core/*`, `themes/*`, `presets/*` |
+| Theme Hook | `@hooks/use-echarts-theme.ts` |
+
+## Registry endpoints
+
+Static JSON manifests are generated and served directly from this site.
+
+| Endpoint | Contents |
+| --- | --- |
+| `/registry.json` | Full registry index covering all 37 items |
+| `/r/chart.json` | Base foundation block with theme sync and presets |
+| `/r/<name>.json` | Individual chart manifest (for example `/r/bar-chart.json`) |
+
+## CLI commands
+
+Install a component straight from GitHub.
+
+```bash
+npx shadcn@latest add devs-tool/shadcn-echarts/area-chart
+```
+
+List all 37 registry entries.
+
+```bash
+npx shadcn@latest list devs-tool/shadcn-echarts
+```
+
+Inspect file changes and dependencies before writing to disk.
+
+```bash
+npx shadcn@latest add devs-tool/shadcn-echarts/area-chart --dry-run
+```
+
+## Machine-readable endpoints
+
+| Route | Purpose |
+| --- | --- |
+| `/llms.txt` | Compact index of docs, markdown routes, and all 36 install commands |
+| `/llms-full.txt` | Full documentation markdown combined with the registry catalog |
+| `/docs/*.md` | Raw markdown version of any documentation page |

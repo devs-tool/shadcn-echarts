@@ -9,6 +9,8 @@ node_modules
 dist
 build
 .next
+apps/www/.source
+apps/www/AGENTS.md
 apps/www/public/r
 apps/www/public/registry.json
 *.tsbuildinfo

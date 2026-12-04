@@ -1,0 +1,146 @@
+---
+title: Installation
+description: Install via the shadcn GitHub registry, hosted namespace, or npm package, plus SSR SVG and 3D WebGL setup.
+---
+
+Choose either the standalone copy-and-own shadcn registry workflow or the tree-shakeable npm package. Both share identical props, themes, and presets.
+
+## shadcn GitHub registry
+
+Install any chart directly from GitHub with the shadcn CLI.
+
+```bash
+npx shadcn@latest add devs-tool/shadcn-echarts/bar-chart
+```
+
+This pulls the standalone `chart` foundation (`Chart`, `ChartProvider`, theme utilities, minimal preset, `useEChartsTheme`) and installs only `echarts` and `culori` (plus `echarts-gl` for 3D WebGL charts), with no dependency on `@devstool/shadcn-echarts`.
+
+List available registry items or inspect files before writing them to disk.
+
+```bash
+npx shadcn@latest list devs-tool/shadcn-echarts
+```
+
+```bash
+npx shadcn@latest add devs-tool/shadcn-echarts/bar-chart --dry-run
+```
+
+## Hosted namespace
+
+Configure `@devstool` once in your project's `components.json`.
+
+```json title="components.json"
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "registries": {
+    "@devstool": "https://shadcn-echarts.devstool.dev/r/{name}.json"
+  }
+}
+```
+
+Then install any chart by namespace.
+
+```bash
+npx shadcn@latest add @devstool/bar-chart
+```
+
+You can also pass a hosted manifest URL directly without editing `components.json`.
+
+```bash
+npx shadcn@latest add https://shadcn-echarts.devstool.dev/r/line-chart.json
+```
+
+## npm package
+
+If you prefer managing updates through package versions, install the npm package and peer dependencies.
+
+```bash
+npm install @devstool/shadcn-echarts echarts react
+```
+
+Import any component directly from the package root.
+
+```tsx title="components/revenue-chart.tsx"
+"use client";
+
+import { BarChart } from "@devstool/shadcn-echarts";
+
+export function RevenueChart() {
+  return (
+    <BarChart
+      height={320}
+      option={{
+        xAxis: { type: "category", data: ["Mon", "Tue", "Wed"] },
+        yAxis: { type: "value" },
+        series: [{ type: "bar", name: "Revenue", data: [150, 230, 224] }],
+      }}
+    />
+  );
+}
+```
+
+## Global defaults with `ChartProvider`
+
+Wrap a layout in `ChartProvider` to configure shared defaults across nested charts. Instance props always take priority over provider values.
+
+```tsx title="app/dashboard/layout.tsx"
+import { ChartProvider } from "@devstool/shadcn-echarts";
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <ChartProvider renderer="svg" animateOnMount={false} preset>
+      {children}
+    </ChartProvider>
+  );
+}
+```
+
+Supported provider props are `preset`, `theme`, `renderer`, `autoResize`, `animateOnMount`, and `animateOnMountDelayMs`.
+
+## Server-side SVG rendering
+
+`renderToSVGString` and `renderToSVGStringWithTheme` register `SVGRenderer` automatically. Because the library performs no global chart registrations on import, register the ECharts series and components your option needs before rendering.
+
+```ts title="lib/render-chart.ts"
+import * as echarts from "echarts/core";
+import { BarChart } from "echarts/charts";
+import { GridComponent } from "echarts/components";
+import { renderToSVGString } from "@devstool/shadcn-echarts";
+
+echarts.use([BarChart, GridComponent]);
+
+export function renderBarSvg() {
+  return renderToSVGString(
+    {
+      xAxis: { type: "category", data: ["Mon", "Tue", "Wed"] },
+      yAxis: { type: "value" },
+      series: [{ type: "bar", data: [150, 230, 224] }],
+    },
+    { width: 640, height: 320, animation: false },
+  );
+}
+```
+
+## 3D & WebGL setup
+
+All 26 2D charts work out of the box with `echarts`. The 10 3D WebGL charts require `echarts-gl`.
+
+```bash
+npm install echarts-gl
+```
+
+Import `echarts-gl` once in a client entry file before rendering any 3D component.
+
+```tsx title="components/charts-gl-init.tsx"
+"use client";
+
+import "echarts-gl";
+```
+
+<Callout title="3D and WebGL note">
+  The 3D WebGL components wrap `echarts-gl` and inherit theme sync automatically, while the 26 2D charts remain the primary focus for SSR and responsive dashboards.
+</Callout>

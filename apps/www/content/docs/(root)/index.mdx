@@ -1,0 +1,34 @@
+---
+title: Introduction
+description: Apache ECharts components styled for shadcn/ui with live theme sync, quiet defaults, and copy-and-own registry installs.
+---
+
+`@devstool/shadcn-echarts` brings Apache ECharts v6 into shadcn/ui apps without hiding native ECharts options or locking you into an abstraction layer.
+
+Install individual charts directly through the shadcn GitHub registry as standalone files with no runtime dependency on `@devstool/shadcn-echarts`, or install the tree-shakeable npm package.
+
+<ComponentPreview name="area-chart" />
+
+## What it includes
+
+Running `npx shadcn@latest add devs-tool/shadcn-echarts/bar-chart` writes TypeScript source files into `@components/charts/*`, `@lib/shadcn-echarts/*`, and `@hooks/use-echarts-theme.ts` so they never collide with shadcn/ui's Recharts `ui/chart.tsx`.
+
+Every chart reads `--chart-1` through `--chart-5`, `--background`, `--foreground`, `--border`, `--popover`, and `oklch(...)` alpha values from the DOM. Dark and light mode switches update charts in place without remounting React state.
+
+A defaults-only preset configures grid containment, subtle split lines, rounded bars, and HTML popover tooltips without overwriting any explicit ECharts option you pass. Set `preset={false}` on any chart or via `ChartProvider` to opt out completely.
+
+All 36 components (26 2D charts and 10 3D WebGL charts) ship as side-effect-free ESM exports with lazy `echarts.use(...)` registration and server-side SVG rendering through `renderToSVGString()`.
+
+## Distribution models
+
+| Method | Dependencies installed | Best for |
+| --- | --- | --- |
+| GitHub registry (`shadcn add`) | `echarts`, `culori` | Teams owning source files directly |
+| Hosted registry (`@devstool`) | `echarts`, `culori` | Projects using `components.json` namespaces |
+| npm package (`@devstool/shadcn-echarts`) | `@devstool/shadcn-echarts`, `echarts` | Centralized version upgrades across apps |
+
+## Next steps
+
+1. Follow [Installation](/docs/installation) for shadcn CLI, npm, `ChartProvider`, SSR SVG, and 3D WebGL setup.
+2. Read [Theming](/docs/theming) to configure neutral monochrome or custom CSS palettes.
+3. Inspect [Registry](/docs/registry) endpoints or browse all 36 [Components](/docs/components).

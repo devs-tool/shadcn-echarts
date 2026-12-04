@@ -1,0 +1,34 @@
+---
+title: Funnel Chart
+description: Sequential conversion and pipeline stage drop-off.
+---
+
+<ComponentPreview name="funnel-chart" />
+
+## Installation
+
+```bash
+npx shadcn@latest add devs-tool/shadcn-echarts/funnel-chart
+```
+
+Or import directly from the npm package.
+
+```tsx
+import { FunnelChart } from "@devstool/shadcn-echarts";
+```
+
+## Usage
+
+FunnelChart renders ordered conversion stages with theme-synced borders, crisp labels, and hover tooltips.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `option` | `FunnelChartOption` | required | ECharts option object |
+| `height` | `number \| string` | `400` | Chart container height |
+| `width` | `number \| string` | `"100%"` | Chart container width |
+| `theme` | `string` | auto | `"light"`, `"dark"`, or custom registered theme |
+| `preset` | `boolean` | `true` | Applies defaults-only shadcn styling |
+| `renderer` | `"canvas" \| "svg"` | `"canvas"` | Canvas or SVG rendering engine |
+| `onEvents` | `Record<string, EChartsEventHandler>` | `undefined` | ECharts instance event handlers |
