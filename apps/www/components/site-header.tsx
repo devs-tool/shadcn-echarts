@@ -119,6 +119,7 @@ export function SiteHeader() {
                       { href: ROUTES.DOCS_INSTALLATION, label: "Installation" },
                       { href: ROUTES.DOCS_THEMING, label: "Theming" },
                       { href: ROUTES.DOCS_REGISTRY, label: "Registry" },
+                      { href: ROUTES.DOCS_SKILLS, label: "Skills" },
                     ].map((doc) => (
                       <Link
                         key={doc.href}
@@ -181,7 +182,8 @@ export function SiteHeader() {
                 item.href === ROUTES.DOCS
                   ? pathname === ROUTES.DOCS ||
                     pathname === ROUTES.DOCS_INSTALLATION ||
-                    pathname === ROUTES.DOCS_THEMING
+                    pathname === ROUTES.DOCS_THEMING ||
+                    pathname === ROUTES.DOCS_SKILLS
                   : pathname.startsWith(item.href);
 
               return (

@@ -9,6 +9,7 @@ const DOCS_LINKS = [
   { href: ROUTES.DOCS_THEMING, label: "Theming" },
   { href: ROUTES.DOCS_COMPONENTS, label: "Components" },
   { href: ROUTES.BLOCKS, label: "Blocks" },
+  { href: ROUTES.DOCS_SKILLS, label: "Skills" },
 ] as const;
 
 const RESOURCE_LINKS = [
