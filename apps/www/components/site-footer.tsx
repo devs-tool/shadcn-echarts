@@ -15,6 +15,7 @@ const DOCS_LINKS: readonly {
   { href: ROUTES.DOCS_THEMING, label: "Theming" },
   { href: ROUTES.DOCS_REGISTRY, label: "Registry" },
   { href: ROUTES.DOCS_COMPONENTS, label: "Components" },
+  { href: ROUTES.DOCS_SKILLS, label: "Skills" },
   { href: SITE.licenseUrl, label: "License", external: true },
 ];
 
