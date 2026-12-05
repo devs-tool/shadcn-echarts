@@ -1,0 +1,34 @@
+---
+title: Calendar Chart
+description: Daily activity grids rendered across calendar ranges.
+---
+
+<ComponentPreview name="calendar-chart" />
+
+## Installation
+
+```bash
+npx shadcn@latest add devs-tool/shadcn-echarts/calendar-chart
+```
+
+Or import directly from the npm package.
+
+```tsx
+import { CalendarChart } from "@devstool/shadcn-echarts";
+```
+
+## Usage
+
+CalendarChart registers the ECharts calendar coordinate system and visualMap modules on mount, syncing cell borders and intensity scales to your theme.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `option` | `CalendarChartOption` | required | ECharts option object |
+| `height` | `number \| string` | `400` | Chart container height |
+| `width` | `number \| string` | `"100%"` | Chart container width |
+| `theme` | `string` | auto | `"light"`, `"dark"`, or custom registered theme |
+| `preset` | `boolean` | `true` | Applies defaults-only shadcn styling |
+| `renderer` | `"canvas" \| "svg"` | `"canvas"` | Canvas or SVG rendering engine |
+| `onEvents` | `Record<string, EChartsEventHandler>` | `undefined` | ECharts instance event handlers |

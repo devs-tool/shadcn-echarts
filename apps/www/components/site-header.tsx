@@ -1,0 +1,283 @@
+"use client";
+
+import {
+  MenuIcon,
+  MoonIcon,
+  SunIcon,
+  Volume2Icon,
+  VolumeXIcon,
+  XIcon,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTheme } from "next-themes";
+import * as React from "react";
+
+import { CommandMenu } from "@/components/command-menu";
+import { GitHubIcon } from "@/components/logo";
+import { useAppSound } from "@/components/sound-provider";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Drawer,
+  DrawerBackdrop,
+  DrawerClose,
+  DrawerContent,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
+import { Kbd } from "@/components/ui/kbd";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { useFeedback } from "@/hooks/use-feedback";
+import { CHARTS_2D, CHARTS_3D } from "@/lib/charts-catalog";
+import { ROUTES, SITE } from "@/lib/site-config";
+import { cn } from "@/lib/utils";
+
+const NAV_ITEMS = [
+  { href: ROUTES.DOCS, label: "Docs" },
+  { href: ROUTES.DOCS_COMPONENTS, label: "Components" },
+  { href: ROUTES.CHARTS, label: "Charts" },
+  { href: ROUTES.DOCS_REGISTRY, label: "Registry" },
+] as const;
+
+export function SiteHeader() {
+  const pathname = usePathname() ?? "/";
+  const { resolvedTheme, setTheme } = useTheme();
+  const { enabled: soundEnabled, toggleEnabled } = useAppSound();
+  const feedback = useFeedback("toggle");
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+
+  return (
+    <header className="sticky top-0 z-40 h-(--header-height) w-full bg-background/85 backdrop-blur-md">
+      <div className="container-wrapper flex h-full items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+          <div className="lg:hidden">
+            <Drawer
+              open={mobileOpen}
+              onOpenChange={setMobileOpen}
+              side="left"
+            >
+              <DrawerTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Open navigation"
+                  >
+                    <MenuIcon className="size-4" />
+                  </Button>
+                }
+              />
+              <DrawerBackdrop />
+              <DrawerContent className="p-0">
+                <div className="flex h-14 items-center justify-between px-4">
+                  <DrawerTitle className="text-sm font-semibold tracking-tight">
+                    {SITE.name}
+                  </DrawerTitle>
+                  <DrawerClose
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        aria-label="Close navigation"
+                      >
+                        <XIcon className="size-4" />
+                      </Button>
+                    }
+                  />
+                </div>
+                <div className="no-scrollbar flex-1 space-y-6 overflow-y-auto p-4 text-sm">
+                  <div className="space-y-0.5">
+                    <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">
+                      Navigation
+                    </p>
+                    {NAV_ITEMS.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setMobileOpen(false)}
+                        className={cn(
+                          "block rounded-md px-2 py-1.5 font-medium transition-colors",
+                          pathname === item.href
+                            ? "bg-foreground/[0.06] text-foreground"
+                            : "text-foreground/75 hover:text-foreground",
+                        )}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="space-y-0.5">
+                    <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">
+                      Getting started
+                    </p>
+                    {[
+                      { href: ROUTES.DOCS, label: "Introduction" },
+                      { href: ROUTES.DOCS_INSTALLATION, label: "Installation" },
+                      { href: ROUTES.DOCS_THEMING, label: "Theming" },
+                      { href: ROUTES.DOCS_REGISTRY, label: "Registry" },
+                    ].map((doc) => (
+                      <Link
+                        key={doc.href}
+                        href={doc.href}
+                        onClick={() => setMobileOpen(false)}
+                        className="block rounded-md px-2 py-1.5 text-foreground/75 hover:text-foreground"
+                      >
+                        {doc.label}
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="space-y-0.5">
+                    <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">
+                      2D charts
+                    </p>
+                    {CHARTS_2D.map((chart) => (
+                      <Link
+                        key={chart.slug}
+                        href={`${ROUTES.DOCS_COMPONENTS}/${chart.slug}`}
+                        onClick={() => setMobileOpen(false)}
+                        className="block rounded-md px-2 py-1.5 text-foreground/75 hover:text-foreground"
+                      >
+                        {chart.title}
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="space-y-0.5">
+                    <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">
+                      3D & WebGL
+                    </p>
+                    {CHARTS_3D.map((chart) => (
+                      <Link
+                        key={chart.slug}
+                        href={`${ROUTES.DOCS_COMPONENTS}/${chart.slug}`}
+                        onClick={() => setMobileOpen(false)}
+                        className="block rounded-md px-2 py-1.5 text-foreground/75 hover:text-foreground"
+                      >
+                        {chart.title}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </DrawerContent>
+            </Drawer>
+          </div>
+
+          <Link
+            href={ROUTES.HOME}
+            className="text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
+          >
+            {SITE.name}
+          </Link>
+
+          <nav
+            aria-label="Main navigation"
+            className="hidden items-center gap-4 lg:flex"
+          >
+            {NAV_ITEMS.map((item) => {
+              const isActive =
+                item.href === ROUTES.DOCS
+                  ? pathname === ROUTES.DOCS ||
+                    pathname === ROUTES.DOCS_INSTALLATION ||
+                    pathname === ROUTES.DOCS_THEMING
+                  : pathname.startsWith(item.href);
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "py-1 text-[13px] font-medium transition-colors",
+                    isActive
+                      ? "text-foreground"
+                      : "text-foreground/75 hover:text-foreground",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <div className="shrink-0 pr-0.5">
+            <CommandMenu />
+          </div>
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <a
+                  href={SITE.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub repository"
+                  className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+                >
+                  <GitHubIcon className="size-4" />
+                </a>
+              }
+            />
+            <TooltipContent>GitHub</TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  data-sound="custom"
+                  onClick={() => {
+                    toggleEnabled();
+                  }}
+                  aria-label={soundEnabled ? "Mute sounds" : "Enable sounds"}
+                  aria-pressed={soundEnabled}
+                >
+                  {soundEnabled ? (
+                    <Volume2Icon className="size-4" />
+                  ) : (
+                    <VolumeXIcon className="size-4 text-muted-foreground" />
+                  )}
+                </Button>
+              }
+            />
+            <TooltipContent>
+              {soundEnabled ? "Sound on" : "Sound muted"}
+            </TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  data-sound="custom"
+                  onClick={() => {
+                    feedback("toggle");
+                    setTheme(resolvedTheme === "dark" ? "light" : "dark");
+                  }}
+                  aria-label="Toggle color theme"
+                  className="relative"
+                >
+                  <SunIcon className="size-4 scale-100 rotate-0 transition-transform dark:scale-0 dark:-rotate-90" />
+                  <MoonIcon className="absolute size-4 scale-0 rotate-90 transition-transform dark:scale-100 dark:rotate-0" />
+                </Button>
+              }
+            />
+            <TooltipContent>
+              <span>Theme</span>
+              <Kbd>D</Kbd>
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      </div>
+    </header>
+  );
+}

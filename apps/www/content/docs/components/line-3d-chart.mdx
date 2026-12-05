@@ -1,0 +1,38 @@
+---
+title: Line 3D Chart
+description: Parametric 3D curves and trajectories powered by echarts-gl.
+---
+
+<ComponentPreview name="line-3d-chart" />
+
+<Callout title="Requires echarts-gl">
+  Install `echarts-gl` and add `import "echarts-gl"` once in your client entry before mounting `Line3DChart`. See [3D & WebGL Setup](/docs/installation#3d--webgl-setup).
+</Callout>
+
+## Installation
+
+```bash
+npx shadcn@latest add devs-tool/shadcn-echarts/line-3d-chart
+```
+
+Or import directly from the npm package.
+
+```tsx
+import { Line3DChart } from "@devstool/shadcn-echarts";
+```
+
+## Usage
+
+`Line3DChart` wraps `echarts-gl` and requires `echarts-gl` to be installed and imported once in a client entry file before rendering. All shared props including theme sync, `ChartProvider`, and `onEvents` work identically to 2D charts.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `option` | `Line3DChartOption` | required | ECharts option object |
+| `height` | `number \| string` | `400` | Chart container height |
+| `width` | `number \| string` | `"100%"` | Chart container width |
+| `theme` | `string` | auto | `"light"`, `"dark"`, or custom registered theme |
+| `preset` | `boolean` | `true` | Applies defaults-only shadcn styling |
+| `renderer` | `"canvas" \| "svg"` | `"canvas"` | Canvas or SVG rendering engine |
+| `onEvents` | `Record<string, EChartsEventHandler>` | `undefined` | ECharts instance event handlers |

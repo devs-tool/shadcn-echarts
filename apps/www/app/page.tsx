@@ -1,74 +1,79 @@
+import { ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
-import { PACKAGE_NAME } from "../lib/site-config";
+
+import { HeroInstallBar } from "@/components/hero-install-bar";
+import { HomeBento } from "@/components/home-bento";
+import { buttonVariants } from "@/components/ui/button";
+import { CHARTS_2D, CHARTS_3D } from "@/lib/charts-catalog";
+import { ROUTES } from "@/lib/site-config";
+import { cn } from "@/lib/utils";
+import { BreadcrumbJsonLd } from "@/seo/json-ld";
+
+export const dynamic = "force-static";
+export const revalidate = false;
 
 export default function HomePage() {
+  const totalCharts = CHARTS_2D.length + CHARTS_3D.length;
+
   return (
     <>
-      <h1>shadcn-echarts</h1>
-      <p className="lead">
-        Beautiful shadcn-style ECharts components.
-      </p>
-      <p>
-        2D charts work out of the box. 3D/WebGL charts are supported with optional
-        {" "}
-        <code>echarts-gl</code> setup. Use it as an npm dependency, install
-        components via shadcn registry, or copy and own the component source in
-        your app.
-      </p>
+      <BreadcrumbJsonLd items={[{ name: "Home", path: ROUTES.HOME }]} />
 
-      <div className="button-row">
-        <Link href="/install" className="button primary">
-          Installation methods
-        </Link>
-        <Link href="/theming" className="button">
-          Theme integration
-        </Link>
-        <Link href="/components" className="button">
-          Components and examples
-        </Link>
-      </div>
+      <section className="relative">
+        <div className="container-wrapper pt-14 pb-12 sm:pt-20 sm:pb-16 lg:pt-24 lg:pb-20">
+          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+            <h1 className="text-4xl font-semibold tracking-tight text-balance text-foreground sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
+              Apache ECharts, styled for shadcn/ui.
+            </h1>
 
-      <h2>Quick shadcn add (GitHub registry)</h2>
-      <pre>
-        <code>{`npx shadcn@latest add devs-tool/shadcn-echarts/bar-chart`}</code>
-      </pre>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-balance text-muted-foreground sm:text-lg">
+              {totalCharts} composable charts with live theme sync, quiet
+              defaults, and copy-and-own registry installs.
+            </p>
 
-      <h2>Quick npm install</h2>
-      <pre>
-        <code>{`pnpm add ${PACKAGE_NAME} echarts react`}</code>
-      </pre>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href={ROUTES.DOCS}
+                className={cn(buttonVariants({ size: "lg" }), "gap-2")}
+              >
+                <span>Get started</span>
+                <ArrowRightIcon className="size-4" />
+              </Link>
+              <Link
+                href={ROUTES.CHARTS}
+                className={buttonVariants({ variant: "outline", size: "lg" })}
+              >
+                Browse charts
+              </Link>
+            </div>
 
-      <h2>Live demo</h2>
-      <p>
-        See the library in a real dashboard app:{" "}
-        <a
-          href="https://shadcn-echarts-demo.devstool.dev/dashboard"
-          target="_blank"
-          rel="noreferrer"
-        >
-          shadcn-echarts-demo.devstool.dev/dashboard
-        </a>
-      </p>
-      <p>
-        Source code:{" "}
-        <a
-          href="https://github.com/devs-tool/shadcn-echarts-demo"
-          target="_blank"
-          rel="noreferrer"
-        >
-          github.com/devs-tool/shadcn-echarts-demo
-        </a>
-      </p>
+            <HeroInstallBar className="mt-9 max-w-2xl text-left" />
+          </div>
+        </div>
+      </section>
 
-      <div className="panel">
-        <strong>What this site provides</strong>
-        <ul>
-          <li>Install guides for all supported distribution methods.</li>
-          <li>Registry endpoint documentation for shadcn CLI usage.</li>
-          <li>Theming and preset guidance for production use.</li>
-          <li>A component map linked to the interactive demo workspace.</li>
-        </ul>
-      </div>
+      <HomeBento />
+
+      <section
+        aria-label="Explore components"
+        className="container-wrapper pt-2 pb-16 sm:pt-4 sm:pb-20"
+      >
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href={ROUTES.DOCS_COMPONENTS}
+            className={cn(buttonVariants({ variant: "default" }), "gap-1.5")}
+          >
+            <span>All {totalCharts} components</span>
+            <ArrowRightIcon className="size-4" />
+          </Link>
+          <Link
+            href={ROUTES.DOCS}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Read the docs
+          </Link>
+        </div>
+      </section>
     </>
   );
 }

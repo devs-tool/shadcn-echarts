@@ -1,0 +1,104 @@
+---
+title: Theming
+description: Automatic CSS variable extraction, neutral monochrome palettes, light and dark mode sync, minimal presets, and event hooks.
+---
+
+`@devstool/shadcn-echarts` reads your shadcn/ui CSS custom properties from the DOM and registers matching `shadcn-light` and `shadcn-dark` ECharts themes automatically.
+
+## Automatic light & dark sync
+
+When you omit the `theme` prop, every `Chart` observes `document.documentElement` and system preferences in order.
+
+1. `.dark` or `.light` class on `<html>`
+2. `data-theme`, `data-mode`, or `data-color-scheme` attributes on `<html>`
+3. `prefers-color-scheme` media query fallback
+
+When the active mode changes, `Chart` registers the updated CSS variable snapshot idempotently, calls `setTheme()` in place without unmounting React state, and reapplies the option so theme-derived defaults stay in sync.
+
+## CSS variables
+
+| Token Group | CSS Variables | Usage in ECharts |
+| --- | --- | --- |
+| Palette | `--chart-1` ... `--chart-5` | Series colors in order |
+| Surfaces | `--background`, `--card`, `--popover` | Tooltip surfaces and borders |
+| Typography | `--foreground`, `--muted-foreground`, `--popover-foreground` | Titles, axis labels, tooltips |
+| Structure | `--border`, `--input`, `--muted`, `--primary` | Split lines, axis lines, highlights |
+
+Alpha channels inside `oklch(...)` tokens such as `oklch(1 0 0 / 10%)` are preserved using `CSS.supports('color', value)` and `getComputedStyle()` on the client, and `culori` on the server.
+
+## Neutral monochrome palette
+
+This documentation site defines `--chart-1` through `--chart-5` as neutral grayscale steps in both light and dark modes.
+
+```css title="app/globals.css"
+:root {
+  --chart-1: oklch(0.16 0 0);
+  --chart-2: oklch(0.34 0 0);
+  --chart-3: oklch(0.5 0 0);
+  --chart-4: oklch(0.66 0 0);
+  --chart-5: oklch(0.8 0 0);
+}
+
+.dark {
+  --chart-1: oklch(0.94 0 0);
+  --chart-2: oklch(0.78 0 0);
+  --chart-3: oklch(0.62 0 0);
+  --chart-4: oklch(0.46 0 0);
+  --chart-5: oklch(0.32 0 0);
+}
+```
+
+## Forcing a theme
+
+Pass `theme="light"`, `theme="dark"`, `theme="shadcn-light"`, `theme="shadcn-dark"`, or any registered ECharts theme name.
+
+```tsx
+<BarChart
+  theme="dark"
+  option={{
+    xAxis: { type: "category", data: ["Mon", "Tue", "Wed"] },
+    yAxis: { type: "value" },
+    series: [{ type: "bar", data: [120, 200, 150] }],
+  }}
+/>
+```
+
+## Resolving nested color tokens
+
+If you reference CSS variables or `oklch(...)` strings inside nested ECharts option fields such as `itemStyle`, `areaStyle`, `visualMap`, or gradient stops, pre-resolve them with `resolveOptionColorTokens`.
+
+```ts
+import { resolveOptionColorTokens } from "@devstool/shadcn-echarts/themes";
+
+const safeOption = resolveOptionColorTokens(option);
+```
+
+## Minimal defaults preset
+
+Charts apply `applyMinimalPreset()` by default when `preset` is true.
+
+- Hides noisy axis lines and tick marks while keeping subtle `--border` split lines
+- Uses outer-bounds label containment compatible with ECharts 6
+- Adds rounded bar corners, balanced line widths, and HTML popover tooltips with tabular numbers
+- Preserves every explicit option field you pass
+
+Opt out per chart or globally through `ChartProvider`.
+
+```tsx
+<BarChart preset={false} option={rawEChartsOption} />
+```
+
+## Interactive feedback via `onEvents`
+
+Charts stay silent by default so they behave predictably in any application. If your app uses audio or haptic feedback, wire your own handlers through `onEvents`.
+
+```tsx
+<BarChart
+  option={option}
+  onEvents={{
+    mouseover: () => playTick(),
+    click: () => playClick(),
+    legendselectchanged: () => playToggle(),
+  }}
+/>
+```
