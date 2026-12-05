@@ -1,5 +1,20 @@
 # @devstool/shadcn-echarts
 
+## 0.5.0
+
+### Minor Changes
+
+- 2788150: Make shadcn registry items fully copy-and-own with zero dependency on `@devstool/shadcn-echarts`. Added a standalone base `chart` registry item (`Chart`, `ChartProvider`, themes, presets, and `useEChartsTheme`), updated all 36 chart items to depend on `devs-tool/shadcn-echarts/chart` with full component source code, and enabled direct GitHub registry installs via `npx shadcn@latest add devs-tool/shadcn-echarts/<item>`.
+- 08af558: Make `@devstool/shadcn-echarts` genuinely tree-shakeable:
+  - Emit unbundled ESM and CJS modules (`unbundle: true`) so `"use client"` directives are preserved on client components and server utilities (`renderToSVGString`) stay server-safe.
+  - Convert top-level `echarts.use(...)` calls in `src/core/chart.ts` and all 36 chart components into lazy init/render-time helpers so `"sideEffects": false` is accurate.
+  - Trim specialized coordinate systems (`GeoComponent`, `CalendarComponent`, `ParallelComponent`, `MatrixComponent`, `RadarComponent`, etc.) out of the shared base core so importing a single chart (e.g. `BarChart`) no longer pulls in unused chart types or coordinate systems.
+  - Note for SSR (`renderToSVGString` / `renderToSVGStringWithTheme`): because chart modules no longer run top-level side-effect registrations on import, register the ECharts series and components your server option uses via `echarts.use([...])` before calling the SSR helpers (`SVGRenderer` is still registered automatically).
+
+### Patch Changes
+
+- 80d7112: Fix ESM and CommonJS declaration resolution under `moduleResolution: "node16"` and `"nodenext"` by emitting explicit file extensions in `.d.ts`/`.d.cts` files and nesting conditional `types` entries under `import` and `require` in `package.json` `exports`.
+
 ## 0.4.0
 
 ### Minor Changes
