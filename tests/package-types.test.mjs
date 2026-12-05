@@ -63,11 +63,11 @@ function withConsumerProject(fn) {
     writeFileSync(
       join(workDir, 'repro.mts'),
       [
-        'import { BarChart, ChartProvider, renderToSVGString } from "@devstool/shadcn-echarts";',
+        'import { BarChart, Bar3DChart, Globe3DChart, GraphGLChart, LinesGLChart, Map3DChart, Scatter3DChart, ScatterGLChart, Surface3DChart, ChartProvider, renderToSVGString } from "@devstool/shadcn-echarts";',
         'import { resolveOptionColorTokens } from "@devstool/shadcn-echarts/themes";',
         'import { useEChartsTheme } from "@devstool/shadcn-echarts/hooks";',
         '',
-        'export const checks = [BarChart, ChartProvider, renderToSVGString, resolveOptionColorTokens, useEChartsTheme];',
+        'export const checks = [BarChart, Bar3DChart, Globe3DChart, GraphGLChart, LinesGLChart, Map3DChart, Scatter3DChart, ScatterGLChart, Surface3DChart, ChartProvider, renderToSVGString, resolveOptionColorTokens, useEChartsTheme];',
         '',
       ].join('\n'),
     )
@@ -75,11 +75,11 @@ function withConsumerProject(fn) {
     writeFileSync(
       join(workDir, 'repro.cts'),
       [
-        'import { BarChart, ChartProvider, renderToSVGString } from "@devstool/shadcn-echarts";',
+        'import { BarChart, Bar3DChart, Globe3DChart, GraphGLChart, LinesGLChart, Map3DChart, Scatter3DChart, ScatterGLChart, Surface3DChart, ChartProvider, renderToSVGString } from "@devstool/shadcn-echarts";',
         'import { resolveOptionColorTokens } from "@devstool/shadcn-echarts/themes";',
         'import { useEChartsTheme } from "@devstool/shadcn-echarts/hooks";',
         '',
-        'export const checks = [BarChart, ChartProvider, renderToSVGString, resolveOptionColorTokens, useEChartsTheme];',
+        'export const checks = [BarChart, Bar3DChart, Globe3DChart, GraphGLChart, LinesGLChart, Map3DChart, Scatter3DChart, ScatterGLChart, Surface3DChart, ChartProvider, renderToSVGString, resolveOptionColorTokens, useEChartsTheme];',
         '',
       ].join('\n'),
     )

@@ -5,8 +5,8 @@ description: High-volume WebGL scatter rendering powered by echarts-gl.
 
 <ComponentPreview name="scatter-gl-chart" />
 
-<Callout title="Requires echarts-gl">
-  Install `echarts-gl` and add `import "echarts-gl"` once in your client entry before mounting `ScatterGLChart`. See [3D & WebGL Setup](/docs/installation#3d--webgl-setup).
+<Callout title="Uses echarts-gl">
+  Added automatically by the shadcn CLI, or run `npm install echarts-gl` when using the npm package. `ScatterGLChart` registers `echarts-gl` lazily on the client—no manual global import needed. See [3D & WebGL Setup](/docs/installation#3d--webgl-setup).
 </Callout>
 
 ## Installation
@@ -23,7 +23,7 @@ import { ScatterGLChart } from "@devstool/shadcn-echarts";
 
 ## Usage
 
-`ScatterGLChart` wraps `echarts-gl` and requires `echarts-gl` to be installed and imported once in a client entry file before rendering. All shared props including theme sync, `ChartProvider`, and `onEvents` work identically to 2D charts.
+`ScatterGLChart` lazily registers `ScatterGLChart` alongside `GridComponent`, `PolarComponent`, `GeoComponent`, and `SingleAxisComponent` on client mount, locks to the `canvas` WebGL renderer, and renders tens of thousands of points smoothly on the GPU.
 
 ## Props
 
@@ -34,5 +34,5 @@ import { ScatterGLChart } from "@devstool/shadcn-echarts";
 | `width` | `number \| string` | `"100%"` | Chart container width |
 | `theme` | `string` | auto | `"light"`, `"dark"`, or custom registered theme |
 | `preset` | `boolean` | `true` | Applies defaults-only shadcn styling |
-| `renderer` | `"canvas" \| "svg"` | `"canvas"` | Canvas or SVG rendering engine |
+| `renderer` | `"canvas" \| "svg"` | `"canvas"` | Always `"canvas"` for WebGL rendering |
 | `onEvents` | `Record<string, EChartsEventHandler>` | `undefined` | ECharts instance event handlers |

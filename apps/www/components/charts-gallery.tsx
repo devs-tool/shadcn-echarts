@@ -24,6 +24,7 @@ const GALLERY_GROUPS = [
   "Relational",
   "Matrix",
   "Spatial",
+  "3D & WebGL",
 ] as const;
 
 type GalleryFilter = (typeof GALLERY_GROUPS)[number];

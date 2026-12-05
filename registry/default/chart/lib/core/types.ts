@@ -202,18 +202,121 @@ export type GeoChartOption = MapChartOption
 /**
  * 3D/WebGL Chart Option Types
  * 
- * Note: 3D and WebGL charts may require additional setup (e.g., echarts-gl).
- * These types use EChartsCoreOption as a base for flexibility.
+ * Extends EChartsCoreOption with 3D/WebGL coordinate systems and series helpers
+ * for echarts-gl while remaining compatible with all native ECharts options.
  */
 import type { EChartsCoreOption } from 'echarts/core'
 
-export type Globe3DChartOption = EChartsCoreOption
-export type Bar3DChartOption = EChartsCoreOption
-export type Scatter3DChartOption = EChartsCoreOption
-export type Surface3DChartOption = EChartsCoreOption
-export type Map3DChartOption = EChartsCoreOption
-export type Lines3DChartOption = EChartsCoreOption
-export type Line3DChartOption = EChartsCoreOption
+export interface Axis3DOption {
+  show?: boolean
+  type?: 'value' | 'category' | 'time' | 'log'
+  name?: string
+  data?: unknown[]
+  min?: number | string
+  max?: number | string
+  splitNumber?: number
+  axisLine?: Record<string, unknown>
+  axisTick?: Record<string, unknown>
+  axisLabel?: Record<string, unknown>
+  splitLine?: Record<string, unknown>
+  [key: string]: unknown
+}
+
+export interface ViewControl3DOption {
+  projection?: 'perspective' | 'orthographic'
+  autoRotate?: boolean
+  autoRotateSpeed?: number
+  distance?: number
+  minDistance?: number
+  maxDistance?: number
+  alpha?: number
+  beta?: number
+  rotateSensitivity?: number | [number, number]
+  zoomSensitivity?: number
+  panSensitivity?: number
+  [key: string]: unknown
+}
+
+export interface Grid3DOption {
+  show?: boolean
+  boxWidth?: number
+  boxHeight?: number
+  boxDepth?: number
+  environment?: string | Record<string, unknown>
+  light?: Record<string, unknown>
+  postEffect?: Record<string, unknown>
+  viewControl?: ViewControl3DOption
+  axisLine?: Record<string, unknown>
+  axisTick?: Record<string, unknown>
+  axisLabel?: Record<string, unknown>
+  splitLine?: Record<string, unknown>
+  axisPointer?: Record<string, unknown>
+  [key: string]: unknown
+}
+
+export interface Globe3DOption {
+  show?: boolean
+  baseColor?: string
+  baseTexture?: string | HTMLCanvasElement | HTMLImageElement
+  heightTexture?: string | HTMLCanvasElement | HTMLImageElement
+  displacementTexture?: string | HTMLCanvasElement | HTMLImageElement
+  displacementScale?: number
+  globeRadius?: number
+  globeOuterRadius?: number
+  environment?: string | Record<string, unknown>
+  shading?: 'color' | 'lambert' | 'realistic'
+  light?: Record<string, unknown>
+  atmosphere?: Record<string, unknown>
+  viewControl?: ViewControl3DOption
+  layers?: Record<string, unknown>[]
+  [key: string]: unknown
+}
+
+export interface Geo3DOption {
+  show?: boolean
+  map?: string
+  boxWidth?: number
+  boxHeight?: number
+  boxDepth?: number
+  regionHeight?: number
+  environment?: string | Record<string, unknown>
+  shading?: 'color' | 'lambert' | 'realistic'
+  light?: Record<string, unknown>
+  itemStyle?: Record<string, unknown>
+  emphasis?: Record<string, unknown>
+  label?: Record<string, unknown>
+  viewControl?: ViewControl3DOption
+  regions?: Record<string, unknown>[]
+  [key: string]: unknown
+}
+
+export interface Cartesian3DOptionExtension {
+  xAxis3D?: Axis3DOption | Axis3DOption[]
+  yAxis3D?: Axis3DOption | Axis3DOption[]
+  zAxis3D?: Axis3DOption | Axis3DOption[]
+  grid3D?: Grid3DOption | Grid3DOption[]
+}
+
+export type Globe3DChartOption = EChartsCoreOption & {
+  globe?: Globe3DOption | Globe3DOption[]
+}
+export type Bar3DChartOption = EChartsCoreOption & Cartesian3DOptionExtension & {
+  globe?: Globe3DOption | Globe3DOption[]
+  geo3D?: Geo3DOption | Geo3DOption[]
+}
+export type Scatter3DChartOption = EChartsCoreOption & Cartesian3DOptionExtension & {
+  globe?: Globe3DOption | Globe3DOption[]
+  geo3D?: Geo3DOption | Geo3DOption[]
+}
+export type Surface3DChartOption = EChartsCoreOption & Cartesian3DOptionExtension
+export type Map3DChartOption = EChartsCoreOption & {
+  geo3D?: Geo3DOption | Geo3DOption[]
+}
+export type Lines3DChartOption = EChartsCoreOption & Cartesian3DOptionExtension & {
+  globe?: Globe3DOption | Globe3DOption[]
+  geo3D?: Geo3DOption | Geo3DOption[]
+}
+export type Line3DChartOption = EChartsCoreOption & Cartesian3DOptionExtension
 export type ScatterGLChartOption = EChartsCoreOption
 export type LinesGLChartOption = EChartsCoreOption
 export type GraphGLChartOption = EChartsCoreOption

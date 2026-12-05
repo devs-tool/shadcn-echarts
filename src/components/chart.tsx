@@ -37,9 +37,42 @@ function restoreArrayOrSingle<T>(original: T | T[] | undefined, next: T[]): T | 
   return Array.isArray(original) ? next : next[0]
 }
 
+const NON_SEEDABLE_SERIES_TYPES = new Set([
+  'bar3D',
+  'line3D',
+  'lines3D',
+  'scatter3D',
+  'surface',
+  'map3D',
+  'polygons3D',
+  'scatterGL',
+  'linesGL',
+  'graphGL',
+  'flowGL',
+])
+
 function hasSeedableSeriesData(option: EChartsCoreOption): boolean {
   const optionRecord = option as AnyRecord
+  if (
+    optionRecord.grid3D !== undefined ||
+    optionRecord.globe !== undefined ||
+    optionRecord.geo3D !== undefined
+  ) {
+    return false
+  }
   const series = asArray(optionRecord.series as AnyRecord | AnyRecord[] | undefined)
+  if (
+    series.some(
+      (entry) =>
+        typeof entry === 'object' &&
+        entry !== null &&
+        !Array.isArray(entry) &&
+        typeof entry.type === 'string' &&
+        NON_SEEDABLE_SERIES_TYPES.has(entry.type),
+    )
+  ) {
+    return false
+  }
   return series.some(
     (entry) =>
       typeof entry === 'object' &&
@@ -77,6 +110,9 @@ export function createMountSeedOption(option: EChartsCoreOption): EChartsCoreOpt
     }
     if ('nodes' in seeded) {
       seeded.nodes = []
+    }
+    if ('edges' in seeded) {
+      seeded.edges = []
     }
     return seeded
   })

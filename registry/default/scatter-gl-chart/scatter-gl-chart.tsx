@@ -4,46 +4,49 @@
 
 'use client'
 
-import * as echarts from 'echarts/core'
 import {
   TitleComponent,
   TooltipComponent,
   GridComponent,
+  PolarComponent,
+  GeoComponent,
+  SingleAxisComponent,
   VisualMapComponent,
   LegendComponent,
   DatasetComponent,
 } from 'echarts/components'
 import { LabelLayout, UniversalTransition } from 'echarts/features'
 import { CanvasRenderer } from 'echarts/renderers'
-import { Chart, type ChartProps } from '@/components/charts/chart'
+import type { ChartProps } from '@/components/charts/chart'
+import { GLChart, createGLChartRegistrar } from '@/components/charts/gl-chart'
 import type { ScatterGLChartOption } from '@/lib/shadcn-echarts/core/types'
 
-// Lazily register required ECharts components on first render (side-effect-free module)
-let registered = false
-function registerChart(): void {
-  if (!registered) {
-    echarts.use([
-      TitleComponent,
-      TooltipComponent,
-      GridComponent,
-      VisualMapComponent,
-      LegendComponent,
-      DatasetComponent,
-      LabelLayout,
-      UniversalTransition,
-      CanvasRenderer,
-    ])
-    registered = true
-  }
-}
+const registrar = createGLChartRegistrar(async () => {
+  const { ScatterGLChart } = await import('echarts-gl/charts')
+
+  return [
+    ScatterGLChart,
+    TitleComponent,
+    TooltipComponent,
+    GridComponent,
+    PolarComponent,
+    GeoComponent,
+    SingleAxisComponent,
+    VisualMapComponent,
+    LegendComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+  ]
+})
 
 export interface ScatterGLChartProps extends Omit<ChartProps, 'option'> {
   option: ScatterGLChartOption
 }
 
 export function ScatterGLChartComponent(props: ScatterGLChartProps): React.JSX.Element {
-  registerChart()
-  return <Chart {...props} />
+  return <GLChart registrar={registrar} {...props} />
 }
 
 export { ScatterGLChartComponent as ScatterGLChart }

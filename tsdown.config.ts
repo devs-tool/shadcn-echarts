@@ -15,6 +15,6 @@ export default defineConfig({
   minify: false,
   platform: 'neutral',
   deps: {
-    neverBundle: ['react', 'react-dom', 'echarts'],
+    neverBundle: ['react', 'react-dom', 'echarts', 'echarts-gl'],
   },
 })

@@ -22,6 +22,7 @@
     "cn": "^0.5.2",
     "culori": "^4.0.2",
     "echarts": "^6.1.0",
+    "echarts-gl": "^2.1.0",
     "fumadocs-core": "^16.19.9",
     "fumadocs-mdx": "^15.6.5",
     "lucide-react": "^1.87.0",

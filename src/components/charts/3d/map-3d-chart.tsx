@@ -4,7 +4,6 @@
 
 'use client'
 
-import * as echarts from 'echarts/core'
 import {
   TitleComponent,
   TooltipComponent,
@@ -15,33 +14,54 @@ import {
 } from 'echarts/components'
 import { LabelLayout, UniversalTransition } from 'echarts/features'
 import { CanvasRenderer } from 'echarts/renderers'
-import { Chart, type ChartProps } from '../../chart'
+import type { ChartProps } from '../../chart'
+import { GLChart, createGLChartRegistrar } from '../../gl-chart'
 import type { Map3DChartOption } from '../../../core/types'
 
-// Lazily register required ECharts components on first render (side-effect-free module)
-let registered = false
-function registerChart(): void {
-  if (!registered) {
-    echarts.use([
-      TitleComponent,
-      TooltipComponent,
-      GeoComponent,
-      VisualMapComponent,
-      LegendComponent,
-      DatasetComponent,
-      LabelLayout,
-      UniversalTransition,
-      CanvasRenderer,
-    ])
-    registered = true
+let map3DPatched = false
+
+const registrar = createGLChartRegistrar(async () => {
+  const [{ Map3DChart }, { Geo3DComponent }, map3DViewModule] = await Promise.all([
+    import('echarts-gl/charts'),
+    import('echarts-gl/components'),
+    import('echarts-gl/lib/chart/map3D/Map3DView'),
+  ])
+
+  const Map3DView = map3DViewModule.default
+  if (!map3DPatched && Map3DView?.prototype) {
+    map3DPatched = true
+    const origDispose = Map3DView.prototype.dispose
+    if (typeof origDispose === 'function') {
+      Map3DView.prototype.dispose = function () {
+        if (!this._control) {
+          this.groupGL?.removeAll?.()
+          this._geo3DBuilder?.dispose?.()
+          return
+        }
+        return origDispose.call(this)
+      }
+    }
   }
-}
+
+  return [
+    Map3DChart,
+    Geo3DComponent,
+    TitleComponent,
+    TooltipComponent,
+    GeoComponent,
+    VisualMapComponent,
+    LegendComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+  ]
+})
 
 export interface Map3DChartProps extends Omit<ChartProps, 'option'> {
   option: Map3DChartOption
 }
 
 export function Map3DChartComponent(props: Map3DChartProps): React.JSX.Element {
-  registerChart()
-  return <Chart {...props} />
+  return <GLChart registrar={registrar} {...props} />
 }
