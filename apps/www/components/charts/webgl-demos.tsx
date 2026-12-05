@@ -23,7 +23,7 @@ import {
 import { useChartSoundEvents } from "@/hooks/use-chart-sound";
 import { useMonochromeTokens } from "@/hooks/use-monochrome-tokens";
 
-function createMonochromeGlobeTexture(
+export function createMonochromeGlobeTexture(
   mode: "light" | "dark",
 ): string | undefined {
   if (typeof document === "undefined") {
