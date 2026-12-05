@@ -39,7 +39,7 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { href: ROUTES.DOCS, label: "Docs" },
   { href: ROUTES.DOCS_COMPONENTS, label: "Components" },
-  { href: ROUTES.CHARTS, label: "Charts" },
+  { href: ROUTES.BLOCKS, label: "Blocks" },
   { href: ROUTES.DOCS_REGISTRY, label: "Registry" },
 ] as const;
 
