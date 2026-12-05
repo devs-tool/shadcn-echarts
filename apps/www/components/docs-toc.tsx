@@ -183,10 +183,10 @@ export function DocsTableOfContents({
           <ArrowUpRightIcon className="size-3" />
         </a>
         <Link
-          href={ROUTES.CHARTS}
+          href={ROUTES.BLOCKS}
           className="flex items-center gap-1 transition-colors hover:text-foreground"
         >
-          <span>Browse charts</span>
+          <span>Browse blocks</span>
           <ArrowUpRightIcon className="size-3" />
         </Link>
         <a

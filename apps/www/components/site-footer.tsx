@@ -8,7 +8,7 @@ const DOCS_LINKS = [
   { href: ROUTES.DOCS_INSTALLATION, label: "Installation" },
   { href: ROUTES.DOCS_THEMING, label: "Theming" },
   { href: ROUTES.DOCS_COMPONENTS, label: "Components" },
-  { href: ROUTES.CHARTS, label: "Charts" },
+  { href: ROUTES.BLOCKS, label: "Blocks" },
 ] as const;
 
 const RESOURCE_LINKS = [

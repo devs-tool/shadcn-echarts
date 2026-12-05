@@ -13,7 +13,7 @@ import {
   TabsTab,
 } from "@/components/ui/tabs";
 import { useFeedback } from "@/hooks/use-feedback";
-import { CHARTS_CATALOG } from "@/lib/charts-catalog";
+import { CHARTS_CATALOG, type ChartCatalogItem } from "@/lib/charts-catalog";
 import { ROUTES } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
@@ -33,25 +33,42 @@ const LIVE_CHARTS = CHARTS_CATALOG.filter(
   (chart) => chart.slug in SHOWCASE_DEMO_MAP,
 );
 
-function GalleryCard({
-  slug,
-  title,
-}: {
-  slug: string;
-  title: string;
-}) {
-  const Demo = SHOWCASE_DEMO_MAP[slug];
+const GROUP_COUNTS = GALLERY_GROUPS.reduce<Record<GalleryFilter, number>>(
+  (acc, item) => {
+    acc[item] =
+      item === "all"
+        ? LIVE_CHARTS.length
+        : LIVE_CHARTS.filter((chart) => chart.group === item).length;
+    return acc;
+  },
+  {} as Record<GalleryFilter, number>,
+);
+
+function GalleryCard({ chart }: { chart: ChartCatalogItem }) {
+  const Demo = SHOWCASE_DEMO_MAP[chart.slug];
 
   return (
     <article className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-transparent p-5 transition-colors hover:border-foreground/25">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium tracking-tight text-foreground">
-          {title}
-        </h2>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-medium tracking-tight text-foreground">
+              {chart.title}
+            </h3>
+            {chart.requiresGL ? (
+              <span className="rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                WebGL
+              </span>
+            ) : null}
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {chart.description}
+          </p>
+        </div>
 
         <Link
-          href={`${ROUTES.DOCS_COMPONENTS}/${slug}`}
-          aria-label={`Open ${title} documentation`}
+          href={`${ROUTES.DOCS_COMPONENTS}/${chart.slug}`}
+          aria-label={`Open ${chart.title} documentation`}
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon-sm" }),
             "shrink-0",
@@ -90,7 +107,9 @@ export function ChartsGallery() {
             <TabsIndicator />
             {GALLERY_GROUPS.map((item) => (
               <TabsTab key={item} value={item} data-sound="custom">
-                {item === "all" ? `All (${LIVE_CHARTS.length})` : item}
+                {item === "all"
+                  ? `All (${GROUP_COUNTS.all})`
+                  : `${item} (${GROUP_COUNTS[item]})`}
               </TabsTab>
             ))}
           </TabsList>
@@ -99,11 +118,7 @@ export function ChartsGallery() {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {visibleCharts.map((chart) => (
-          <GalleryCard
-            key={chart.slug}
-            slug={chart.slug}
-            title={chart.title}
-          />
+          <GalleryCard key={chart.slug} chart={chart} />
         ))}
       </div>
     </div>
