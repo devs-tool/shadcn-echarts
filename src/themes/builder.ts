@@ -181,6 +181,57 @@ export function buildEChartsTheme(
       ? getComputedStyle(document.body).fontFamily
       : undefined
 
+  const axis3DTheme = {
+    axisLine: {
+      lineStyle: {
+        color: borderColor,
+      },
+    },
+    axisTick: {
+      lineStyle: {
+        color: borderColor,
+      },
+    },
+    axisLabel: {
+      color: mutedTextColor,
+    },
+    nameTextStyle: {
+      color: mutedTextColor,
+    },
+    splitLine: {
+      lineStyle: {
+        color: [borderColor],
+      },
+    },
+  }
+
+  const geo3DTheme = {
+    itemStyle: {
+      color: mutedColor,
+      borderColor: borderColor,
+      borderWidth: 0.75,
+    },
+    label: {
+      color: popoverTextColor,
+      textStyle: {
+        color: popoverTextColor,
+        backgroundColor: popoverColor,
+      },
+    },
+    emphasis: {
+      itemStyle: {
+        color: primaryColor,
+      },
+      label: {
+        color: popoverTextColor,
+        textStyle: {
+          color: popoverTextColor,
+          backgroundColor: popoverColor,
+        },
+      },
+    },
+  }
+
   return {
     // Global color palette - use chartColors (which may have been replaced with fallbacks)
     color: chartColors,
@@ -613,6 +664,121 @@ export function buildEChartsTheme(
     markArea: {
       label: {
         color: textColor,
+      },
+    },
+
+    // 3D & WebGL components and series
+    categoryAxis3D: axis3DTheme,
+    valueAxis3D: axis3DTheme,
+    logAxis3D: axis3DTheme,
+    timeAxis3D: axis3DTheme,
+
+    grid3D: {
+      axisLine: {
+        lineStyle: {
+          color: borderColor,
+          width: 1,
+        },
+      },
+      axisTick: {
+        lineStyle: {
+          color: borderColor,
+        },
+      },
+      axisLabel: {
+        color: mutedTextColor,
+        textStyle: {
+          color: mutedTextColor,
+        },
+      },
+      splitLine: {
+        lineStyle: {
+          color: [borderColor],
+        },
+      },
+      axisPointer: {
+        lineStyle: {
+          color: mutedTextColor,
+        },
+        label: {
+          color: popoverTextColor,
+          backgroundColor: popoverColor,
+          textStyle: {
+            color: popoverTextColor,
+            backgroundColor: popoverColor,
+          },
+        },
+      },
+    },
+
+    geo3D: geo3DTheme,
+    map3D: geo3DTheme,
+
+    globe: {
+      baseColor: cardColor,
+      atmosphere: {
+        color: mutedColor,
+      },
+    },
+
+    bar3D: {
+      label: {
+        color: popoverTextColor,
+        textStyle: {
+          color: popoverTextColor,
+          backgroundColor: popoverColor,
+        },
+      },
+    },
+
+    scatter3D: {
+      label: {
+        color: popoverTextColor,
+        textStyle: {
+          color: popoverTextColor,
+          backgroundColor: popoverColor,
+        },
+      },
+    },
+
+    line3D: {
+      label: {
+        color: textColor,
+      },
+    },
+
+    lines3D: {
+      label: {
+        color: textColor,
+      },
+    },
+
+    surface: {
+      wireframe: {
+        lineStyle: {
+          color: borderColor,
+        },
+      },
+    },
+
+    scatterGL: {
+      label: {
+        color: textColor,
+      },
+    },
+
+    linesGL: {
+      label: {
+        color: textColor,
+      },
+    },
+
+    graphGL: {
+      itemStyle: {
+        borderColor: 'transparent',
+      },
+      lineStyle: {
+        color: borderColor,
       },
     },
   }

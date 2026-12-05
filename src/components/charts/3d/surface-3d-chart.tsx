@@ -4,44 +4,43 @@
 
 'use client'
 
-import * as echarts from 'echarts/core'
 import {
   TitleComponent,
   TooltipComponent,
-  GridComponent,
   VisualMapComponent,
   LegendComponent,
   DatasetComponent,
 } from 'echarts/components'
 import { LabelLayout, UniversalTransition } from 'echarts/features'
 import { CanvasRenderer } from 'echarts/renderers'
-import { Chart, type ChartProps } from '../../chart'
+import type { ChartProps } from '../../chart'
+import { GLChart, createGLChartRegistrar } from '../../gl-chart'
 import type { Surface3DChartOption } from '../../../core/types'
 
-// Lazily register required ECharts components on first render (side-effect-free module)
-let registered = false
-function registerChart(): void {
-  if (!registered) {
-    echarts.use([
-      TitleComponent,
-      TooltipComponent,
-      GridComponent,
-      VisualMapComponent,
-      LegendComponent,
-      DatasetComponent,
-      LabelLayout,
-      UniversalTransition,
-      CanvasRenderer,
-    ])
-    registered = true
-  }
-}
+const registrar = createGLChartRegistrar(async () => {
+  const [{ SurfaceChart }, { Grid3DComponent }] = await Promise.all([
+    import('echarts-gl/charts'),
+    import('echarts-gl/components'),
+  ])
+
+  return [
+    SurfaceChart,
+    Grid3DComponent,
+    TitleComponent,
+    TooltipComponent,
+    VisualMapComponent,
+    LegendComponent,
+    DatasetComponent,
+    LabelLayout,
+    UniversalTransition,
+    CanvasRenderer,
+  ]
+})
 
 export interface Surface3DChartProps extends Omit<ChartProps, 'option'> {
   option: Surface3DChartOption
 }
 
 export function Surface3DChartComponent(props: Surface3DChartProps): React.JSX.Element {
-  registerChart()
-  return <Chart {...props} />
+  return <GLChart registrar={registrar} {...props} />
 }

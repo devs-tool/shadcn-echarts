@@ -430,4 +430,70 @@ test('renderToSVGString renders SVG and respects animation: false', () => {
   assert.ok(svg.includes('</svg>'))
 })
 
+test('theme includes complete 3D and WebGL sections across cartesian axes, coordinates, and series', () => {
+  const theme = buildEChartsTheme(SHADCN_TOKENS, 'dark')
+
+  assert.ok(theme.grid3D?.axisPointer?.lineStyle?.color)
+  assert.ok(theme.categoryAxis3D?.axisLine?.lineStyle?.color)
+  assert.ok(theme.valueAxis3D?.splitLine?.lineStyle?.color)
+  assert.ok(theme.logAxis3D?.axisLabel?.color)
+  assert.ok(theme.timeAxis3D?.axisLabel?.color)
+  assert.ok(theme.geo3D?.itemStyle?.color)
+  assert.ok(theme.map3D?.itemStyle?.borderColor)
+  assert.ok(theme.globe?.atmosphere?.color)
+  assert.ok(theme.bar3D?.label?.color)
+  assert.ok(theme.scatter3D?.label?.color)
+  assert.ok(theme.line3D?.label?.color)
+  assert.ok(theme.lines3D?.label?.color)
+  assert.ok(theme.surface?.wireframe?.lineStyle?.color)
+  assert.ok(theme.scatterGL?.label?.color)
+  assert.ok(theme.linesGL?.label?.color)
+  assert.ok(theme.graphGL?.lineStyle?.color)
+})
+
+test('minimal preset applies 3D coordinate tokens and item tooltip trigger for GL scatter/lines series', () => {
+  const glOut = applyMinimalPreset(
+    {
+      geo: { map: 'usa' },
+      series: [
+        { type: 'linesGL', data: [] },
+        { type: 'scatterGL', data: [] },
+      ],
+    },
+    { mode: 'light' },
+  )
+
+  assert.equal(glOut.tooltip.trigger, 'item')
+  assert.equal(glOut.series[0].lineStyle.opacity, 0.65)
+
+  const threeDOut = applyMinimalPreset(
+    {
+      grid3D: {},
+      xAxis3D: { type: 'category' },
+      yAxis3D: { type: 'value' },
+      zAxis3D: { type: 'value' },
+      series: [{ type: 'surface', data: [] }],
+    },
+    { mode: 'dark' },
+  )
+
+  assert.ok(threeDOut.grid3D.axisPointer.lineStyle.color)
+  assert.equal(threeDOut.series[0].wireframe.show, true)
+})
+
+test('createMountSeedOption empties edges alongside data/links/nodes', () => {
+  const seed = createMountSeedOption({
+    series: [
+      {
+        type: 'graph',
+        nodes: [{ name: 'A' }, { name: 'B' }],
+        edges: [{ source: 'A', target: 'B' }],
+      },
+    ],
+  })
+
+  assert.deepEqual(seed.series[0].nodes, [])
+  assert.deepEqual(seed.series[0].edges, [])
+})
+
 

@@ -43,6 +43,8 @@ async function bundleConsumerEntry(code) {
         id.startsWith('react-dom/') ||
         id === 'echarts' ||
         id.startsWith('echarts/') ||
+        id === 'echarts-gl' ||
+        id.startsWith('echarts-gl/') ||
         id === 'culori' ||
         id.startsWith('culori/'),
     })
@@ -58,12 +60,18 @@ async function bundleConsumerEntry(code) {
 test('unbundled dist preserves use client on client components and omits it on SSR utilities', () => {
   const barChart = readFileSync(join(rootDir, 'dist/components/charts/2d/bar-chart.js'), 'utf8')
   const baseChart = readFileSync(join(rootDir, 'dist/components/chart.js'), 'utf8')
+  const glChart = readFileSync(join(rootDir, 'dist/components/gl-chart.js'), 'utf8')
+  const bar3dChart = readFileSync(join(rootDir, 'dist/components/charts/3d/bar-3d-chart.js'), 'utf8')
+  const linesGlChart = readFileSync(join(rootDir, 'dist/components/charts/3d/lines-gl-chart.js'), 'utf8')
   const provider = readFileSync(join(rootDir, 'dist/components/chart-provider.js'), 'utf8')
   const ssr = readFileSync(join(rootDir, 'dist/core/ssr.js'), 'utf8')
   const barrel = readFileSync(join(rootDir, 'dist/index.js'), 'utf8')
 
   assert.match(barChart, /^['"]use client['"];?/)
   assert.match(baseChart, /^['"]use client['"];?/)
+  assert.match(glChart, /^['"]use client['"];?/)
+  assert.match(bar3dChart, /^['"]use client['"];?/)
+  assert.match(linesGlChart, /^['"]use client['"];?/)
   assert.match(provider, /^['"]use client['"];?/)
   assert.doesNotMatch(ssr, /['"]use client['"]/)
   assert.doesNotMatch(barrel, /echarts\.use/)
@@ -93,6 +101,15 @@ test('importing only BarChart from root barrel tree-shakes all unused charts and
     'CalendarComponent',
     'ParallelComponent',
     'MatrixComponent',
+    'GLChart',
+    'createGLChartRegistrar',
+    'echarts-gl',
+    'Bar3DChartComponent',
+    'Globe3DChartComponent',
+    'GraphGLChartComponent',
+    'LinesGLChartComponent',
+    'Map3DChartComponent',
+    'Surface3DChartComponent',
   ]
 
   for (const symbol of forbidden) {
