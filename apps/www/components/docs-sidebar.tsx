@@ -14,6 +14,7 @@ const GETTING_STARTED_LINKS = [
   { href: ROUTES.DOCS_INSTALLATION, label: "Installation" },
   { href: ROUTES.DOCS_THEMING, label: "Theming" },
   { href: ROUTES.DOCS_REGISTRY, label: "Registry" },
+  { href: ROUTES.DOCS_SKILLS, label: "Skills" },
   { href: ROUTES.DOCS_COMPONENTS, label: "Components" },
 ] as const;
 

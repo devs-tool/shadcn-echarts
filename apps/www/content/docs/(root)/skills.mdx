@@ -1,0 +1,62 @@
+---
+title: Agent Skills
+description: Give AI coding agents authoritative workflows for installing, theming, server-rendering, and composing 2D and 3D WebGL charts.
+---
+
+Install official `skills.sh` skills so Claude Code, Cursor, Codex, and Antigravity know the exact component APIs, standalone shadcn registry paths, OKLCH CSS token behavior, and `echarts-gl` WebGL lifecycle rules.
+
+## Install
+
+```bash
+npx skills add devs-tool/shadcn-echarts
+```
+
+Install an individual skill instead of the full bundle:
+
+```bash
+npx skills add devs-tool/shadcn-echarts --skill shadcn-echarts
+```
+
+```bash
+npx skills add devs-tool/shadcn-echarts --skill shadcn-echarts-3d
+```
+
+List available skills directly from this repository before installing:
+
+```bash
+npx skills add devs-tool/shadcn-echarts --list
+```
+
+## Included skills
+
+Both skills follow progressive disclosure: a concise `SKILL.md` entry point plus targeted `references/` files loaded only when relevant to the task.
+
+### `shadcn-echarts`
+
+Guides coding agents through the 26 2D chart components, styling, SSR output, and multi-chart dashboard layouts.
+
+| Topic / Reference | What the agent learns |
+| --- | --- |
+| Core entry (`SKILL.md`) | Choosing GitHub registry vs `@devstool/shadcn-echarts`, `'use client'` boundaries, ECharts 6 outer-bounds grid rules, zero collision with `ui/chart.tsx` |
+| `references/cli-and-registry.md` | Exact installed paths (`@components/charts/*`, `@lib/shadcn-echarts/*`, `@hooks/use-echarts-theme.ts`), hosted `@devstool` namespace setup, npm subpaths |
+| `references/theming-and-presets.md` | Dynamic OKLCH/`var(--chart-1..5)` resolution, reactive `useEChartsTheme().mode` hook dependencies, defaults-only `applyMinimalPreset` |
+| `references/2d-charts-catalog.md` | Strict literal typing across all 26 2D charts, OHLC tuple order for `CandlestickChart`, GeoJSON registration for `GeoChart`/`MapChart`/`LinesChart` |
+| `references/ssr-svg-rendering.md` | Zero-runtime `renderToSVGString` and `renderToSVGStringWithTheme` server usage with explicit `echarts.use([...])` |
+| `references/dashboard-blocks.md` | Responsive `@container` grid layouts, fixed-height CLS prevention, dark/light label contrast in monochrome funnels and treemaps |
+
+### `shadcn-echarts-3d`
+
+Guides coding agents through all 10 `echarts-gl` 3D and high-density WebGL components (`Bar3DChart`, `Line3DChart`, `Lines3DChart`, `Scatter3DChart`, `Surface3DChart`, `Map3DChart`, `Globe3DChart`, `ScatterGLChart`, `LinesGLChart`, `GraphGLChart`).
+
+| Topic / Reference | What the agent learns |
+| --- | --- |
+| Core entry (`SKILL.md`) | Optional `echarts-gl@^2.1.0` setup, why static `import "echarts-gl"` crashes SSR, canvas-locked rendering, skip-seed animation rules |
+| `references/webgl-setup-and-performance.md` | Async `GLChart` registrar, Lambert lighting & isometric camera distances, `dataURL` globe textures, WebGL context budgets |
+| `references/3d-charts-reference.md` | Complete coordinate (`grid3D`, `globe`, `geo3D`, `geo`) and high-density `forceAtlas2` parameters across all 10 3D/GL charts |
+
+## Example prompts
+
+- *"Add a SaaS revenue & retention dashboard block using AreaChart, HeatmapChart, and FunnelChart synced to our dark and light Tailwind CSS tokens."*
+- *"Replace our slow Recharts scatter plot with ScatterGLChart for 50k points and keep Next.js SSR working cleanly."*
+- *"Generate a server-rendered SVG bar chart inside a Next.js Route Handler using renderToSVGString."*
+- *"Build a rotating monochrome Globe3DChart showing latency across our edge POPs using a procedural PNG data URL texture."*

@@ -30,6 +30,7 @@ export const ROUTES = {
   DOCS_INSTALLATION: "/docs/installation",
   DOCS_THEMING: "/docs/theming",
   DOCS_REGISTRY: "/docs/registry",
+  DOCS_SKILLS: "/docs/skills",
   DOCS_COMPONENTS: "/docs/components",
   BLOCKS: "/blocks",
   LLMS: "/llms.txt",

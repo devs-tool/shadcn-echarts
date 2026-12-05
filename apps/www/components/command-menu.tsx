@@ -64,6 +64,11 @@ const DOC_LINKS = [
     keywords: ["registry", "json", "copy-and-own", "cli", "namespace"],
   },
   {
+    title: "Agent skills",
+    href: ROUTES.DOCS_SKILLS,
+    keywords: ["skills", "agent", "ai", "claude", "cursor", "codex", "skills.sh"],
+  },
+  {
     title: "Components",
     href: ROUTES.DOCS_COMPONENTS,
     keywords: ["components", "charts", "all", "36"],

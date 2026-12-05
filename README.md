@@ -186,18 +186,28 @@ const svg = renderToSVGString(
 
 ### 3D / WebGL setup
 
-2D charts work out of the box with `echarts`. 3D/WebGL charts require `echarts-gl` (currently early and less battle-tested than 2D charts):
+2D charts work out of the box with `echarts`. 3D/WebGL charts use `echarts-gl` as an optional peer dependency and lazily register their modules, shaders, and canvas-locked WebGL renderer on the client automatically (no manual `import "echarts-gl"` required, and safe with Next.js SSR):
 
 ```bash
 pnpm add echarts-gl
 ```
 
-Import it once in a client entry file:
+Or install any 3D chart directly from the registry (`npx shadcn@latest add devs-tool/shadcn-echarts/globe-3d-chart`), which pulls `echarts-gl@^2.1.0` automatically.
 
-```tsx
-"use client";
-import "echarts-gl";
+## Agent Skills
+
+Install official `skills.sh` skills so AI coding agents know the standalone registry targets, OKLCH CSS token syncing, 26 2D recipes, SSR SVG output, and 10 `echarts-gl` WebGL components:
+
+```bash
+npx skills add devs-tool/shadcn-echarts
 ```
+
+Available skills in [`skills/`](./skills):
+
+- **`shadcn-echarts`** — CLI/registry installation, CSS token theming, all 26 2D charts, `renderToSVGString` SSR rendering, and dashboard block composition.
+- **`shadcn-echarts-3d`** — `echarts-gl` WebGL setup, camera & lighting framing, procedural textures, and all 10 3D/GL charts.
+
+See [the `/docs/skills` guide](./apps/www/content/docs/%28root%29/skills.mdx) for details.
 
 ## Local Development
 
@@ -239,9 +249,11 @@ pnpm -C demo dev
 src/                 # Single source of truth: components, hooks, themes, presets, SSR
 registry/            # Generated copy-and-own shadcn registry items (synced from src/)
 registry.json        # Root shadcn GitHub registry index (37 items)
+skills/              # Official skills.sh agent skills with progressive references/
+skills.sh.json       # skills.sh grouping manifest
 tests/               # Core behavior, node16/nodenext types, tree-shaking, registry tests
 scripts/             # Registry generation, build, and verification scripts
-apps/www/            # Docs and registry web app
+apps/www/            # Docs, dashboard blocks, and registry web app
 demo/                # Interactive demo workbench + Playwright visual tests
 docs/                # Design specs (style, presets, theming) and release docs
 ```

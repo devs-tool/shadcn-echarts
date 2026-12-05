@@ -30,6 +30,7 @@ export function GET() {
 
 - GitHub registry (copy-and-own): \`npx shadcn@latest add ${GITHUB_REGISTRY_PREFIX}/bar-chart\`
 - npm package: \`pnpm add ${SITE.packageName} echarts react\`
+- Agent skills (\`skills.sh\`): \`npx skills add ${GITHUB_REGISTRY_PREFIX}\`
 - Registry index: ${base}/registry.json
 
 ${docIndex}
