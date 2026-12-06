@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { FooterThemeSwitcher } from "@/components/footer-theme-switcher";
 import { BrandSlash, DevstoolMark } from "@/components/logo";
 import { SiteFooterWordmark } from "@/components/site-footer-wordmark";
 import { Badge } from "@/components/ui/badge";
@@ -52,7 +51,7 @@ export function SiteFooter() {
     <footer className="mt-auto w-full border-t border-line bg-background">
       <div className="container-wrapper pt-12 sm:pt-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
-          <div className="flex flex-col justify-between gap-6 lg:col-span-4">
+          <div className="lg:col-span-4">
             <div className="flex items-center gap-2 select-none">
               <a
                 href={SITE.orgUrl}
@@ -64,22 +63,18 @@ export function SiteFooter() {
                 <DevstoolMark className="size-4" />
               </a>
               <BrandSlash className="size-4" />
-              <Link
-                href={ROUTES.HOME}
-                className="text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
-              >
-                {SITE.name}
-              </Link>
-              <Badge
-                variant="outline"
-                size="sm"
-                className="ml-0.5 font-mono text-muted-foreground"
-              >
-                v{SITE.version}
-              </Badge>
+              <span className="inline-flex items-center gap-1.5">
+                <Link
+                  href={ROUTES.HOME}
+                  className="text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
+                >
+                  {SITE.name}
+                </Link>
+                <Badge variant="secondary" size="sm" className="font-mono">
+                  v{SITE.version}
+                </Badge>
+              </span>
             </div>
-
-            <FooterThemeSwitcher />
           </div>
 
           <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4 lg:col-span-8">

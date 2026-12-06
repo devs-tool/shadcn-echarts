@@ -117,7 +117,7 @@ export default function HomePage() {
 
       <section
         aria-label="Core capabilities"
-        className="container-wrapper py-10 sm:py-16"
+        className="container-wrapper pt-10 pb-20 sm:pt-16 sm:pb-24"
       >
         <div className="max-w-2xl space-y-3">
           <h2 className="text-[32px] leading-[1.06] font-[450] tracking-[-0.045em] text-balance text-foreground sm:text-[40px] lg:text-[44px]">
@@ -127,6 +127,23 @@ export default function HomePage() {
             Every chart compiles from your design tokens, switches to WebGL when
             DOM nodes hit their ceiling, and ships with zero lock-in.
           </p>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link
+              href={ROUTES.BLOCKS}
+              className={buttonVariants({ variant: "default" })}
+            >
+              <LayoutGridIcon />
+              <span>Explore dashboard blocks</span>
+              <ArrowRightIcon />
+            </Link>
+            <Link
+              href={ROUTES.DOCS}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              <BookOpenIcon />
+              <span>Read docs</span>
+            </Link>
+          </div>
         </div>
 
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3">
@@ -154,29 +171,6 @@ export default function HomePage() {
               </div>
             );
           })}
-        </div>
-      </section>
-
-      <section
-        aria-label="Explore dashboard blocks"
-        className="container-wrapper pt-6 pb-20 sm:pb-24"
-      >
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href={ROUTES.BLOCKS}
-            className={buttonVariants({ variant: "default" })}
-          >
-            <LayoutGridIcon />
-            <span>Explore dashboard blocks</span>
-            <ArrowRightIcon />
-          </Link>
-          <Link
-            href={ROUTES.DOCS}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            <BookOpenIcon />
-            <span>Read docs</span>
-          </Link>
         </div>
       </section>
     </>
