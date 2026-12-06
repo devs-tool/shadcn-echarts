@@ -1,0 +1,16 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Core Charts & Theming",
+      "description": "Install, configure, theme, server-render, and compose the 26 2D Apache ECharts components and multi-chart dashboard blocks.",
+      "skills": ["shadcn-echarts"]
+    },
+    {
+      "title": "3D & WebGL",
+      "description": "Configure echarts-gl WebGL scenes, cameras, lighting, textures, and high-density GPU charts.",
+      "skills": ["shadcn-echarts-3d"]
+    }
+  ]
+}
