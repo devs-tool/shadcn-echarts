@@ -14,7 +14,6 @@ import {
 import { useFeedback } from "@/hooks/use-feedback";
 import { CHARTS_CATALOG, type ChartCatalogItem } from "@/lib/charts-catalog";
 import { ROUTES } from "@/lib/site-config";
-import { cn } from "@/lib/utils";
 
 const INTERACTIVE_TARGET_SELECTOR =
   'a, button, input, select, textarea, [role="tab"], [role="tablist"], [data-slot="tabs-list"], [data-slot="chart-frame"]';
@@ -141,7 +140,7 @@ export function FeaturedChartsGrid({ slugs }: { slugs: readonly string[] }) {
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       {featuredCharts.map((chart) => (
-        <GalleryCard key={chart.slug} chart={chart} visible />
+        <GalleryCard key={chart.slug} chart={chart} />
       ))}
     </div>
   );
