@@ -1,10 +1,7 @@
 import {
   ArrowRightIcon,
-  BarChart3Icon,
   BookOpenIcon,
-  CpuIcon,
   LayoutGridIcon,
-  PaletteIcon,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -20,22 +17,34 @@ export const revalidate = false;
 
 const CORE_CAPABILITIES = [
   {
-    icon: CpuIcon,
     title: "Canvas, SVG, and WebGL",
     description:
       "Render 100k+ points on WebGL, sharp 2D charts on Canvas, or zero-JS SVG on the server.",
   },
   {
-    icon: BarChart3Icon,
     title: "36 charts, one API",
     description:
-      "26 2D and 10 3D components. Area, candlestick, heatmap, sankey, geo maps, and globes.",
+      "26 2D and 10 3D primitives covering area, candlestick, heatmap, sankey, geo corridors, and globes.",
   },
   {
-    icon: PaletteIcon,
     title: "Synced to your tokens",
     description:
-      "Resolves your OKLCH theme variables live across light and dark mode. Zero theme config.",
+      "Resolves your OKLCH CSS variables live across light and dark mode with zero theme config.",
+  },
+  {
+    title: "Copy-and-own registry",
+    description:
+      "Install individual components straight into your repository with shadcn add, or import from npm.",
+  },
+  {
+    title: "Server SVG rendering",
+    description:
+      "Generate static chart markup with renderToSVGString for SSR routes, PDFs, emails, and OG images.",
+  },
+  {
+    title: "Full ECharts surface",
+    description:
+      "Typed React wrappers over native Apache ECharts options—every formatter, markLine, and zoom stays open.",
   },
 ] as const;
 
@@ -47,18 +56,18 @@ export default function HomePage() {
       <BreadcrumbJsonLd items={[{ name: "Home", path: ROUTES.HOME }]} />
 
       <section className="relative">
-        <div className="container-wrapper pt-16 pb-12 sm:pt-24 sm:pb-16">
-          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-            <h1 className="text-4xl font-semibold tracking-tight text-balance text-foreground sm:text-5xl lg:text-[56px] lg:leading-[1.06]">
+        <div className="container-wrapper pt-20 pb-14 sm:pt-28 sm:pb-20">
+          <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
+            <h1 className="text-[42px] leading-[1.02] font-[450] tracking-[-0.055em] text-balance text-foreground sm:text-[60px] lg:text-[72px] lg:leading-[1]">
               Apache ECharts, styled for shadcn/ui.
             </h1>
 
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-balance text-muted-foreground sm:text-lg">
+            <p className="mt-6 max-w-[48ch] text-base leading-[1.6] text-pretty text-muted-foreground sm:text-[18px] sm:leading-[28px]">
               {totalCharts} charts for React on Canvas, SVG, and WebGL. Owned in
               your repo, synced to your CSS tokens.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href={ROUTES.DOCS}
                 className={buttonVariants({ variant: "default", size: "lg" })}
@@ -80,32 +89,58 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section aria-label="Core capabilities" className="container-wrapper py-8 sm:py-12">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-12">
-          {CORE_CAPABILITIES.map(({ icon: Icon, title, description }) => (
-            <div key={title} className="space-y-2">
-              <div className="flex items-center gap-2 text-foreground">
-                <Icon className="size-4 text-muted-foreground" />
-                <h2 className="text-sm font-medium tracking-tight">{title}</h2>
+      <section
+        aria-label="Core capabilities"
+        className="container-wrapper py-14 sm:py-20"
+      >
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+          <h2 className="text-[32px] leading-[1.06] font-[450] tracking-[-0.045em] text-balance text-foreground sm:text-[40px] lg:col-span-6 lg:text-[44px]">
+            Built for real data, owned in your codebase.
+          </h2>
+          <p className="max-w-[46ch] text-base leading-[26px] text-pretty text-muted-foreground lg:col-span-6 lg:ml-auto">
+            Every chart compiles from your design tokens, switches to WebGL when
+            DOM nodes hit their ceiling, and ships with zero lock-in.
+          </p>
+        </div>
+
+        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3">
+          {CORE_CAPABILITIES.map(({ title, description }, index) => {
+            const isMiddleOrRightLg = index % 3 !== 0;
+            const isRightSm = index % 2 === 1;
+            return (
+              <div
+                key={title}
+                className={[
+                  "py-6 sm:py-7 lg:py-8",
+                  isRightSm ? "sm:pl-8" : "sm:pr-8",
+                  isMiddleOrRightLg
+                    ? "lg:border-l lg:border-line lg:pl-9"
+                    : "lg:border-l-0 lg:pl-0",
+                  index % 3 !== 2 ? "lg:pr-9" : "lg:pr-0",
+                ].join(" ")}
+              >
+                <h3 className="text-base leading-6 font-[450] tracking-[-0.02em] text-foreground">
+                  {title}
+                </h3>
+                <p className="mt-2 text-sm leading-[22px] text-muted-foreground">
+                  {description}
+                </p>
               </div>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {description}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
       <section
         id="charts"
         aria-label="Live chart showcase"
-        className="container-wrapper scroll-mt-16 py-10 lg:py-14"
+        className="container-wrapper scroll-mt-16 py-12 lg:py-16"
       >
-        <div className="mb-6 space-y-1">
-          <h2 className="text-xl font-medium tracking-tight text-foreground sm:text-2xl">
+        <div className="mb-7 space-y-2">
+          <h2 className="text-[28px] leading-[1.08] font-[450] tracking-[-0.04em] text-foreground sm:text-[36px]">
             Charts
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
             {totalCharts} interactive components. Filter by family or click any
             card to open its docs.
           </p>

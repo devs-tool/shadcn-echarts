@@ -160,21 +160,57 @@ const RANGE_SERIES: Record<
 > = {
   "90d": {
     labels: [
-      "Apr 1", "Apr 15", "May 1", "May 15", "Jun 1",
-      "Jun 15", "Jul 1", "Jul 15", "Aug 1", "Aug 15", "Sep 1", "Sep 15",
+      "Apr 1", "Apr 8", "Apr 15", "Apr 22", "Apr 29", "May 6",
+      "May 13", "May 20", "May 27", "Jun 3", "Jun 10", "Jun 17",
+      "Jun 24", "Jul 1", "Jul 8", "Jul 15", "Jul 22", "Jul 29",
+      "Aug 5", "Aug 12", "Aug 19", "Aug 26", "Sep 2", "Sep 15",
     ],
-    base: [260, 274, 286, 298, 312, 325, 342, 356, 372, 389, 410, 428],
-    expansion: [34, 38, 42, 46, 50, 54, 58, 63, 68, 72, 75, 78],
+    base: [
+      184, 212, 198, 236, 268, 244,
+      230, 276, 318, 294, 336, 358,
+      324, 308, 348, 392, 368, 352,
+      404, 438, 412, 456, 442, 486,
+    ],
+    expansion: [
+      72, 94, 86, 118, 134, 108,
+      98, 142, 166, 148, 178, 194,
+      162, 154, 188, 224, 206, 192,
+      238, 264, 242, 278, 266, 304,
+    ],
   },
   "30d": {
-    labels: ["Sep 1", "Sep 6", "Sep 11", "Sep 16", "Sep 21", "Sep 26", "Sep 30"],
-    base: [388, 394, 401, 408, 416, 422, 428],
-    expansion: [70, 71, 73, 74, 76, 77, 78],
+    labels: [
+      "Aug 18", "Aug 21", "Aug 24", "Aug 27", "Aug 30",
+      "Sep 2", "Sep 5", "Sep 8", "Sep 11", "Sep 14",
+      "Sep 17", "Sep 20", "Sep 23", "Sep 26", "Sep 30",
+    ],
+    base: [
+      348, 386, 362, 412, 434,
+      392, 378, 426, 452, 418,
+      444, 472, 448, 468, 486,
+    ],
+    expansion: [
+      186, 218, 196, 244, 262,
+      226, 214, 258, 282, 248,
+      268, 292, 274, 290, 304,
+    ],
   },
   "7d": {
-    labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    base: [418, 420, 421, 423, 425, 426, 428],
-    expansion: [74, 75, 75, 76, 77, 77, 78],
+    labels: [
+      "Mon AM", "Mon PM", "Tue AM", "Tue PM", "Wed AM", "Wed PM",
+      "Thu AM", "Thu PM", "Fri AM", "Fri PM", "Sat AM", "Sat PM",
+      "Sun AM", "Sun PM",
+    ],
+    base: [
+      396, 438, 414, 462, 446, 484,
+      452, 476, 492, 464, 418, 404,
+      432, 486,
+    ],
+    expansion: [
+      224, 258, 236, 284, 268, 302,
+      274, 294, 312, 286, 244, 232,
+      256, 304,
+    ],
   },
 };
 
@@ -228,35 +264,105 @@ export function SaasAnalyticsBlock() {
 
   const mrrOption = React.useMemo(() => {
     const seriesData = RANGE_SERIES[range];
+    const isDark = tokens.mode === "dark";
     return {
-      tooltip: { trigger: "axis" as const },
-      legend: { top: 0, right: 0 },
-      grid: { left: 8, right: 12, top: 32, bottom: 8 },
+      tooltip: {
+        trigger: "axis" as const,
+        axisPointer: {
+          type: "line" as const,
+          lineStyle: {
+            color: tokens.border,
+            width: 1,
+            type: "dashed" as const,
+          },
+        },
+      },
+      legend: {
+        top: 0,
+        right: 0,
+        icon: "circle",
+        itemWidth: 7,
+        itemHeight: 7,
+        itemGap: 16,
+      },
+      grid: { left: 8, right: 12, top: 34, bottom: 8 },
       xAxis: {
         type: "category" as const,
         data: seriesData.labels,
         boundaryGap: false,
       },
-      yAxis: { type: "value" as const },
+      yAxis: {
+        type: "value" as const,
+        splitNumber: 4,
+      },
       series: [
         {
-          name: "Base MRR ($k)",
+          name: "Net MRR ($k)",
           type: "line" as const,
-          smooth: true,
-          stack: "mrr",
+          smooth: 0.38,
           showSymbol: false,
+          symbolSize: 6,
           lineStyle: { width: 2, color: tokens.chart1 },
-          areaStyle: { color: tokens.chart1, opacity: 0.16 },
+          itemStyle: { color: tokens.chart1 },
+          areaStyle: {
+            color: {
+              type: "linear" as const,
+              x: 0,
+              y: 0,
+              x2: 0,
+              y2: 1,
+              colorStops: [
+                {
+                  offset: 0,
+                  color: isDark
+                    ? "rgba(255, 255, 255, 0.24)"
+                    : "rgba(0, 0, 0, 0.18)",
+                },
+                {
+                  offset: 1,
+                  color: isDark
+                    ? "rgba(255, 255, 255, 0.0)"
+                    : "rgba(0, 0, 0, 0.0)",
+                },
+              ],
+            },
+          },
           data: seriesData.base.map((v) => Math.round(v * metrics.scale)),
         },
         {
           name: "Expansion ($k)",
           type: "line" as const,
-          smooth: true,
-          stack: "mrr",
+          smooth: 0.38,
           showSymbol: false,
-          lineStyle: { width: 1.5, color: tokens.chart3 },
-          areaStyle: { color: tokens.chart3, opacity: 0.12 },
+          symbolSize: 6,
+          lineStyle: {
+            width: 1.5,
+            color: tokens.chart3,
+          },
+          itemStyle: { color: tokens.chart3 },
+          areaStyle: {
+            color: {
+              type: "linear" as const,
+              x: 0,
+              y: 0,
+              x2: 0,
+              y2: 1,
+              colorStops: [
+                {
+                  offset: 0,
+                  color: isDark
+                    ? "rgba(255, 255, 255, 0.12)"
+                    : "rgba(0, 0, 0, 0.09)",
+                },
+                {
+                  offset: 1,
+                  color: isDark
+                    ? "rgba(255, 255, 255, 0.0)"
+                    : "rgba(0, 0, 0, 0.0)",
+                },
+              ],
+            },
+          },
           data: seriesData.expansion.map((v) => Math.round(v * metrics.scale)),
         },
       ],

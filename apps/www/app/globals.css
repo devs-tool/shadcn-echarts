@@ -222,6 +222,7 @@
 
   html {
     @apply font-sans;
+    font-feature-settings: "rlig" 1, "calt" 0;
     scrollbar-gutter: stable;
   }
 

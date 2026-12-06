@@ -32,7 +32,7 @@ export default async function BlocksPage() {
 
       <div className="container-wrapper py-10 lg:py-14">
         <div className="mb-8 flex max-w-2xl flex-col items-start gap-2.5">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="text-[34px] leading-[1.04] font-[450] tracking-[-0.045em] sm:text-[44px]">
             Blocks
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
