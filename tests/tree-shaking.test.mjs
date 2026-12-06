@@ -2,9 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import {
+  copyFileSync,
+  cpSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -23,6 +26,30 @@ const tsdownPkgPath = require.resolve('tsdown/package.json')
 const tsdownRequire = createRequire(tsdownPkgPath)
 const rolldownEntry = tsdownRequire.resolve('rolldown')
 const { rolldown } = await import(pathToFileURL(rolldownEntry).href)
+
+function resolveEsbuildEntry() {
+  const candidates = [
+    join(rootDir, 'demo', 'package.json'),
+    join(rootDir, 'apps', 'www', 'package.json'),
+    join(rootDir, 'package.json'),
+  ]
+  for (const pkgJsonPath of candidates) {
+    try {
+      const wsRequire = createRequire(pkgJsonPath)
+      try {
+        return wsRequire.resolve('esbuild')
+      } catch {
+        const vitePkg = wsRequire.resolve('vite/package.json')
+        return createRequire(vitePkg).resolve('esbuild')
+      }
+    } catch {
+      // Try next workspace package
+    }
+  }
+  throw new Error('Could not resolve esbuild from workspace dependencies')
+}
+
+const esbuild = await import(pathToFileURL(resolveEsbuildEntry()).href)
 
 async function bundleConsumerEntry(code) {
   const workDir = mkdtempSync(join(tmpdir(), 'shadcn-echarts-treeshake-'))
@@ -144,4 +171,76 @@ test('importing only resolveColor from /themes tree-shakes echarts/core and char
   assert.match(bundled, /resolveColor/)
   assert.ok(!bundled.includes('echarts/core'), 'Expected echarts/core to be tree-shaken out of resolveColor-only bundle')
   assert.ok(!bundled.includes('BarChartComponent'), 'Expected chart components to be tree-shaken out')
+})
+
+test('2D-only esbuild bundle succeeds when echarts-gl is absent and not externalized', async () => {
+  const workDir = mkdtempSync(join(tmpdir(), 'shadcn-echarts-esbuild-'))
+  try {
+    const nmDir = join(workDir, 'node_modules')
+    const pkgDir = join(nmDir, '@devstool', 'shadcn-echarts')
+    mkdirSync(pkgDir, { recursive: true })
+    cpSync(join(rootDir, 'dist'), join(pkgDir, 'dist'), { recursive: true })
+    copyFileSync(join(rootDir, 'package.json'), join(pkgDir, 'package.json'))
+
+    // Intentionally omit echarts-gl so it is absent/unresolvable
+    for (const dep of ['echarts', 'react', 'react-dom', 'culori']) {
+      symlinkSync(
+        realpathSync(join(rootDir, 'node_modules', dep)),
+        join(nmDir, dep),
+        dirSymlinkType,
+      )
+    }
+
+    const entryPath = join(workDir, 'entry.js')
+    writeFileSync(entryPath, 'export { BarChart } from "@devstool/shadcn-echarts";\n', 'utf8')
+
+    const esmResult = await esbuild.build({
+      entryPoints: [entryPath],
+      bundle: true,
+      format: 'esm',
+      write: false,
+      outdir: join(workDir, 'out-esm'),
+      // Deliberately do NOT externalize echarts-gl
+      external: ['react', 'react/*', 'react-dom', 'react-dom/*', 'echarts', 'echarts/*', 'culori', 'culori/*'],
+    })
+
+    assert.deepEqual(esmResult.errors, [])
+    assert.deepEqual(esmResult.warnings, [])
+    const bundled = esmResult.outputFiles.map((file) => file.text).join('\n')
+    assert.match(bundled, /BarChartComponent/)
+    assert.ok(!bundled.includes('echarts-gl'), 'Expected echarts-gl to be absent from 2D esbuild bundle')
+    assert.ok(!bundled.includes('Bar3DChartComponent'), 'Expected Bar3DChartComponent to be tree-shaken')
+
+    // Also verify zero-externals bundling succeeds without echarts-gl
+    const fullResult = await esbuild.build({
+      entryPoints: [entryPath],
+      bundle: true,
+      format: 'esm',
+      write: false,
+      outdir: join(workDir, 'out-full'),
+    })
+    assert.deepEqual(fullResult.errors, [])
+    assert.deepEqual(fullResult.warnings, [])
+    const fullBundled = fullResult.outputFiles.map((file) => file.text).join('\n')
+    assert.ok(!fullBundled.includes('echarts-gl'), 'Expected echarts-gl to be tree-shaken without externals')
+
+    const cjsEntryPath = join(workDir, 'entry.cjs')
+    writeFileSync(
+      cjsEntryPath,
+      'const { BarChart } = require("@devstool/shadcn-echarts"); module.exports = { BarChart };\n',
+      'utf8',
+    )
+    const cjsResult = await esbuild.build({
+      entryPoints: [cjsEntryPath],
+      bundle: true,
+      format: 'esm',
+      write: false,
+      outdir: join(workDir, 'out-cjs'),
+      external: ['react', 'react/*', 'react-dom', 'react-dom/*', 'echarts', 'echarts/*', 'culori', 'culori/*'],
+    })
+    assert.deepEqual(cjsResult.errors, [])
+    assert.deepEqual(cjsResult.warnings, [])
+  } finally {
+    rmSync(workDir, { recursive: true, force: true })
+  }
 })

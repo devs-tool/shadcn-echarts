@@ -23,7 +23,7 @@ import { Map3DChart } from "@devstool/shadcn-echarts";
 
 ## Usage
 
-`Map3DChart` lazily registers `Map3DChart` and `Geo3DComponent` from `echarts-gl` on client mount and locks to the `canvas` WebGL renderer. Register your GeoJSON basemap with `echarts.registerMap(...)` before mounting so region polygons extrude cleanly.
+`Map3DChart` lazily registers `Map3DChart` and `Geo3DComponent` from `echarts-gl` on client mount and locks to the `canvas` WebGL renderer. Register `GeoComponent` (`import { GeoComponent } from "echarts/components"` and `echarts.use([GeoComponent])`) before calling `echarts.registerMap(...)` so region polygons extrude cleanly.
 
 ## Props
 

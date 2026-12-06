@@ -14,13 +14,13 @@ import {
 import { LabelLayout, UniversalTransition } from 'echarts/features'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { ChartProps } from '../../chart'
-import { GLChart, createGLChartRegistrar } from '../../gl-chart'
+import { GLChart, createGLChartRegistrar, rethrowGLImportError } from '../../gl-chart'
 import type { Line3DChartOption } from '../../../core/types'
 
 const registrar = createGLChartRegistrar(async () => {
   const [{ Line3DChart }, { Grid3DComponent }] = await Promise.all([
-    import('echarts-gl/charts'),
-    import('echarts-gl/components'),
+    import('echarts-gl/charts').catch(rethrowGLImportError),
+    import('echarts-gl/components').catch(rethrowGLImportError),
   ])
 
   return [

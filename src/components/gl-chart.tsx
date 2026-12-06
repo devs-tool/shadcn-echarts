@@ -53,6 +53,14 @@ export function createGLChartRegistrar(
   }
 }
 
+/**
+ * Re-throw a dynamic `echarts-gl` import failure so bundlers like esbuild treat
+ * the optional peer import as runtime-handled without failing 2D-only builds.
+ */
+export function rethrowGLImportError(error: unknown): never {
+  throw error
+}
+
 export interface GLChartProps extends ChartProps {
   registrar: GLChartRegistrar
 }
@@ -65,7 +73,10 @@ export const GLChart: ForwardRefExoticComponent<GLChartProps & RefAttributes<Cha
   ChartRef,
   GLChartProps
 >(function GLChart({ registrar, ...chartProps }, ref) {
-  const [ready, setReady] = useState<boolean>(() => registrar.isReady())
+  const [readyRegistrar, setReadyRegistrar] = useState<GLChartRegistrar | null>(() =>
+    registrar.isReady() ? registrar : null,
+  )
+  const ready = registrar.isReady() || readyRegistrar === registrar
 
   useEffect(() => {
     if (chartProps.ssr || typeof window === 'undefined' || ready) {
@@ -76,7 +87,7 @@ export const GLChart: ForwardRefExoticComponent<GLChartProps & RefAttributes<Cha
     registrar.ensureRegistered().then(
       () => {
         if (!cancelled) {
-          setReady(true)
+          setReadyRegistrar(registrar)
         }
       },
       (error) => {

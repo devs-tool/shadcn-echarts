@@ -36,21 +36,14 @@ const LIVE_CHARTS = CHARTS_CATALOG.filter(
 function GalleryCard({
   slug,
   title,
-  visible,
 }: {
   slug: string;
   title: string;
-  visible: boolean;
 }) {
   const Demo = SHOWCASE_DEMO_MAP[slug];
 
   return (
-    <article
-      className={cn(
-        "flex-col justify-between gap-4 rounded-xl border border-line bg-transparent p-5 transition-colors hover:border-foreground/25",
-        visible ? "flex" : "hidden",
-      )}
-    >
+    <article className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-transparent p-5 transition-colors hover:border-foreground/25">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium tracking-tight text-foreground">
           {title}
@@ -76,6 +69,10 @@ function GalleryCard({
 export function ChartsGallery() {
   const [group, setGroup] = React.useState<GalleryFilter>("all");
   const feedback = useFeedback("tick");
+  const visibleCharts =
+    group === "all"
+      ? LIVE_CHARTS
+      : LIVE_CHARTS.filter((chart) => chart.group === group);
 
   return (
     <div className="space-y-6">
@@ -101,12 +98,11 @@ export function ChartsGallery() {
       </Tabs>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {LIVE_CHARTS.map((chart) => (
+        {visibleCharts.map((chart) => (
           <GalleryCard
             key={chart.slug}
             slug={chart.slug}
             title={chart.title}
-            visible={group === "all" || chart.group === group}
           />
         ))}
       </div>

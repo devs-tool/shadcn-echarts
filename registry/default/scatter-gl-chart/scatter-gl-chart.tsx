@@ -18,11 +18,11 @@ import {
 import { LabelLayout, UniversalTransition } from 'echarts/features'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { ChartProps } from '@/components/charts/chart'
-import { GLChart, createGLChartRegistrar } from '@/components/charts/gl-chart'
+import { GLChart, createGLChartRegistrar, rethrowGLImportError } from '@/components/charts/gl-chart'
 import type { ScatterGLChartOption } from '@/lib/shadcn-echarts/core/types'
 
 const registrar = createGLChartRegistrar(async () => {
-  const { ScatterGLChart } = await import('echarts-gl/charts')
+  const { ScatterGLChart } = await import('echarts-gl/charts').catch(rethrowGLImportError)
 
   return [
     ScatterGLChart,

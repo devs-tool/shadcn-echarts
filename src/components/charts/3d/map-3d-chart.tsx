@@ -15,16 +15,16 @@ import {
 import { LabelLayout, UniversalTransition } from 'echarts/features'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { ChartProps } from '../../chart'
-import { GLChart, createGLChartRegistrar } from '../../gl-chart'
+import { GLChart, createGLChartRegistrar, rethrowGLImportError } from '../../gl-chart'
 import type { Map3DChartOption } from '../../../core/types'
 
 let map3DPatched = false
 
 const registrar = createGLChartRegistrar(async () => {
   const [{ Map3DChart }, { Geo3DComponent }, map3DViewModule] = await Promise.all([
-    import('echarts-gl/charts'),
-    import('echarts-gl/components'),
-    import('echarts-gl/lib/chart/map3D/Map3DView'),
+    import('echarts-gl/charts').catch(rethrowGLImportError),
+    import('echarts-gl/components').catch(rethrowGLImportError),
+    import('echarts-gl/lib/chart/map3D/Map3DView').catch(rethrowGLImportError),
   ])
 
   const Map3DView = map3DViewModule.default

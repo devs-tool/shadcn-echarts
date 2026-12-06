@@ -83,6 +83,14 @@ function restoreArrayOrSingle<T>(
   return Array.isArray(original) ? next : next[0];
 }
 
+function applyComponentDefaults(value: any, defaults: AnyRecord): any {
+  const list = asArray<any>(value);
+  if (!list) return value;
+
+  const next = list.map((item) => mergeDefaults(item, defaults));
+  return restoreArrayOrSingle(value, next);
+}
+
 function escapeHtml(input: unknown): string {
   const str = String(input ?? "");
   return str
@@ -648,7 +656,7 @@ export function applyMinimalPreset(
 
   // 3D grid defaults
   if (base.grid3D !== undefined) {
-    out.grid3D = mergeDefaults(base.grid3D, {
+    out.grid3D = applyComponentDefaults(base.grid3D, {
       axisLine: { lineStyle: { color: borderColor, width: 1 } },
       axisTick: { lineStyle: { color: borderColor } },
       axisLabel: { color: mutedForegroundColor },
@@ -665,7 +673,7 @@ export function applyMinimalPreset(
 
   // 3D globe defaults
   if (base.globe !== undefined) {
-    out.globe = mergeDefaults(base.globe, {
+    out.globe = applyComponentDefaults(base.globe, {
       baseColor: cardColor,
       atmosphere: { color: mutedColor },
     });
@@ -673,7 +681,7 @@ export function applyMinimalPreset(
 
   // 3D geo defaults
   if (base.geo3D !== undefined) {
-    out.geo3D = mergeDefaults(base.geo3D, {
+    out.geo3D = applyComponentDefaults(base.geo3D, {
       itemStyle: { color: mutedColor, borderColor, borderWidth: 0.75 },
       emphasis: { itemStyle: { color: emphasisBorderColor } },
     });

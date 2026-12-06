@@ -44,14 +44,20 @@ declare module 'echarts-gl/lib/util/shader/lines3D.glsl' {
 }
 
 declare module 'echarts-gl/lib/chart/linesGL/LinesGLView' {
+  type LinesGLGeometry = {
+    dynamic?: boolean
+    useNativeLine?: boolean
+    setVertexCount?: (count: number) => void
+    dirty?: () => void
+  }
   const LinesGLView: {
     prototype: {
       _createLinesMesh?: (seriesModel: unknown) => {
-        geometry?: { dynamic?: boolean; useNativeLine?: boolean; dirty?: () => void }
+        geometry?: LinesGLGeometry
       }
       _updateLinesMesh?: (
         seriesModel: unknown,
-        linesMesh: { geometry?: { dynamic?: boolean; useNativeLine?: boolean; dirty?: () => void } },
+        linesMesh: { geometry?: LinesGLGeometry },
         start?: number,
         end?: number,
       ) => void
@@ -73,6 +79,11 @@ declare module 'echarts-gl/lib/chart/map3D/Map3DView' {
 }
 
 declare module 'echarts-gl/lib/chart/graphGL/GraphGLView' {
+  type ForceLayoutInstance = {
+    dispose?: (renderer?: unknown) => void
+    _worker?: { terminate?: () => void }
+    _framebuffer?: unknown
+  }
   const GraphGLView: {
     prototype: {
       viewGL?: {
@@ -80,7 +91,13 @@ declare module 'echarts-gl/lib/chart/graphGL/GraphGLView' {
         camera?: { left: number; right: number; top: number; bottom: number; near: number; far: number }
         setViewport?: (x: number, y: number, w: number, h: number, dpr: number) => void
       }
+      groupGL?: { removeAll?: () => void }
+      _pointsBuilder?: { dispose?: () => void }
       _control?: { dispose?: () => void }
+      _layoutId?: number
+      _layouting?: boolean
+      _forceLayoutInstance?: ForceLayoutInstance | null
+      _forceLayoutInstanceToDispose?: ForceLayoutInstance | null
       dispose?: () => void
       remove?: () => void
       _updateCamera?: (

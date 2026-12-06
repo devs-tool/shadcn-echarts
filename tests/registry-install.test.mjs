@@ -138,6 +138,7 @@ test('all 37 built registry items are standalone (no @devstool/shadcn-echarts de
 
     // Generate a consumer entry importing Chart, ChartProvider, useEChartsTheme, and all 36 charts
     const imports = [
+      'import type { EChartsType } from "echarts/core"',
       'import { Chart } from "@/components/charts/chart"',
       'import { ChartProvider } from "@/components/charts/chart-provider"',
       'import { useEChartsTheme } from "@/hooks/use-echarts-theme"',
@@ -160,12 +161,13 @@ test('all 37 built registry items are standalone (no @devstool/shadcn-echarts de
         '',
         `export const allComponents = [${refs.join(', ')}]`,
         '',
-        'export function ThreeDPropsCheck() {',
+        'export function ThreeDPropsCheck({ texChart }: { texChart: EChartsType }) {',
         '  return (',
         '    <>',
-        '      <Bar3DChart option={{ grid3D: {}, xAxis3D: {}, yAxis3D: {}, zAxis3D: {}, series: [{ type: "bar3D", data: [[0, 0, 1]] }] }} />',
-        '      <Globe3DChart option={{ globe: { baseTexture: "" }, series: [{ type: "scatter3D", coordinateSystem: "globe", data: [] }] }} />',
+        '      <Bar3DChart option={{ grid3D: { viewControl: { panSensitivity: [1, 0] } }, xAxis3D: { min: ({ min }) => min, max: ({ max }) => max }, yAxis3D: {}, zAxis3D: {}, series: [{ type: "bar3D", data: [[0, 0, 1]] }] }} />',
+        '      <Globe3DChart option={{ globe: { baseTexture: texChart, heightTexture: texChart, viewControl: { panSensitivity: 1 } }, series: [{ type: "scatter3D", coordinateSystem: "globe", data: [] }] }} />',
         '      <GraphGLChart option={{ series: [{ type: "graphGL", nodes: [], edges: [] }] }} />',
+        '      <Lines3DChart option={{ globe: {}, series: [{ type: "lines3D", coordinateSystem: "globe", data: [] }] }} />',
         '      <LinesGLChart option={{ geo: { map: "usa" }, series: [{ type: "linesGL", data: [] }] }} />',
         '      <ScatterGLChart option={{ xAxis: {}, yAxis: {}, series: [{ type: "scatterGL", data: [[0, 0]] }] }} />',
         '      <Surface3DChart option={{ grid3D: {}, xAxis3D: {}, yAxis3D: {}, zAxis3D: {}, series: [{ type: "surface", data: [] }] }} />',

@@ -23,7 +23,7 @@ import { LinesGLChart } from "@devstool/shadcn-echarts";
 
 ## Usage
 
-`LinesGLChart` lazily registers `LinesGLChart` along with `GeoComponent` and `GridComponent` on client mount and locks to the `canvas` WebGL renderer. When plotting over a geographic coordinate system, register your GeoJSON map via `echarts.registerMap(...)` before rendering.
+`LinesGLChart` lazily registers `LinesGLChart` along with `GeoComponent` and `GridComponent` on client mount and locks to the `canvas` WebGL renderer. When plotting over a geographic coordinate system, register `GeoComponent` first (`import { GeoComponent } from "echarts/components"` and `echarts.use([GeoComponent])`) before calling `echarts.registerMap(...)`.
 
 ## Props
 

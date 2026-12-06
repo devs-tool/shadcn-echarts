@@ -16,18 +16,24 @@ import {
 import { LabelLayout, UniversalTransition } from 'echarts/features'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { ChartProps } from '../../chart'
-import { GLChart, createGLChartRegistrar } from '../../gl-chart'
+import { GLChart, createGLChartRegistrar, rethrowGLImportError } from '../../gl-chart'
 import type { LinesGLChartOption } from '../../../core/types'
 
 let linesGLPatched = false
 
+function isNativeLineWidth(seriesModel: unknown): boolean {
+  const model = seriesModel as { get?: (path: string) => unknown } | null
+  const width = model?.get?.('lineStyle.width')
+  return !(typeof width === 'number' && width > 1)
+}
+
 const registrar = createGLChartRegistrar(async () => {
   const [{ LinesGLChart }, graphicGLModule, lines3DShaderModule, linesGLViewModule] =
     await Promise.all([
-      import('echarts-gl/charts'),
-      import('echarts-gl/lib/util/graphicGL'),
-      import('echarts-gl/lib/util/shader/lines3D.glsl'),
-      import('echarts-gl/lib/chart/linesGL/LinesGLView'),
+      import('echarts-gl/charts').catch(rethrowGLImportError),
+      import('echarts-gl/lib/util/graphicGL').catch(rethrowGLImportError),
+      import('echarts-gl/lib/util/shader/lines3D.glsl').catch(rethrowGLImportError),
+      import('echarts-gl/lib/chart/linesGL/LinesGLView').catch(rethrowGLImportError),
     ])
 
   graphicGLModule.default?.Shader?.import(lines3DShaderModule.default)
@@ -41,14 +47,10 @@ const registrar = createGLChartRegistrar(async () => {
     if (typeof origCreateLinesMesh === 'function') {
       LinesGLView.prototype._createLinesMesh = function (seriesModel: unknown) {
         const mesh = origCreateLinesMesh.call(this, seriesModel)
-        const model = seriesModel as { get?: (path: string) => unknown } | null
-        const width = model?.get?.('lineStyle.width')
         if (mesh?.geometry) {
           // Upstream sets dynamic:false so claygl caches VAOs and skips color/attribute re-uploads on theme switch
           mesh.geometry.dynamic = true
-          if (typeof width === 'number' && width > 1) {
-            mesh.geometry.useNativeLine = false
-          }
+          mesh.geometry.useNativeLine = isNativeLineWidth(seriesModel)
         }
         return mesh
       }
@@ -57,10 +59,25 @@ const registrar = createGLChartRegistrar(async () => {
     if (typeof origUpdateLinesMesh === 'function') {
       LinesGLView.prototype._updateLinesMesh = function (
         seriesModel: unknown,
-        linesMesh: { geometry?: { dynamic?: boolean; useNativeLine?: boolean; dirty?: () => void } },
+        linesMesh: {
+          geometry?: {
+            dynamic?: boolean
+            useNativeLine?: boolean
+            setVertexCount?: (count: number) => void
+            dirty?: () => void
+          }
+        },
         start?: number,
         end?: number,
       ) {
+        const nextUseNativeLine = isNativeLineWidth(seriesModel)
+        if (linesMesh?.geometry) {
+          linesMesh.geometry.dynamic = true
+          if (linesMesh.geometry.useNativeLine !== nextUseNativeLine) {
+            linesMesh.geometry.useNativeLine = nextUseNativeLine
+            linesMesh.geometry.setVertexCount?.(0)
+          }
+        }
         origUpdateLinesMesh.call(this, seriesModel, linesMesh, start, end)
         if (linesMesh?.geometry) {
           linesMesh.geometry.dynamic = true

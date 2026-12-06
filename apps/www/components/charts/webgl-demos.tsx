@@ -14,7 +14,7 @@ import {
 } from "@devstool/shadcn-echarts";
 import * as React from "react";
 
-import { ChartFrame } from "@/components/chart-frame";
+import { ChartFrame, useChartVisibility } from "@/components/chart-frame";
 import {
   ensureRegionsMapRegistered,
   USA_CHOROPLETH_DATA,
@@ -196,6 +196,7 @@ const GLOBE_POPS: { name: string; value: [number, number, number] }[] = [
 export function Globe3DDemo({ height = 340 }: { height?: number }) {
   const tokens = useMonochromeTokens();
   const soundEvents = useChartSoundEvents();
+  const isVisible = useChartVisibility();
   const texture = React.useMemo(
     () => createMonochromeGlobeTexture(tokens.mode),
     [tokens.mode],
@@ -223,7 +224,7 @@ export function Globe3DDemo({ height = 340 }: { height?: number }) {
           ambient: { intensity: 0.65 },
         },
         viewControl: {
-          autoRotate: true,
+          autoRotate: isVisible,
           autoRotateSpeed: 6,
           distance: 168,
           targetCoord: [-30, 26],
@@ -240,7 +241,7 @@ export function Globe3DDemo({ height = 340 }: { height?: number }) {
         },
       ],
     }),
-    [texture, tokens],
+    [isVisible, texture, tokens],
   );
 
   return (
@@ -405,6 +406,7 @@ const LINES_3D_ROUTES: [[number, number], [number, number]][] = [
 export function Lines3DDemo({ height = 340 }: { height?: number }) {
   const tokens = useMonochromeTokens();
   const soundEvents = useChartSoundEvents();
+  const isVisible = useChartVisibility();
   const texture = React.useMemo(
     () => createMonochromeGlobeTexture(tokens.mode),
     [tokens.mode],
@@ -429,7 +431,7 @@ export function Lines3DDemo({ height = 340 }: { height?: number }) {
           ambient: { intensity: 0.65 },
         },
         viewControl: {
-          autoRotate: true,
+          autoRotate: isVisible,
           autoRotateSpeed: 5,
           distance: 168,
           targetCoord: [-20, 28],
@@ -441,7 +443,7 @@ export function Lines3DDemo({ height = 340 }: { height?: number }) {
           type: "lines3D",
           coordinateSystem: "globe",
           effect: {
-            show: true,
+            show: isVisible,
             period: 3.5,
             trailWidth: 3,
             trailLength: 0.28,
@@ -457,7 +459,7 @@ export function Lines3DDemo({ height = 340 }: { height?: number }) {
         },
       ],
     }),
-    [texture, tokens],
+    [isVisible, texture, tokens],
   );
 
   return (

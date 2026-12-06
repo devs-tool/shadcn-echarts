@@ -15,13 +15,13 @@ import {
 import { LabelLayout, UniversalTransition } from 'echarts/features'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { ChartProps } from '@/components/charts/chart'
-import { GLChart, createGLChartRegistrar } from '@/components/charts/gl-chart'
+import { GLChart, createGLChartRegistrar, rethrowGLImportError } from '@/components/charts/gl-chart'
 import type { Globe3DChartOption } from '@/lib/shadcn-echarts/core/types'
 
 const registrar = createGLChartRegistrar(async () => {
   const [{ Bar3DChart, Scatter3DChart, Lines3DChart }, { GlobeComponent }] = await Promise.all([
-    import('echarts-gl/charts'),
-    import('echarts-gl/components'),
+    import('echarts-gl/charts').catch(rethrowGLImportError),
+    import('echarts-gl/components').catch(rethrowGLImportError),
   ])
 
   return [

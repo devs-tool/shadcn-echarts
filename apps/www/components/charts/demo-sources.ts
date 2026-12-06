@@ -867,9 +867,11 @@ export function Lines3DChartExample() {
   "lines-gl-chart": `"use client"
 
 import * as echarts from "echarts/core"
+import { GeoComponent } from "echarts/components"
 import { LinesGLChart } from "@/components/charts/lines-gl-chart"
 
-// Register your GeoJSON map once before rendering:
+// Register GeoComponent and your GeoJSON map once before rendering:
+// echarts.use([GeoComponent])
 // echarts.registerMap("USA", usaGeoJson)
 
 const option = {
@@ -895,9 +897,11 @@ export function LinesGLChartExample() {
   "map-3d-chart": `"use client"
 
 import * as echarts from "echarts/core"
+import { GeoComponent } from "echarts/components"
 import { Map3DChart } from "@/components/charts/map-3d-chart"
 
-// Register your GeoJSON map once before rendering:
+// Register GeoComponent and your GeoJSON map once before rendering:
+// echarts.use([GeoComponent])
 // echarts.registerMap("USA", usaGeoJson)
 
 const option = {

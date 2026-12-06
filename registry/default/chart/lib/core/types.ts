@@ -205,15 +205,20 @@ export type GeoChartOption = MapChartOption
  * Extends EChartsCoreOption with 3D/WebGL coordinate systems and series helpers
  * for echarts-gl while remaining compatible with all native ECharts options.
  */
-import type { EChartsCoreOption } from 'echarts/core'
+import type { EChartsCoreOption, EChartsType } from 'echarts/core'
+
+export type Axis3DBound =
+  | number
+  | string
+  | ((extent: { min: number; max: number }) => number | string | null | undefined)
 
 export interface Axis3DOption {
   show?: boolean
   type?: 'value' | 'category' | 'time' | 'log'
   name?: string
   data?: unknown[]
-  min?: number | string
-  max?: number | string
+  min?: Axis3DBound
+  max?: Axis3DBound
   splitNumber?: number
   axisLine?: Record<string, unknown>
   axisTick?: Record<string, unknown>
@@ -233,7 +238,7 @@ export interface ViewControl3DOption {
   beta?: number
   rotateSensitivity?: number | [number, number]
   zoomSensitivity?: number
-  panSensitivity?: number
+  panSensitivity?: number | [number, number]
   [key: string]: unknown
 }
 
@@ -257,8 +262,8 @@ export interface Grid3DOption {
 export interface Globe3DOption {
   show?: boolean
   baseColor?: string
-  baseTexture?: string | HTMLCanvasElement | HTMLImageElement
-  heightTexture?: string | HTMLCanvasElement | HTMLImageElement
+  baseTexture?: string | HTMLCanvasElement | HTMLImageElement | EChartsType
+  heightTexture?: string | HTMLCanvasElement | HTMLImageElement | EChartsType
   displacementTexture?: string | HTMLCanvasElement | HTMLImageElement
   displacementScale?: number
   globeRadius?: number
@@ -312,9 +317,13 @@ export type Surface3DChartOption = EChartsCoreOption & Cartesian3DOptionExtensio
 export type Map3DChartOption = EChartsCoreOption & {
   geo3D?: Geo3DOption | Geo3DOption[]
 }
-export type Lines3DChartOption = EChartsCoreOption & Cartesian3DOptionExtension & {
+export type Lines3DChartOption = EChartsCoreOption & {
   globe?: Globe3DOption | Globe3DOption[]
   geo3D?: Geo3DOption | Geo3DOption[]
+  grid3D?: never
+  xAxis3D?: never
+  yAxis3D?: never
+  zAxis3D?: never
 }
 export type Line3DChartOption = EChartsCoreOption & Cartesian3DOptionExtension
 export type ScatterGLChartOption = EChartsCoreOption
