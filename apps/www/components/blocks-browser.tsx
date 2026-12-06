@@ -52,6 +52,7 @@ export function BlocksBrowser({
   })[];
 }) {
   const [filter, setFilter] = React.useState<"all" | BlockCategory>("all");
+  const [pendingSlug, setPendingSlug] = React.useState<string | null>(null);
   const feedback = useFeedback("tick");
 
   const visibleBlocks = React.useMemo(
@@ -61,6 +62,104 @@ export function BlocksBrowser({
         : blocks.filter((block) => block.category === filter),
     [blocks, filter],
   );
+
+  const revealBlockByHash = React.useCallback(
+    (rawHash: string) => {
+      const slug = rawHash.replace(/^#/, "");
+      if (!slug) {
+        return;
+      }
+
+      const target = blocks.find((block) => block.slug === slug);
+      if (!target) {
+        return;
+      }
+
+      if (filter !== "all" && target.category !== filter) {
+        setFilter("all");
+        setPendingSlug(slug);
+      }
+    },
+    [blocks, filter],
+  );
+
+  React.useEffect(() => {
+    const syncFromLocation = () => {
+      if (window.location.hash) {
+        revealBlockByHash(window.location.hash);
+      }
+    };
+
+    const handleDocumentClick = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) {
+        return;
+      }
+
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.origin !== window.location.origin ||
+        url.pathname !== window.location.pathname
+      ) {
+        return;
+      }
+
+      if (url.hash) {
+        revealBlockByHash(url.hash);
+      } else {
+        setPendingSlug(null);
+        setFilter("all");
+      }
+    };
+
+    syncFromLocation();
+    window.addEventListener("hashchange", syncFromLocation);
+    window.addEventListener("popstate", syncFromLocation);
+    document.addEventListener("click", handleDocumentClick, true);
+
+    return () => {
+      window.removeEventListener("hashchange", syncFromLocation);
+      window.removeEventListener("popstate", syncFromLocation);
+      document.removeEventListener("click", handleDocumentClick, true);
+    };
+  }, [revealBlockByHash]);
+
+  React.useEffect(() => {
+    if (!pendingSlug) {
+      return;
+    }
+
+    if (!visibleBlocks.some((block) => block.slug === pendingSlug)) {
+      return;
+    }
+
+    let innerRaf = 0;
+    const outerRaf = window.requestAnimationFrame(() => {
+      innerRaf = window.requestAnimationFrame(() => {
+        document
+          .getElementById(pendingSlug)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        setPendingSlug(null);
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(outerRaf);
+      window.cancelAnimationFrame(innerRaf);
+    };
+  }, [pendingSlug, visibleBlocks]);
 
   return (
     <div className="space-y-8">

@@ -124,8 +124,9 @@ export default function HomePage() {
             Built for real data, owned in your codebase.
           </h2>
           <p className="max-w-[52ch] text-base leading-[26px] text-pretty text-muted-foreground">
-            Every chart compiles from your design tokens, switches to WebGL when
-            DOM nodes hit their ceiling, and ships with zero lock-in.
+            Every chart compiles from your design tokens, lets you pick Canvas,
+            SVG, or dedicated WebGL components explicitly, and ships with zero
+            lock-in.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link

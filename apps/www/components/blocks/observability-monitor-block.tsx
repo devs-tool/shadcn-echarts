@@ -38,6 +38,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
@@ -380,15 +381,17 @@ export function ObservabilityMonitorBlock() {
                   <ChevronsUpDownIcon className="ml-auto size-4 text-muted-foreground" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent side="right" align="start" className="w-48">
-                  <DropdownMenuLabel>Clusters</DropdownMenuLabel>
-                  {(Object.keys(CLUSTERS) as ClusterId[]).map((id) => (
-                    <DropdownMenuItem key={id} onClick={() => setCluster(id)}>
-                      <span className="flex-1 font-mono text-xs">{id}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {CLUSTERS[id].region}
-                      </span>
-                    </DropdownMenuItem>
-                  ))}
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel>Clusters</DropdownMenuLabel>
+                    {(Object.keys(CLUSTERS) as ClusterId[]).map((id) => (
+                      <DropdownMenuItem key={id} onClick={() => setCluster(id)}>
+                        <span className="flex-1 font-mono text-xs">{id}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {CLUSTERS[id].region}
+                        </span>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuGroup>
                 </DropdownMenuContent>
               </DropdownMenu>
             </SidebarMenuItem>
@@ -499,7 +502,11 @@ export function ObservabilityMonitorBlock() {
                 {activeCluster.p95}
               </p>
               <p className="mt-1.5 flex items-center gap-1 font-mono text-xs text-muted-foreground">
-                <ArrowDownIcon className="size-3" />
+                {activeCluster.p95Delta.startsWith("-") ? (
+                  <ArrowDownIcon className="size-3" />
+                ) : (
+                  <ArrowUpIcon className="size-3" />
+                )}
                 <span>{activeCluster.p95Delta} vs 24h</span>
               </p>
             </div>
@@ -513,7 +520,11 @@ export function ObservabilityMonitorBlock() {
                 {activeCluster.rps}
               </p>
               <p className="mt-1.5 flex items-center gap-1 font-mono text-xs text-muted-foreground">
-                <ArrowUpIcon className="size-3" />
+                {activeCluster.rpsDelta.startsWith("-") ? (
+                  <ArrowDownIcon className="size-3" />
+                ) : (
+                  <ArrowUpIcon className="size-3" />
+                )}
                 <span>{activeCluster.rpsDelta} peak</span>
               </p>
             </div>
@@ -575,25 +586,24 @@ export function ObservabilityMonitorBlock() {
 
           <div className="grid grid-cols-1 gap-4 @4xl/main:grid-cols-12">
             <div className="rounded-xl border border-border bg-card p-4 sm:p-5 @4xl/main:col-span-6">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-medium tracking-tight text-foreground">
-                  Service topology
-                </h3>
-                <Tabs
-                  value={bottomTab}
-                  onValueChange={(value) => {
-                    if (value) {
-                      setBottomTab(value as "topology" | "status");
-                    }
-                  }}
-                >
+              <Tabs
+                value={bottomTab}
+                onValueChange={(value) => {
+                  if (value) {
+                    setBottomTab(value as "topology" | "status");
+                  }
+                }}
+                className="gap-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-medium tracking-tight text-foreground">
+                    Service topology
+                  </h3>
                   <TabsList variant="segmented" aria-label="Telemetry view">
                     <TabsTab value="topology">Topology</TabsTab>
                     <TabsTab value="status">HTTP codes</TabsTab>
                   </TabsList>
-                </Tabs>
-              </div>
-              <Tabs value={bottomTab}>
+                </div>
                 <TabsPanel value="topology">
                   <ChartFrame height={225} label="Service call topology">
                     <SankeyChart

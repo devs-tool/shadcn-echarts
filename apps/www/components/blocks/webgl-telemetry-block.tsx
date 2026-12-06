@@ -36,6 +36,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
@@ -267,13 +268,15 @@ export function WebGLTelemetryBlock() {
                   <ChevronsUpDownIcon className="ml-auto size-4 text-muted-foreground" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent side="right" align="start" className="w-48">
-                  <DropdownMenuLabel>Sample density</DropdownMenuLabel>
-                  <DropdownMenuItem onClick={() => setDensity("4800")}>
-                    4,800 points
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setDensity("2400")}>
-                    2,400 points
-                  </DropdownMenuItem>
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel>Sample density</DropdownMenuLabel>
+                    <DropdownMenuItem onClick={() => setDensity("4800")}>
+                      4,800 points
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setDensity("2400")}>
+                      2,400 points
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
                 </DropdownMenuContent>
               </DropdownMenu>
             </SidebarMenuItem>
@@ -353,6 +356,7 @@ export function WebGLTelemetryBlock() {
               type="button"
               variant="outline"
               size="sm"
+              aria-label={autoRotate ? "Pause orbit" : "Start orbit"}
               onClick={() => setAutoRotate((prev) => !prev)}
             >
               {autoRotate ? <PauseIcon /> : <PlayIcon />}

@@ -37,6 +37,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
@@ -120,35 +121,106 @@ const SYMBOLS: Record<
   },
 };
 
-const SESSIONS = [
-  "09:30", "10:00", "10:30", "11:00", "11:30", "12:00",
-  "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00",
-];
+const HORIZON_SERIES: Record<
+  SessionHorizon,
+  {
+    labels: string[];
+    ohlc: [number, number, number, number][];
+    volume: number[];
+  }
+> = {
+  "1D": {
+    labels: [
+      "09:30", "10:00", "10:30", "11:00", "11:30", "12:00",
+      "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00",
+    ],
+    ohlc: [
+      [208.4, 209.6, 207.9, 210.1],
+      [209.6, 209.0, 208.5, 210.4],
+      [209.0, 210.8, 208.8, 211.2],
+      [210.8, 211.9, 210.3, 212.5],
+      [211.9, 211.1, 210.6, 212.3],
+      [211.1, 212.0, 210.7, 212.4],
+      [212.0, 211.5, 211.0, 212.8],
+      [211.5, 212.9, 211.2, 213.4],
+      [212.9, 213.7, 212.5, 214.1],
+      [213.7, 213.1, 212.4, 214.2],
+      [213.1, 214.0, 212.8, 214.5],
+      [214.0, 214.6, 213.5, 215.1],
+      [214.6, 214.1, 213.7, 215.2],
+      [214.1, 214.85, 213.8, 215.4],
+    ],
+    volume: [
+      1.4, 1.1, 1.8, 2.1, 1.3, 0.9, 1.0, 1.6, 1.9, 1.2, 1.5, 1.7, 1.3, 2.2,
+    ],
+  },
+  "1W": {
+    labels: [
+      "Mon AM", "Mon PM", "Tue AM", "Tue PM", "Wed AM",
+      "Wed PM", "Thu AM", "Thu PM", "Fri AM", "Fri PM",
+    ],
+    ohlc: [
+      [203.2, 204.8, 202.6, 205.5],
+      [204.8, 206.1, 204.1, 206.9],
+      [206.1, 205.4, 204.7, 207.2],
+      [205.4, 207.9, 205.0, 208.6],
+      [207.9, 209.2, 207.2, 209.8],
+      [209.2, 208.3, 207.6, 210.1],
+      [208.3, 211.0, 208.0, 211.8],
+      [211.0, 212.6, 210.4, 213.2],
+      [212.6, 214.1, 212.1, 214.7],
+      [214.1, 214.85, 213.6, 215.4],
+    ],
+    volume: [7.8, 8.4, 6.9, 9.6, 8.9, 7.2, 10.4, 9.8, 11.2, 12.1],
+  },
+  "1M": {
+    labels: [
+      "Aug 19", "Aug 21", "Aug 24", "Aug 26", "Aug 28", "Aug 31", "Sep 2",
+      "Sep 4", "Sep 7", "Sep 9", "Sep 11", "Sep 14", "Sep 16", "Sep 18",
+    ],
+    ohlc: [
+      [195.4, 197.2, 194.6, 198.0],
+      [197.2, 199.5, 196.8, 200.4],
+      [199.5, 198.1, 197.0, 200.9],
+      [198.1, 201.4, 197.8, 202.2],
+      [201.4, 203.8, 200.9, 204.6],
+      [203.8, 202.7, 201.5, 205.0],
+      [202.7, 205.9, 202.1, 206.8],
+      [205.9, 207.6, 205.2, 208.4],
+      [207.6, 206.8, 205.9, 209.1],
+      [206.8, 209.4, 206.3, 210.3],
+      [209.4, 211.8, 208.9, 212.5],
+      [211.8, 210.9, 210.1, 213.1],
+      [210.9, 214.1, 210.6, 214.8],
+      [214.1, 214.85, 213.5, 215.4],
+    ],
+    volume: [
+      14.2, 15.8, 13.4, 16.9, 17.5, 14.8, 18.2,
+      19.1, 15.6, 17.8, 20.4, 16.5, 19.7, 21.3,
+    ],
+  },
+};
 
-const BASE_OHLC: [number, number, number, number][] = [
-  [208.4, 209.6, 207.9, 210.1],
-  [209.6, 209.0, 208.5, 210.4],
-  [209.0, 210.8, 208.8, 211.2],
-  [210.8, 211.9, 210.3, 212.5],
-  [211.9, 211.1, 210.6, 212.3],
-  [211.1, 212.0, 210.7, 212.4],
-  [212.0, 211.5, 211.0, 212.8],
-  [211.5, 212.9, 211.2, 213.4],
-  [212.9, 213.7, 212.5, 214.1],
-  [213.7, 213.1, 212.4, 214.2],
-  [213.1, 214.0, 212.8, 214.5],
-  [214.0, 214.6, 213.5, 215.1],
-  [214.6, 214.1, 213.7, 215.2],
-  [214.1, 214.85, 213.8, 215.4],
-];
-
-const VOL_DATA = [
-  1.4, 1.1, 1.8, 2.1, 1.3, 0.9, 1.0, 1.6, 1.9, 1.2, 1.5, 1.7, 1.3, 2.2,
-];
-const REALIZED_VOL = [
-  18.4, 18.1, 17.9, 18.3, 17.6, 17.4, 17.2, 17.5, 17.1, 16.9, 16.8, 17.0, 16.9,
-  16.8,
-];
+const REALIZED_VOL_BY_SYMBOL: Record<
+  SymbolId,
+  Record<SessionHorizon, number[]>
+> = {
+  "NDX-100": {
+    "1D": [18.4, 18.1, 17.9, 18.3, 17.6, 17.4, 17.2, 17.5, 17.1, 16.9, 16.8, 17.0, 16.9, 16.8],
+    "1W": [19.2, 18.8, 18.5, 18.9, 18.1, 17.8, 17.4, 17.2, 17.0, 16.8],
+    "1M": [21.4, 20.9, 20.6, 19.8, 19.4, 19.7, 18.9, 18.5, 18.2, 17.8, 17.5, 17.3, 17.0, 16.8],
+  },
+  "SPX-500": {
+    "1D": [12.8, 12.6, 12.4, 12.7, 12.2, 12.0, 11.9, 12.1, 11.8, 11.6, 11.5, 11.7, 11.5, 11.4],
+    "1W": [13.4, 13.1, 12.9, 13.0, 12.6, 12.3, 12.0, 11.8, 11.6, 11.4],
+    "1M": [14.8, 14.5, 14.2, 13.9, 13.5, 13.7, 13.1, 12.8, 12.5, 12.2, 12.0, 11.8, 11.6, 11.4],
+  },
+  "BTC-USD": {
+    "1D": [46.8, 45.9, 47.4, 48.2, 46.1, 44.8, 45.3, 44.0, 43.4, 42.9, 43.5, 42.7, 42.4, 42.1],
+    "1W": [49.4, 48.2, 46.9, 47.6, 45.8, 44.9, 44.2, 43.5, 42.8, 42.1],
+    "1M": [54.2, 52.8, 53.5, 51.4, 49.8, 50.6, 48.2, 47.1, 46.0, 45.2, 44.4, 43.6, 42.9, 42.1],
+  },
+};
 
 const FILLS = [
   { id: "ORD-8941", symbol: "NDX-100", side: "Buy", qty: "1,200", price: "$214.60", pnl: "+$14,820" },
@@ -169,22 +241,20 @@ export function FinancialTradingBlock() {
   >("candles");
 
   const activeSymbol = SYMBOLS[symbol];
-  const horizonMultiplier = horizon === "1D" ? 1 : horizon === "1W" ? 1.02 : 1.05;
+  const activeHorizon = HORIZON_SERIES[horizon];
 
   const candleOption = React.useMemo(
     () => ({
       tooltip: { trigger: "axis" as const },
       grid: { left: 10, right: 12, top: 14, bottom: 10 },
-      xAxis: { type: "category" as const, data: SESSIONS },
+      xAxis: { type: "category" as const, data: activeHorizon.labels },
       yAxis: { type: "value" as const, scale: true },
       series: [
         {
           name: symbol,
           type: "candlestick" as const,
-          data: BASE_OHLC.map((bar) =>
-            bar.map((v) =>
-              Number((v * activeSymbol.scale * horizonMultiplier).toFixed(2)),
-            ),
+          data: activeHorizon.ohlc.map((bar) =>
+            bar.map((v) => Number((v * activeSymbol.scale).toFixed(2))),
           ),
           itemStyle: {
             color: tokens.card,
@@ -195,7 +265,7 @@ export function FinancialTradingBlock() {
         },
       ],
     }),
-    [activeSymbol.scale, horizonMultiplier, symbol, tokens],
+    [activeHorizon, activeSymbol.scale, symbol, tokens],
   );
 
   const sectorOption = React.useMemo(
@@ -259,7 +329,7 @@ export function FinancialTradingBlock() {
     () => ({
       tooltip: { trigger: "axis" as const },
       grid: { left: 8, right: 10, top: 14, bottom: 8 },
-      xAxis: { type: "category" as const, data: SESSIONS },
+      xAxis: { type: "category" as const, data: activeHorizon.labels },
       yAxis: { type: "value" as const },
       series: [
         {
@@ -267,18 +337,22 @@ export function FinancialTradingBlock() {
           type: "bar" as const,
           barMaxWidth: 16,
           itemStyle: { color: tokens.chart2, borderRadius: [3, 3, 0, 0] },
-          data: VOL_DATA.map((v) => Number((v * horizonMultiplier).toFixed(2))),
+          data: activeHorizon.volume,
         },
       ],
     }),
-    [horizonMultiplier, tokens],
+    [activeHorizon, tokens],
   );
 
   const volCurveOption = React.useMemo(
     () => ({
       tooltip: { trigger: "axis" as const },
       grid: { left: 8, right: 10, top: 14, bottom: 8 },
-      xAxis: { type: "category" as const, data: SESSIONS, boundaryGap: false },
+      xAxis: {
+        type: "category" as const,
+        data: activeHorizon.labels,
+        boundaryGap: false,
+      },
       yAxis: { type: "value" as const, scale: true },
       series: [
         {
@@ -287,11 +361,11 @@ export function FinancialTradingBlock() {
           smooth: true,
           showSymbol: false,
           lineStyle: { width: 2, color: tokens.chart1 },
-          data: REALIZED_VOL,
+          data: REALIZED_VOL_BY_SYMBOL[symbol][horizon],
         },
       ],
     }),
-    [tokens],
+    [activeHorizon.labels, horizon, symbol, tokens],
   );
 
   return (
@@ -331,15 +405,17 @@ export function FinancialTradingBlock() {
                   <ChevronsUpDownIcon className="ml-auto size-4 text-muted-foreground" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent side="right" align="start" className="w-48">
-                  <DropdownMenuLabel>Instruments</DropdownMenuLabel>
-                  {(Object.keys(SYMBOLS) as SymbolId[]).map((id) => (
-                    <DropdownMenuItem key={id} onClick={() => setSymbol(id)}>
-                      <span className="flex-1 font-mono text-xs">{id}</span>
-                      <span className="font-mono text-xs text-muted-foreground">
-                        {SYMBOLS[id].change}
-                      </span>
-                    </DropdownMenuItem>
-                  ))}
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel>Instruments</DropdownMenuLabel>
+                    {(Object.keys(SYMBOLS) as SymbolId[]).map((id) => (
+                      <DropdownMenuItem key={id} onClick={() => setSymbol(id)}>
+                        <span className="flex-1 font-mono text-xs">{id}</span>
+                        <span className="font-mono text-xs text-muted-foreground">
+                          {SYMBOLS[id].change}
+                        </span>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuGroup>
                 </DropdownMenuContent>
               </DropdownMenu>
             </SidebarMenuItem>
@@ -501,30 +577,29 @@ export function FinancialTradingBlock() {
 
           <div className="grid grid-cols-1 gap-4 @4xl/main:grid-cols-12">
             <div className="rounded-xl border border-border bg-card p-4 sm:p-5 @4xl/main:col-span-8">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-medium tracking-tight text-foreground">
-                  {symbol} price action
-                </h3>
-                <Tabs
-                  value={chartView}
-                  onValueChange={(value) => {
-                    if (value) {
-                      setChartView(
-                        value as "candles" | "volume" | "volatility",
-                      );
-                    }
-                  }}
-                >
+              <Tabs
+                value={chartView}
+                onValueChange={(value) => {
+                  if (value) {
+                    setChartView(
+                      value as "candles" | "volume" | "volatility",
+                    );
+                  }
+                }}
+                className="gap-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-medium tracking-tight text-foreground">
+                    {symbol} price action
+                  </h3>
                   <TabsList variant="segmented" aria-label="Trading chart view">
                     <TabsTab value="candles">Candles</TabsTab>
                     <TabsTab value="volume">Volume</TabsTab>
                     <TabsTab value="volatility">Volatility</TabsTab>
                   </TabsList>
-                </Tabs>
-              </div>
-              <Tabs value={chartView}>
+                </div>
                 <TabsPanel value="candles">
-                  <ChartFrame height={240} label="Intraday OHLC candlesticks">
+                  <ChartFrame height={240} label="OHLC candlesticks">
                     <CandlestickChart
                       option={candleOption}
                       height={240}

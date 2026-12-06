@@ -41,6 +41,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -160,10 +161,10 @@ const RANGE_SERIES: Record<
 > = {
   "90d": {
     labels: [
-      "Apr 1", "Apr 8", "Apr 15", "Apr 22", "Apr 29", "May 6",
-      "May 13", "May 20", "May 27", "Jun 3", "Jun 10", "Jun 17",
-      "Jun 24", "Jul 1", "Jul 8", "Jul 15", "Jul 22", "Jul 29",
-      "Aug 5", "Aug 12", "Aug 19", "Aug 26", "Sep 2", "Sep 15",
+      "Jul 2", "Jul 6", "Jul 10", "Jul 14", "Jul 18", "Jul 22",
+      "Jul 25", "Jul 29", "Aug 2", "Aug 6", "Aug 10", "Aug 14",
+      "Aug 18", "Aug 22", "Aug 26", "Aug 30", "Sep 3", "Sep 7",
+      "Sep 10", "Sep 14", "Sep 18", "Sep 22", "Sep 26", "Sep 30",
     ],
     base: [
       184, 212, 198, 236, 268, 244,
@@ -180,9 +181,9 @@ const RANGE_SERIES: Record<
   },
   "30d": {
     labels: [
-      "Aug 18", "Aug 21", "Aug 24", "Aug 27", "Aug 30",
-      "Sep 2", "Sep 5", "Sep 8", "Sep 11", "Sep 14",
-      "Sep 17", "Sep 20", "Sep 23", "Sep 26", "Sep 30",
+      "Aug 31", "Sep 2", "Sep 4", "Sep 6", "Sep 9",
+      "Sep 11", "Sep 13", "Sep 15", "Sep 17", "Sep 19",
+      "Sep 21", "Sep 24", "Sep 26", "Sep 28", "Sep 30",
     ],
     base: [
       348, 386, 362, 412, 434,
@@ -520,18 +521,20 @@ export function SaasAnalyticsBlock() {
                   <ChevronsUpDownIcon className="ml-auto size-4 text-muted-foreground" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent side="right" align="start" className="w-48">
-                  <DropdownMenuLabel>Segments</DropdownMenuLabel>
-                  {WORKSPACE_SEGMENTS.map((item) => (
-                    <DropdownMenuItem
-                      key={item.id}
-                      onClick={() => setSegment(item.id)}
-                    >
-                      <span className="flex-1">{item.name}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {item.tier}
-                      </span>
-                    </DropdownMenuItem>
-                  ))}
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel>Segments</DropdownMenuLabel>
+                    {WORKSPACE_SEGMENTS.map((item) => (
+                      <DropdownMenuItem
+                        key={item.id}
+                        onClick={() => setSegment(item.id)}
+                      >
+                        <span className="flex-1">{item.name}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {item.tier}
+                        </span>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuGroup>
                 </DropdownMenuContent>
               </DropdownMenu>
             </SidebarMenuItem>
@@ -675,7 +678,11 @@ export function SaasAnalyticsBlock() {
                 {metrics.ndr}
               </p>
               <p className="mt-1.5 flex items-center gap-1 font-mono text-xs text-muted-foreground">
-                <ArrowUpIcon className="size-3" />
+                {metrics.ndrDelta.startsWith("-") ? (
+                  <ArrowDownIcon className="size-3" />
+                ) : (
+                  <ArrowUpIcon className="size-3" />
+                )}
                 <span>{metrics.ndrDelta} rolling 12m</span>
               </p>
             </div>
@@ -689,7 +696,11 @@ export function SaasAnalyticsBlock() {
                 {metrics.accounts}
               </p>
               <p className="mt-1.5 flex items-center gap-1 font-mono text-xs text-muted-foreground">
-                <ArrowUpIcon className="size-3" />
+                {metrics.accountsDelta.startsWith("-") ? (
+                  <ArrowDownIcon className="size-3" />
+                ) : (
+                  <ArrowUpIcon className="size-3" />
+                )}
                 <span>{metrics.accountsDelta} active 30d</span>
               </p>
             </div>
@@ -703,7 +714,11 @@ export function SaasAnalyticsBlock() {
                 {metrics.conversion}
               </p>
               <p className="mt-1.5 flex items-center gap-1 font-mono text-xs text-muted-foreground">
-                <ArrowUpIcon className="size-3" />
+                {metrics.conversionDelta.startsWith("-") ? (
+                  <ArrowDownIcon className="size-3" />
+                ) : (
+                  <ArrowUpIcon className="size-3" />
+                )}
                 <span>{metrics.conversionDelta} 14d window</span>
               </p>
             </div>
@@ -729,26 +744,25 @@ export function SaasAnalyticsBlock() {
 
           <div className="grid grid-cols-1 gap-4 @4xl/main:grid-cols-12">
             <div className="rounded-xl border border-border bg-card p-4 sm:p-5 @4xl/main:col-span-6">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-medium tracking-tight text-foreground">
-                  Retention & conversion
-                </h3>
-                <Tabs
-                  value={secondaryTab}
-                  onValueChange={(value) => {
-                    if (value) {
-                      setSecondaryTab(value as "cohorts" | "funnel" | "mix");
-                    }
-                  }}
-                >
+              <Tabs
+                value={secondaryTab}
+                onValueChange={(value) => {
+                  if (value) {
+                    setSecondaryTab(value as "cohorts" | "funnel" | "mix");
+                  }
+                }}
+                className="gap-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-medium tracking-tight text-foreground">
+                    Retention & conversion
+                  </h3>
                   <TabsList variant="segmented" aria-label="Breakdown chart">
                     <TabsTab value="cohorts">Cohorts</TabsTab>
                     <TabsTab value="funnel">Funnel</TabsTab>
                     <TabsTab value="mix">Plans</TabsTab>
                   </TabsList>
-                </Tabs>
-              </div>
-              <Tabs value={secondaryTab}>
+                </div>
                 <TabsPanel value="cohorts">
                   <ChartFrame height={225} label="Weekly cohort retention">
                     <HeatmapChart

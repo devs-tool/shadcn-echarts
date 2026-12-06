@@ -17,7 +17,7 @@ import { ROUTES } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 const INTERACTIVE_TARGET_SELECTOR =
-  'a, button, input, select, textarea, [role="tab"], [role="tablist"], [data-slot="tabs-list"]';
+  'a, button, input, select, textarea, [role="tab"], [role="tablist"], [data-slot="tabs-list"], [data-slot="chart-frame"]';
 
 const GALLERY_GROUPS = [
   "all",

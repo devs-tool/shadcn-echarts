@@ -35,6 +35,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
@@ -92,16 +93,27 @@ const POP_METRICS: readonly {
   pop: string;
   corridor: "west" | "east";
   egress: number;
-  rtt: string;
+  rtt: number;
   status: string;
 }[] = [
-  { pop: "IAD · Ashburn", corridor: "east", egress: 450, rtt: "18.2 ms", status: "Nominal" },
-  { pop: "SJC · San Jose", corridor: "west", egress: 390, rtt: "21.0 ms", status: "Nominal" },
-  { pop: "ORD · Chicago", corridor: "west", egress: 310, rtt: "22.4 ms", status: "Nominal" },
-  { pop: "DFW · Dallas", corridor: "west", egress: 265, rtt: "24.8 ms", status: "Nominal" },
-  { pop: "ATL · Atlanta", corridor: "east", egress: 220, rtt: "20.1 ms", status: "Maintenance" },
-  { pop: "MIA · Miami", corridor: "east", egress: 185, rtt: "26.4 ms", status: "Nominal" },
+  { pop: "IAD · Ashburn", corridor: "east", egress: 450, rtt: 18.2, status: "Nominal" },
+  { pop: "SJC · San Jose", corridor: "west", egress: 390, rtt: 21.0, status: "Nominal" },
+  { pop: "ORD · Chicago", corridor: "west", egress: 310, rtt: 22.4, status: "Nominal" },
+  { pop: "DFW · Dallas", corridor: "west", egress: 265, rtt: 24.8, status: "Nominal" },
+  { pop: "ATL · Atlanta", corridor: "east", egress: 220, rtt: 20.1, status: "Maintenance" },
+  { pop: "MIA · Miami", corridor: "east", egress: 185, rtt: 26.4, status: "Nominal" },
 ];
+
+function computeMedianRtt(pops: readonly { rtt: number }[]): number {
+  if (pops.length === 0) {
+    return 0;
+  }
+  const sorted = pops.map((item) => item.rtt).sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1
+    ? sorted[mid]
+    : (sorted[mid - 1] + sorted[mid]) / 2;
+}
 
 const CALENDAR_DEPLOY_DAYS: [string, number][] = Array.from(
   { length: 90 },
@@ -241,6 +253,7 @@ export function GeoOperationsBlock() {
   );
 
   const totalEgress = visiblePops.reduce((sum, item) => sum + item.egress, 0);
+  const medianRtt = computeMedianRtt(visiblePops);
 
   return (
     <SidebarProvider
@@ -277,15 +290,17 @@ export function GeoOperationsBlock() {
                   <ChevronsUpDownIcon className="ml-auto size-4 text-muted-foreground" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent side="right" align="start" className="w-48">
-                  <DropdownMenuLabel>Corridors</DropdownMenuLabel>
-                  {CORRIDOR_ITEMS.map((item) => (
-                    <DropdownMenuItem
-                      key={item.value}
-                      onClick={() => setCorridor(item.value)}
-                    >
-                      {item.label}
-                    </DropdownMenuItem>
-                  ))}
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel>Corridors</DropdownMenuLabel>
+                    {CORRIDOR_ITEMS.map((item) => (
+                      <DropdownMenuItem
+                        key={item.value}
+                        onClick={() => setCorridor(item.value)}
+                      >
+                        {item.label}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuGroup>
                 </DropdownMenuContent>
               </DropdownMenu>
             </SidebarMenuItem>
@@ -421,7 +436,7 @@ export function GeoOperationsBlock() {
                 <ActivityIcon className="size-3.5 text-muted-foreground/70" />
               </div>
               <p className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums">
-                22.4 ms
+                {medianRtt.toFixed(1)} ms
               </p>
               <p className="mt-1.5 flex items-center gap-1 font-mono text-xs text-muted-foreground">
                 <ArrowDownIcon className="size-3" />
@@ -506,7 +521,7 @@ export function GeoOperationsBlock() {
                         {pop.pop}
                       </TableCell>
                       <TableCell className="text-right font-mono text-xs tabular-nums">
-                        {pop.rtt}
+                        {pop.rtt.toFixed(1)} ms
                       </TableCell>
                       <TableCell className="hidden @sm/main:table-cell">
                         <Badge variant="outline">{pop.status}</Badge>

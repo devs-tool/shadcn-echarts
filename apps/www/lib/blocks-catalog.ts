@@ -96,11 +96,76 @@ function extractGlobeTextureHelper(webglDemosSource: string): string {
   return match ? match[1] : "";
 }
 
+type RingPoint = [number, number];
+
+function simplifyGeoRing(ring: readonly RingPoint[], tolerance: number): RingPoint[] {
+  if (ring.length <= 4) {
+    return ring.map(([x, y]) => [Number(x.toFixed(1)), Number(y.toFixed(1))]);
+  }
+
+  const kept: RingPoint[] = [ring[0]];
+  const tolSq = tolerance * tolerance;
+  for (let i = 1; i < ring.length - 1; i++) {
+    const prev = kept[kept.length - 1];
+    const dx = ring[i][0] - prev[0];
+    const dy = ring[i][1] - prev[1];
+    if (dx * dx + dy * dy >= tolSq) {
+      kept.push(ring[i]);
+    }
+  }
+  kept.push(ring[ring.length - 1]);
+
+  const source = kept.length >= 4 ? kept : ring.slice(0, 4);
+  return source.map(([x, y]) => [Number(x.toFixed(1)), Number(y.toFixed(1))]);
+}
+
+function buildLightweightUsaGeoJson(rawJson: string): string {
+  const parsed = JSON.parse(rawJson) as {
+    features: Array<{
+      properties: { name: string };
+      geometry: {
+        type: "Polygon" | "MultiPolygon";
+        coordinates: RingPoint[][] | RingPoint[][][];
+      };
+    }>;
+  };
+
+  const featureLines = parsed.features.map((feature) => {
+    const simplified = {
+      type: "Feature" as const,
+      properties: { name: feature.properties.name },
+      geometry: {
+        type: feature.geometry.type,
+        coordinates:
+          feature.geometry.type === "Polygon"
+            ? (feature.geometry.coordinates as RingPoint[][]).map((ring) =>
+                simplifyGeoRing(ring, 0.45),
+              )
+            : (feature.geometry.coordinates as RingPoint[][][]).map((poly) =>
+                poly.map((ring) => simplifyGeoRing(ring, 0.45)),
+              ),
+      },
+    };
+    return `    ${JSON.stringify(simplified)},`;
+  });
+
+  return [
+    "const USA_GEO_JSON = {",
+    '  type: "FeatureCollection",',
+    "  features: [",
+    ...featureLines,
+    "  ],",
+    "} as const;",
+  ].join("\n");
+}
+
 function transformBlockToStandaloneSource(
   source: string,
   globeHelper: string,
+  usaGeoHelper: string,
 ): string {
   const usesGlobeHelper = source.includes("createMonochromeGlobeTexture");
+  const usesUsaGeo = source.includes("ensureRegionsMapRegistered");
   let out = source
     .replace(
       /import\s*\{([^}]+)\}\s*from\s*"@devstool\/shadcn-echarts";?\n/,
@@ -122,7 +187,7 @@ function transformBlockToStandaloneSource(
       },
     )
     .replace(
-      /import\s*\{[\s\S]*?\}\s*from\s*"@\/components\/blocks\/block-viewport-context";?\n/,
+      /import\s*\{[^}]*\}\s*from\s*"@\/components\/blocks\/block-viewport-context";?\n/,
       "",
     )
     .replace(/import\s*\{[^}]*\}\s*from\s*"@\/components\/chart-frame";?\n/, "")
@@ -131,8 +196,8 @@ function transformBlockToStandaloneSource(
       "",
     )
     .replace(
-      /import\s*\{[\s\S]*?\}\s*from\s*"@\/components\/charts\/geo-regions";?\n/,
-      'import * as echarts from "echarts/core";\nimport usaGeoJson from "./usa.geo.json";\n',
+      /import\s*\{[^}]*\}\s*from\s*"@\/components\/charts\/geo-regions";?\n/,
+      'import { GeoComponent } from "echarts/components";\nimport * as echarts from "echarts/core";\n',
     )
     .replace(
       /import\s*\{[^}]*\}\s*from\s*"@\/hooks\/use-chart-sound";?\n/,
@@ -140,11 +205,20 @@ function transformBlockToStandaloneSource(
     )
     .replace(
       /import\s*\{[^}]*\}\s*from\s*"@\/hooks\/use-monochrome-tokens";?\n/,
-      'import { useEChartsTheme } from "@/hooks/use-echarts-theme";\n',
+      'import { useEChartsTheme } from "@/hooks/use-echarts-theme";\nimport { resolveColor } from "@/lib/shadcn-echarts/themes";\n',
     )
     .replaceAll(
       "  ensureRegionsMapRegistered();\n",
-      '  if (!echarts.getMap("USA")) echarts.registerMap("USA", usaGeoJson as never);\n',
+      [
+        "  echarts.use([GeoComponent]);",
+        '  if (!echarts.getMap("USA")) {',
+        '    echarts.registerMap("USA", USA_GEO_JSON as never, {',
+        "      Alaska: { left: -131, top: 25, width: 15 },",
+        "      Hawaii: { left: -110, top: 28, width: 5 },",
+        '      "Puerto Rico": { left: -76, top: 26, width: 2 },',
+        "    });",
+        "  }\n",
+      ].join("\n"),
     )
     .replaceAll("USA_MAP_NAME", '"USA"')
     .replaceAll(
@@ -162,24 +236,30 @@ function transformBlockToStandaloneSource(
       'collapsible="icon"',
     )
     .replaceAll("    <SidebarProvider\n      contained\n", "    <SidebarProvider\n")
-    .replaceAll(" onEvents={soundEvents}", "")
-    .replaceAll("\n                  onEvents={soundEvents}", "")
-    .replaceAll("\n                    onEvents={soundEvents}", "")
+    .replace(/\s*onEvents=\{soundEvents\}/g, "")
     .replace(/<ChartFrame[^>]*>\s*([\s\S]*?)\s*<\/ChartFrame>/g, "$1")
-    .replaceAll("tokens.chart1", '"var(--chart-1)"')
-    .replaceAll("tokens.chart2", '"var(--chart-2)"')
-    .replaceAll("tokens.chart3", '"var(--chart-3)"')
-    .replaceAll("tokens.chart4", '"var(--chart-4)"')
-    .replaceAll("tokens.mutedForeground", '"var(--muted-foreground)"')
-    .replaceAll("tokens.muted", '"var(--muted)"')
-    .replaceAll("tokens.card", '"var(--card)"')
-    .replaceAll("tokens.foreground", '"var(--foreground)"')
-    .replaceAll("tokens.border", '"var(--border)"')
+    .replaceAll("[tokens.card, tokens.mode]", "[mode]")
+    .replaceAll("tokens.chart1", 'resolveColor("var(--chart-1)")')
+    .replaceAll("tokens.chart2", 'resolveColor("var(--chart-2)")')
+    .replaceAll("tokens.chart3", 'resolveColor("var(--chart-3)")')
+    .replaceAll("tokens.chart4", 'resolveColor("var(--chart-4)")')
+    .replaceAll("tokens.chart5", 'resolveColor("var(--chart-5)")')
+    .replaceAll(
+      "tokens.mutedForeground",
+      'resolveColor("var(--muted-foreground)")',
+    )
+    .replaceAll("tokens.muted", 'resolveColor("var(--muted)")')
+    .replaceAll("tokens.card", 'resolveColor("var(--card)")')
+    .replaceAll("tokens.foreground", 'resolveColor("var(--foreground)")')
+    .replaceAll("tokens.border", 'resolveColor("var(--border)")')
     .replaceAll("tokens.mode", "mode")
-    .replaceAll(", tokens]", ", mode]")
-    .replaceAll("[tokens,", "[mode,")
-    .replaceAll("[tokens]", "[mode]")
-    .replaceAll("[texture, tokens]", "[texture, mode]");
+    .replace(/\[[^\]"'`]*\btokens\b[^\]"'`]*\]/g, (depArray) =>
+      depArray.replace(/\btokens\b/g, "mode"),
+    );
+
+  if (usesUsaGeo && usaGeoHelper) {
+    out = `${out.trimEnd()}\n\n${usaGeoHelper}\n`;
+  }
 
   if (usesGlobeHelper && globeHelper) {
     out = `${out.trimEnd()}\n\n${globeHelper}\n`;
@@ -190,16 +270,22 @@ function transformBlockToStandaloneSource(
 
 export async function getPreparedBlocks(): Promise<BlockMetadata[]> {
   const blocksDir = join(process.cwd(), "components", "blocks");
-  const webglDemosSource = await readFile(
-    join(process.cwd(), "components", "charts", "webgl-demos.tsx"),
-    "utf8",
-  );
+  const chartsDir = join(process.cwd(), "components", "charts");
+  const [webglDemosSource, usaGeoRaw] = await Promise.all([
+    readFile(join(chartsDir, "webgl-demos.tsx"), "utf8"),
+    readFile(join(chartsDir, "usa.geo.json"), "utf8"),
+  ]);
   const globeHelper = extractGlobeTextureHelper(webglDemosSource);
+  const usaGeoHelper = buildLightweightUsaGeoJson(usaGeoRaw);
 
   return Promise.all(
     BLOCKS_CATALOG.map(async (item) => {
       const fileSource = await readFile(join(blocksDir, item.fileName), "utf8");
-      const rawCode = transformBlockToStandaloneSource(fileSource, globeHelper);
+      const rawCode = transformBlockToStandaloneSource(
+        fileSource,
+        globeHelper,
+        usaGeoHelper,
+      );
       const highlightedCode = await highlightCode(rawCode, "tsx");
 
       return {
