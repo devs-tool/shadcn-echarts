@@ -6,39 +6,176 @@ import {
   LineChart,
   SankeyChart,
 } from "@devstool/shadcn-echarts";
+import {
+  ActivityIcon,
+  AlertCircleIcon,
+  ArrowDownIcon,
+  ArrowUpIcon,
+  BellIcon,
+  ChevronsUpDownIcon,
+  CpuIcon,
+  GaugeIcon,
+  GitBranchIcon,
+  SearchIcon,
+  ServerIcon,
+  ShieldCheckIcon,
+} from "lucide-react";
 import * as React from "react";
 
 import {
-  BlockCanvas,
-  BlockChartPanel,
-  BlockKpiGrid,
-  type BlockKpiItem,
-} from "@/components/blocks/block-primitives";
+  useBlockSidebarOpen,
+  useBlockViewport,
+} from "@/components/blocks/block-viewport-context";
+import { ChartFrame } from "@/components/chart-frame";
+import { Badge } from "@/components/ui/badge";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { useChartSoundEvents } from "@/hooks/use-chart-sound";
 import { useMonochromeTokens } from "@/hooks/use-monochrome-tokens";
 
-const KPIS: readonly BlockKpiItem[] = [
-  { label: "Edge p95 latency", value: "41.2 ms", delta: "-6.4% vs 24h" },
-  { label: "Request throughput", value: "184.6k/s", delta: "+11.0% peak" },
-  { label: "Monthly SLO compliance", value: "99.94%", delta: "99.90% target" },
-  { label: "5xx error ratio", value: "0.06%", delta: "-0.02 pts 1h" },
-];
+type ClusterId = "us-east-1" | "eu-central-1" | "ap-northeast-1";
+type WindowRange = "24h" | "6h" | "1h";
 
-const BUCKETS = ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00", "24:00"];
-const P50 = [18, 17, 21, 24, 22, 20, 19];
-const P95 = [34, 33, 41, 46, 42, 39, 36];
-const P99 = [61, 58, 79, 92, 84, 72, 65];
+const CLUSTERS: Record<
+  ClusterId,
+  {
+    region: string;
+    p95: string;
+    p95Delta: string;
+    rps: string;
+    rpsDelta: string;
+    slo: number;
+    err: string;
+    errDelta: string;
+    offset: number;
+  }
+> = {
+  "us-east-1": {
+    region: "Virginia",
+    p95: "41.2 ms",
+    p95Delta: "-6.4%",
+    rps: "184.6k/s",
+    rpsDelta: "+11.0%",
+    slo: 99.94,
+    err: "0.06%",
+    errDelta: "-0.02 pts",
+    offset: 0,
+  },
+  "eu-central-1": {
+    region: "Frankfurt",
+    p95: "34.8 ms",
+    p95Delta: "-9.1%",
+    rps: "128.4k/s",
+    rpsDelta: "+6.2%",
+    slo: 99.97,
+    err: "0.03%",
+    errDelta: "-0.01 pts",
+    offset: -5,
+  },
+  "ap-northeast-1": {
+    region: "Tokyo",
+    p95: "48.6 ms",
+    p95Delta: "+2.1%",
+    rps: "94.2k/s",
+    rpsDelta: "+14.8%",
+    slo: 99.91,
+    err: "0.09%",
+    errDelta: "+0.01 pts",
+    offset: 7,
+  },
+};
+
+const WINDOW_DATA: Record<
+  WindowRange,
+  { labels: string[]; p50: number[]; p95: number[]; p99: number[] }
+> = {
+  "24h": {
+    labels: ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00", "24:00"],
+    p50: [18, 17, 21, 24, 22, 20, 19],
+    p95: [34, 33, 41, 46, 42, 39, 36],
+    p99: [61, 58, 79, 92, 84, 72, 65],
+  },
+  "6h": {
+    labels: ["18:00", "19:00", "20:00", "21:00", "22:00", "23:00", "24:00"],
+    p50: [21, 22, 20, 19, 18, 19, 19],
+    p95: [42, 44, 39, 38, 36, 37, 36],
+    p99: [81, 86, 74, 70, 66, 68, 65],
+  },
+  "1h": {
+    labels: ["-60m", "-50m", "-40m", "-30m", "-20m", "-10m", "Now"],
+    p50: [20, 19, 19, 18, 19, 18, 19],
+    p95: [38, 37, 39, 36, 37, 35, 36],
+    p99: [69, 66, 71, 65, 67, 63, 65],
+  },
+};
+
+const ENDPOINTS = [
+  { route: "POST /v1/ingest", p95: "28 ms", rpm: "64.2k", status: "Healthy" },
+  { route: "GET /v1/query", p95: "44 ms", rpm: "51.8k", status: "Healthy" },
+  { route: "POST /v1/tokens", p95: "19 ms", rpm: "38.4k", status: "Healthy" },
+  { route: "GET /v1/traces", p95: "68 ms", rpm: "18.1k", status: "Elevated" },
+  { route: "POST /v1/webhooks", p95: "37 ms", rpm: "12.1k", status: "Healthy" },
+] as const;
 
 export function ObservabilityMonitorBlock() {
   const tokens = useMonochromeTokens();
   const soundEvents = useChartSoundEvents();
+  const viewport = useBlockViewport();
+  const [sidebarOpen, setSidebarOpen] = useBlockSidebarOpen();
+  const [cluster, setCluster] = React.useState<ClusterId>("us-east-1");
+  const [windowRange, setWindowRange] = React.useState<WindowRange>("24h");
+  const [bottomTab, setBottomTab] = React.useState<"topology" | "status">(
+    "topology",
+  );
+  const [routeQuery, setRouteQuery] = React.useState("");
 
-  const latencyOption = React.useMemo(
-    () => ({
+  const activeCluster = CLUSTERS[cluster];
+
+  const latencyOption = React.useMemo(() => {
+    const win = WINDOW_DATA[windowRange];
+    const bump = (v: number) => Math.max(8, v + activeCluster.offset);
+    return {
       tooltip: { trigger: "axis" as const },
       legend: { top: 0, right: 0 },
-      grid: { left: 10, right: 10, top: 32, bottom: 8 },
-      xAxis: { type: "category" as const, data: BUCKETS, boundaryGap: false },
+      grid: { left: 8, right: 10, top: 32, bottom: 8 },
+      xAxis: { type: "category" as const, data: win.labels, boundaryGap: false },
       yAxis: { type: "value" as const },
       series: [
         {
@@ -46,8 +183,12 @@ export function ObservabilityMonitorBlock() {
           type: "line" as const,
           smooth: true,
           showSymbol: false,
-          lineStyle: { width: 1.5, type: "dashed" as const, color: tokens.chart4 },
-          data: P99,
+          lineStyle: {
+            width: 1.5,
+            type: "dashed" as const,
+            color: tokens.chart4,
+          },
+          data: win.p99.map(bump),
         },
         {
           name: "p95",
@@ -55,7 +196,7 @@ export function ObservabilityMonitorBlock() {
           smooth: true,
           showSymbol: false,
           lineStyle: { width: 2, color: tokens.chart1 },
-          data: P95,
+          data: win.p95.map(bump),
         },
         {
           name: "p50",
@@ -63,12 +204,11 @@ export function ObservabilityMonitorBlock() {
           smooth: true,
           showSymbol: false,
           lineStyle: { width: 1.5, color: tokens.chart3 },
-          data: P50,
+          data: win.p50.map(bump),
         },
       ],
-    }),
-    [tokens],
-  );
+    };
+  }, [activeCluster.offset, tokens, windowRange]);
 
   const sloOption = React.useMemo(
     () => ({
@@ -89,13 +229,21 @@ export function ObservabilityMonitorBlock() {
           },
           axisLine: {
             roundCap: true,
-            lineStyle: { width: 10, color: [[1, tokens.muted]] as [number, string][] },
+            lineStyle: {
+              width: 10,
+              color: [[1, tokens.muted]] as [number, string][],
+            },
           },
           pointer: { show: false },
           axisTick: { show: false },
           splitLine: { show: false },
           axisLabel: { show: false },
-          title: { show: true, offsetCenter: [0, "34%"] as [number, string], color: tokens.mutedForeground, fontSize: 11 },
+          title: {
+            show: true,
+            offsetCenter: [0, "34%"] as [number, string],
+            color: tokens.mutedForeground,
+            fontSize: 11,
+          },
           detail: {
             valueAnimation: false,
             formatter: "{value}%",
@@ -103,18 +251,22 @@ export function ObservabilityMonitorBlock() {
             fontSize: 22,
             color: tokens.foreground,
           },
-          data: [{ value: 99.94, name: "30d error budget" }],
+          data: [{ value: activeCluster.slo, name: "30d budget" }],
         },
       ],
     }),
-    [tokens],
+    [activeCluster.slo, tokens],
   );
 
   const statusOption = React.useMemo(
     () => ({
       tooltip: { trigger: "axis" as const },
-      grid: { left: 10, right: 10, top: 14, bottom: 8 },
-      xAxis: { type: "category" as const, data: ["Mon", "Tue", "Wed", "Thu", "Fri"] },
+      legend: { top: 0, right: 0 },
+      grid: { left: 8, right: 10, top: 30, bottom: 8 },
+      xAxis: {
+        type: "category" as const,
+        data: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      },
       yAxis: { type: "value" as const },
       series: [
         {
@@ -184,51 +336,337 @@ export function ObservabilityMonitorBlock() {
     [tokens],
   );
 
+  const filteredEndpoints = React.useMemo(() => {
+    const q = routeQuery.trim().toLowerCase();
+    return q
+      ? ENDPOINTS.filter((ep) => ep.route.toLowerCase().includes(q))
+      : ENDPOINTS;
+  }, [routeQuery]);
+
   return (
-    <BlockCanvas
-      title="API latency & distributed trace monitor"
-      subtitle="Percentile latency curves, SLO remaining budget, status codes, and upstream request routing"
-      badge="us-east · cluster-04"
+    <SidebarProvider
+      contained
+      open={sidebarOpen}
+      onOpenChange={setSidebarOpen}
+      style={{ "--sidebar-width": "14rem" } as React.CSSProperties}
     >
-      <BlockKpiGrid items={KPIS} />
+      <Sidebar
+        variant="sidebar"
+        collapsible={viewport === "mobile" ? "offcanvas" : "icon"}
+      >
+        <SidebarHeader>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <SidebarMenuButton
+                      size="lg"
+                      className="data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground"
+                    />
+                  }
+                >
+                  <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                    <ServerIcon className="size-4" />
+                  </div>
+                  <div className="grid flex-1 text-left text-sm leading-tight">
+                    <span className="truncate font-mono text-xs font-medium">
+                      {cluster}
+                    </span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {activeCluster.region}
+                    </span>
+                  </div>
+                  <ChevronsUpDownIcon className="ml-auto size-4 text-muted-foreground" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="right" align="start" className="w-48">
+                  <DropdownMenuLabel>Clusters</DropdownMenuLabel>
+                  {(Object.keys(CLUSTERS) as ClusterId[]).map((id) => (
+                    <DropdownMenuItem key={id} onClick={() => setCluster(id)}>
+                      <span className="flex-1 font-mono text-xs">{id}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {CLUSTERS[id].region}
+                      </span>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarHeader>
 
-      <div className="grid grid-cols-1 gap-4 @3xl/block:grid-cols-12">
-        <BlockChartPanel
-          title="Latency percentiles (ms)"
-          description="Edge response distribution over 24 hours"
-          height={230}
-          className="@3xl/block:col-span-8"
-        >
-          <LineChart option={latencyOption} height={230} onEvents={soundEvents} />
-        </BlockChartPanel>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Clusters</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {(Object.keys(CLUSTERS) as ClusterId[]).map((id) => (
+                  <SidebarMenuItem key={id}>
+                    <SidebarMenuButton
+                      tooltip={id}
+                      isActive={cluster === id}
+                      onClick={() => setCluster(id)}
+                    >
+                      <ServerIcon className="size-4" />
+                      <span className="font-mono text-xs">{id}</span>
+                      <SidebarMenuBadge>
+                        {CLUSTERS[id].slo.toFixed(2)}%
+                      </SidebarMenuBadge>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
 
-        <BlockChartPanel
-          title="SLO availability"
-          description="Rolling 30-day compliance target"
-          height={230}
-          className="@3xl/block:col-span-4"
-        >
-          <GaugeChart option={sloOption} height={230} onEvents={soundEvents} />
-        </BlockChartPanel>
+          <SidebarGroup>
+            <SidebarGroupLabel>Views</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton tooltip="Latency & SLO" isActive>
+                    <ActivityIcon className="size-4" />
+                    <span>Latency & SLO</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton tooltip="Trace topology">
+                    <GitBranchIcon className="size-4" />
+                    <span>Trace topology</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton tooltip="Worker pools">
+                    <CpuIcon className="size-4" />
+                    <span>Worker pools</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton tooltip="Alert rules">
+                    <BellIcon className="size-4" />
+                    <span>Alert rules</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
 
-        <BlockChartPanel
-          title="Status distribution"
-          description="Stacked daily HTTP responses (k)"
-          height={220}
-          className="@3xl/block:col-span-5"
-        >
-          <BarChart option={statusOption} height={220} onEvents={soundEvents} />
-        </BlockChartPanel>
+      <SidebarInset className="@container/main min-h-0 bg-background">
+        <header className="flex h-12 shrink-0 items-center justify-between gap-2 px-4">
+          <div className="flex items-center gap-2">
+            <SidebarTrigger className="-ml-1" />
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem className="hidden @md/main:inline-flex">
+                  <span className="text-muted-foreground">Observability</span>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden @md/main:inline-flex" />
+                <BreadcrumbItem>
+                  <BreadcrumbPage className="font-mono text-xs">
+                    {cluster}
+                  </BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+          </div>
 
-        <BlockChartPanel
-          title="Service call topology"
-          description="Gateway request fan-out across storage backends"
-          height={220}
-          className="@3xl/block:col-span-7"
-        >
-          <SankeyChart option={topologyOption} height={220} onEvents={soundEvents} />
-        </BlockChartPanel>
-      </div>
-    </BlockCanvas>
+          <Tabs
+            value={windowRange}
+            onValueChange={(value) => {
+              if (value) {
+                setWindowRange(value as WindowRange);
+              }
+            }}
+          >
+            <TabsList variant="segmented" aria-label="Time window">
+              <TabsTab value="1h">1h</TabsTab>
+              <TabsTab value="6h">6h</TabsTab>
+              <TabsTab value="24h">24h</TabsTab>
+            </TabsList>
+          </Tabs>
+        </header>
+
+        <div className="flex flex-1 flex-col gap-4 px-4 pt-1 pb-5 lg:px-5 lg:pb-6">
+          <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border @xl/main:grid-cols-2 @4xl/main:grid-cols-4">
+            <div className="bg-card p-4">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>Edge p95</span>
+                <GaugeIcon className="size-3.5 text-muted-foreground/70" />
+              </div>
+              <p className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums">
+                {activeCluster.p95}
+              </p>
+              <p className="mt-1.5 flex items-center gap-1 font-mono text-xs text-muted-foreground">
+                <ArrowDownIcon className="size-3" />
+                <span>{activeCluster.p95Delta} vs 24h</span>
+              </p>
+            </div>
+
+            <div className="bg-card p-4">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>Throughput</span>
+                <ActivityIcon className="size-3.5 text-muted-foreground/70" />
+              </div>
+              <p className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums">
+                {activeCluster.rps}
+              </p>
+              <p className="mt-1.5 flex items-center gap-1 font-mono text-xs text-muted-foreground">
+                <ArrowUpIcon className="size-3" />
+                <span>{activeCluster.rpsDelta} peak</span>
+              </p>
+            </div>
+
+            <div className="bg-card p-4">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>SLO uptime</span>
+                <ShieldCheckIcon className="size-3.5 text-muted-foreground/70" />
+              </div>
+              <p className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums">
+                {activeCluster.slo.toFixed(2)}%
+              </p>
+              <p className="mt-1.5 font-mono text-xs text-muted-foreground">
+                99.90% target
+              </p>
+            </div>
+
+            <div className="bg-card p-4">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>5xx rate</span>
+                <AlertCircleIcon className="size-3.5 text-muted-foreground/70" />
+              </div>
+              <p className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums">
+                {activeCluster.err}
+              </p>
+              <p className="mt-1.5 font-mono text-xs text-muted-foreground">
+                {activeCluster.errDelta} 1h
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 @4xl/main:grid-cols-12">
+            <div className="rounded-xl border border-border bg-card p-4 sm:p-5 @4xl/main:col-span-8">
+              <h3 className="mb-3 text-sm font-medium tracking-tight text-foreground">
+                Latency percentiles (ms)
+              </h3>
+              <ChartFrame height={235} label="Latency percentiles">
+                <LineChart
+                  option={latencyOption}
+                  height={235}
+                  onEvents={soundEvents}
+                />
+              </ChartFrame>
+            </div>
+
+            <div className="rounded-xl border border-border bg-card p-4 sm:p-5 @4xl/main:col-span-4">
+              <h3 className="mb-3 text-sm font-medium tracking-tight text-foreground">
+                SLO availability
+              </h3>
+              <ChartFrame height={235} label="SLO availability">
+                <GaugeChart
+                  option={sloOption}
+                  height={235}
+                  onEvents={soundEvents}
+                />
+              </ChartFrame>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 @4xl/main:grid-cols-12">
+            <div className="rounded-xl border border-border bg-card p-4 sm:p-5 @4xl/main:col-span-6">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-medium tracking-tight text-foreground">
+                  Service topology
+                </h3>
+                <Tabs
+                  value={bottomTab}
+                  onValueChange={(value) => {
+                    if (value) {
+                      setBottomTab(value as "topology" | "status");
+                    }
+                  }}
+                >
+                  <TabsList variant="segmented" aria-label="Telemetry view">
+                    <TabsTab value="topology">Topology</TabsTab>
+                    <TabsTab value="status">HTTP codes</TabsTab>
+                  </TabsList>
+                </Tabs>
+              </div>
+              <Tabs value={bottomTab}>
+                <TabsPanel value="topology">
+                  <ChartFrame height={225} label="Service call topology">
+                    <SankeyChart
+                      option={topologyOption}
+                      height={225}
+                      onEvents={soundEvents}
+                    />
+                  </ChartFrame>
+                </TabsPanel>
+                <TabsPanel value="status">
+                  <ChartFrame height={225} label="HTTP status distribution">
+                    <BarChart
+                      option={statusOption}
+                      height={225}
+                      onEvents={soundEvents}
+                    />
+                  </ChartFrame>
+                </TabsPanel>
+              </Tabs>
+            </div>
+
+            <div className="rounded-xl border border-border bg-card p-4 sm:p-5 @4xl/main:col-span-6">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h3 className="text-sm font-medium tracking-tight text-foreground">
+                  Top endpoints
+                </h3>
+                <div className="relative w-36">
+                  <SearchIcon className="pointer-events-none absolute top-2 left-2.5 size-3.5 text-muted-foreground" />
+                  <Input
+                    value={routeQuery}
+                    onChange={(event) => setRouteQuery(event.target.value)}
+                    placeholder="Route..."
+                    aria-label="Filter routes"
+                    className="h-7 pl-7 text-xs"
+                  />
+                </div>
+              </div>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Route</TableHead>
+                    <TableHead className="text-right">p95</TableHead>
+                    <TableHead className="hidden text-right @sm/main:table-cell">
+                      Req/m
+                    </TableHead>
+                    <TableHead className="hidden @md/main:table-cell">
+                      Status
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredEndpoints.map((ep) => (
+                    <TableRow key={ep.route}>
+                      <TableCell className="font-mono text-xs font-medium">
+                        {ep.route}
+                      </TableCell>
+                      <TableCell className="text-right font-mono text-xs tabular-nums">
+                        {ep.p95}
+                      </TableCell>
+                      <TableCell className="hidden text-right font-mono text-xs tabular-nums @sm/main:table-cell">
+                        {ep.rpm}
+                      </TableCell>
+                      <TableCell className="hidden @md/main:table-cell">
+                        <Badge variant="outline">{ep.status}</Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

@@ -103,7 +103,7 @@ export function ChartsGallery() {
         }}
       >
         <div className="no-scrollbar overflow-x-auto pb-1">
-          <TabsList aria-label="Chart categories">
+          <TabsList variant="line" aria-label="Chart categories">
             <TabsIndicator />
             {GALLERY_GROUPS.map((item) => (
               <TabsTab key={item} value={item} data-sound="custom">

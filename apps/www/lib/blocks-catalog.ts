@@ -21,50 +21,53 @@ export interface BlockMetadata {
   rawCode?: string;
 }
 
-export const BLOCKS_CATALOG: readonly Omit<BlockMetadata, "highlightedCode" | "rawCode">[] = [
+export const BLOCKS_CATALOG: readonly Omit<
+  BlockMetadata,
+  "highlightedCode" | "rawCode"
+>[] = [
   {
     slug: "saas-analytics",
     fileName: "saas-analytics-block.tsx",
-    title: "SaaS revenue & retention analytics",
+    title: "SaaS revenue",
     category: "Analytics",
     description:
-      "Multi-series MRR growth area, plan mix bar comparisons, 12-week retention heatmap, and onboarding activation funnel.",
+      "Recurring revenue, cohort retention heatmap, conversion funnel, and workspace table.",
     charts: ["area-chart", "bar-chart", "heatmap-chart", "funnel-chart"],
   },
   {
     slug: "observability-monitor",
     fileName: "observability-monitor-block.tsx",
-    title: "Observability & latency monitor",
+    title: "API observability",
     category: "Observability",
     description:
-      "Tail latency percentiles (p50/p95/p99), rolling SLO gauge, stacked HTTP status rates, and distributed service topology flow.",
+      "Latency percentiles, SLO gauge, service topology Sankey, and endpoint metrics.",
     charts: ["line-chart", "gauge-chart", "bar-chart", "sankey-chart"],
   },
   {
     slug: "financial-trading",
     fileName: "financial-trading-block.tsx",
-    title: "Financial trading & execution desk",
+    title: "Trading desk",
     category: "Finance",
     description:
-      "Intraday OHLC candlesticks, portfolio allocation treemap, bucketed trade volume bars, and realized volatility curve.",
+      "Intraday OHLC candlesticks, exposure treemap, volume profile, and order fills.",
     charts: ["candlestick-chart", "treemap-chart", "bar-chart", "line-chart"],
   },
   {
     slug: "geo-operations",
     fileName: "geo-operations-block.tsx",
-    title: "Global geo & backbone operations",
+    title: "Network backbone",
     category: "Geospatial",
     description:
-      "Origin-destination US backbone fiber links, hub egress comparison bars, and 90-day release & incident calendar heatmap.",
+      "US fiber corridors, hub egress throughput, rollout calendar, and POP health.",
     charts: ["lines-chart", "bar-chart", "calendar-chart"],
   },
   {
     slug: "webgl-telemetry",
     fileName: "webgl-telemetry-block.tsx",
-    title: "3D WebGL telemetry suite",
+    title: "WebGL telemetry",
     category: "3D & WebGL",
     description:
-      "GPU-accelerated 3D edge hub globe, 4.8k point ScatterGL cluster cloud, and interactive regional Bar3D utilization matrix.",
+      "3D edge globe, ScatterGL point cloud, Bar3D utilization matrix, and GPU pools.",
     charts: ["globe-3d-chart", "scatter-gl-chart", "bar-3d-chart"],
   },
 ];
@@ -85,84 +88,6 @@ const CHART_EXPORT_TO_SLUG: Record<string, string> = {
   ScatterGLChart: "scatter-gl-chart",
   TreemapChart: "treemap-chart",
 };
-
-const BLOCK_UI_HELPERS = `function BlockCanvas({
-  title,
-  subtitle,
-  badge,
-  children,
-}: {
-  title: string;
-  subtitle: string;
-  badge?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-4 bg-background p-4 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b pb-4">
-        <div className="space-y-0.5">
-          <h3 className="text-base font-medium tracking-tight">{title}</h3>
-          <p className="text-xs text-muted-foreground">{subtitle}</p>
-        </div>
-        {badge ? (
-          <span className="rounded-md border px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
-            {badge}
-          </span>
-        ) : null}
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function BlockKpiGrid({
-  items,
-}: {
-  items: readonly { label: string; value: string; delta: string }[];
-}) {
-  return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
-      {items.map((item) => (
-        <div key={item.label} className="rounded-lg border px-3.5 py-3">
-          <p className="text-xs text-muted-foreground">{item.label}</p>
-          <p className="mt-1 font-mono text-xl font-medium tracking-tight tabular-nums">
-            {item.value}
-          </p>
-          <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-            {item.delta}
-          </p>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function BlockChartPanel({
-  title,
-  description,
-  className,
-  children,
-}: {
-  title: string;
-  description?: string;
-  height?: number;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section
-      className={\`flex flex-col justify-between gap-3 rounded-lg border p-4 \${className ?? ""}\`}
-    >
-      <div className="space-y-0.5">
-        <h4 className="text-sm font-medium tracking-tight">{title}</h4>
-        {description ? (
-          <p className="text-xs text-muted-foreground">{description}</p>
-        ) : null}
-      </div>
-      {children}
-    </section>
-  );
-}`;
 
 function extractGlobeTextureHelper(webglDemosSource: string): string {
   const match = webglDemosSource.match(
@@ -197,9 +122,10 @@ function transformBlockToStandaloneSource(
       },
     )
     .replace(
-      /import\s*\{[\s\S]*?\}\s*from\s*"@\/components\/blocks\/block-primitives";?\n/,
+      /import\s*\{[\s\S]*?\}\s*from\s*"@\/components\/blocks\/block-viewport-context";?\n/,
       "",
     )
+    .replace(/import\s*\{[^}]*\}\s*from\s*"@\/components\/chart-frame";?\n/, "")
     .replace(
       /import\s*\{[^}]*\}\s*from\s*"@\/components\/charts\/webgl-demos";?\n/,
       "",
@@ -226,7 +152,20 @@ function transformBlockToStandaloneSource(
       "  const { mode } = useEChartsTheme();",
     )
     .replaceAll("  const soundEvents = useChartSoundEvents();\n", "")
+    .replaceAll("  const viewport = useBlockViewport();\n", "")
+    .replaceAll(
+      "  const [sidebarOpen, setSidebarOpen] = useBlockSidebarOpen();",
+      "  const [sidebarOpen, setSidebarOpen] = React.useState(true);",
+    )
+    .replaceAll(
+      'collapsible={viewport === "mobile" ? "offcanvas" : "icon"}',
+      'collapsible="icon"',
+    )
+    .replaceAll("    <SidebarProvider\n      contained\n", "    <SidebarProvider\n")
     .replaceAll(" onEvents={soundEvents}", "")
+    .replaceAll("\n                  onEvents={soundEvents}", "")
+    .replaceAll("\n                    onEvents={soundEvents}", "")
+    .replace(/<ChartFrame[^>]*>\s*([\s\S]*?)\s*<\/ChartFrame>/g, "$1")
     .replaceAll("tokens.chart1", '"var(--chart-1)"')
     .replaceAll("tokens.chart2", '"var(--chart-2)"')
     .replaceAll("tokens.chart3", '"var(--chart-3)"')
@@ -237,23 +176,16 @@ function transformBlockToStandaloneSource(
     .replaceAll("tokens.foreground", '"var(--foreground)"')
     .replaceAll("tokens.border", '"var(--border)"')
     .replaceAll("tokens.mode", "mode")
+    .replaceAll(", tokens]", ", mode]")
+    .replaceAll("[tokens,", "[mode,")
     .replaceAll("[tokens]", "[mode]")
-    .replaceAll("[texture, tokens]", "[texture, mode]")
-    .replaceAll("@3xl/block:", "lg:")
-    .replaceAll("@md/block:", "md:")
-    .replaceAll(",\n  type BlockKpiItem", "");
+    .replaceAll("[texture, tokens]", "[texture, mode]");
 
-  out = out.replace(
-    /const KPIS:\s*readonly BlockKpiItem\[\]\s*=/g,
-    "const KPIS =",
-  );
+  if (usesGlobeHelper && globeHelper) {
+    out = `${out.trimEnd()}\n\n${globeHelper}\n`;
+  }
 
-  const extraHelpers =
-    usesGlobeHelper && globeHelper
-      ? `${globeHelper}\n\n${BLOCK_UI_HELPERS}`
-      : BLOCK_UI_HELPERS;
-
-  return `${out.trimEnd()}\n\n${extraHelpers}\n`;
+  return `${out.trimEnd()}\n`;
 }
 
 export async function getPreparedBlocks(): Promise<BlockMetadata[]> {

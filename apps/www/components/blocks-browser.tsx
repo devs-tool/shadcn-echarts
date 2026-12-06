@@ -46,7 +46,10 @@ function renderBlockComponent(slug: string): React.ReactNode {
 export function BlocksBrowser({
   blocks,
 }: {
-  blocks: readonly (BlockMetadata & { rawCode: string; highlightedCode: string })[];
+  blocks: readonly (BlockMetadata & {
+    rawCode: string;
+    highlightedCode: string;
+  })[];
 }) {
   const [filter, setFilter] = React.useState<"all" | BlockCategory>("all");
   const feedback = useFeedback("tick");
@@ -60,7 +63,7 @@ export function BlocksBrowser({
   );
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <Tabs
         value={filter}
         onValueChange={(value) => {
@@ -71,25 +74,23 @@ export function BlocksBrowser({
         }}
       >
         <div className="no-scrollbar overflow-x-auto pb-1">
-          <TabsList aria-label="Block categories">
+          <TabsList variant="line" aria-label="Block categories">
             <TabsIndicator />
             {BLOCK_FILTERS.map((item) => (
               <TabsTab key={item} value={item} data-sound="custom">
-                {item === "all" ? `All blocks (${blocks.length})` : item}
+                {item === "all" ? `All (${blocks.length})` : item}
               </TabsTab>
             ))}
           </TabsList>
         </div>
       </Tabs>
 
-      <div className="space-y-16">
+      <div className="space-y-14">
         {visibleBlocks.map((block) => (
           <BlockViewer
             key={block.slug}
             slug={block.slug}
             title={block.title}
-            category={block.category}
-            description={block.description}
             charts={block.charts}
             rawCode={block.rawCode}
             highlightedCode={block.highlightedCode}
