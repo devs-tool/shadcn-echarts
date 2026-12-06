@@ -59,7 +59,7 @@ test('all 37 built registry items are standalone (no @devstool/shadcn-echarts de
     mkdirSync(join(nmDir, '@types'), { recursive: true })
 
     // Link only third-party peer/runtime deps — intentionally NO @devstool/shadcn-echarts
-    for (const dep of ['echarts', 'culori', 'react', 'react-dom']) {
+    for (const dep of ['echarts', 'echarts-gl', 'culori', 'react', 'react-dom']) {
       symlinkSync(
         realpathSync(join(rootDir, 'node_modules', dep)),
         join(nmDir, dep),
@@ -80,6 +80,18 @@ test('all 37 built registry items are standalone (no @devstool/shadcn-echarts de
 
     const pkgImportRe = /(?:from|import|require)\s*\(?\s*['"]@devstool\/shadcn-echarts(?:\/[^'"]*)?['"]/
     const chartItems = []
+    const expected3DItems = new Set([
+      'bar-3d-chart',
+      'globe-3d-chart',
+      'graph-gl-chart',
+      'line-3d-chart',
+      'lines-3d-chart',
+      'lines-gl-chart',
+      'map-3d-chart',
+      'scatter-3d-chart',
+      'scatter-gl-chart',
+      'surface-3d-chart',
+    ])
 
     for (const entry of rootRegistry.items) {
       const built = JSON.parse(readFileSync(join(builtRegistryDir, `${entry.name}.json`), 'utf8'))
@@ -89,6 +101,18 @@ test('all 37 built registry items are standalone (no @devstool/shadcn-echarts de
         !deps.some((d) => d === '@devstool/shadcn-echarts' || d.startsWith('@devstool/shadcn-echarts@')),
         `${entry.name} must not depend on @devstool/shadcn-echarts`,
       )
+
+      if (expected3DItems.has(entry.name)) {
+        assert.ok(
+          deps.some((d) => d === 'echarts-gl' || d.startsWith('echarts-gl@')),
+          `${entry.name} must declare echarts-gl dependency`,
+        )
+      } else {
+        assert.ok(
+          !deps.some((d) => d === 'echarts-gl' || d.startsWith('echarts-gl@')),
+          `${entry.name} must not declare echarts-gl dependency`,
+        )
+      }
 
       if (entry.name !== 'chart') {
         assert.deepEqual(
@@ -114,6 +138,7 @@ test('all 37 built registry items are standalone (no @devstool/shadcn-echarts de
 
     // Generate a consumer entry importing Chart, ChartProvider, useEChartsTheme, and all 36 charts
     const imports = [
+      'import type { EChartsType } from "echarts/core"',
       'import { Chart } from "@/components/charts/chart"',
       'import { ChartProvider } from "@/components/charts/chart-provider"',
       'import { useEChartsTheme } from "@/hooks/use-echarts-theme"',
@@ -131,7 +156,25 @@ test('all 37 built registry items are standalone (no @devstool/shadcn-echarts de
     mkdirSync(join(workDir, 'src', 'app'), { recursive: true })
     writeFileSync(
       join(workDir, 'src', 'app', 'consumer.tsx'),
-      `${imports.join('\n')}\n\nexport const allComponents = [${refs.join(', ')}]\n`,
+      [
+        ...imports,
+        '',
+        `export const allComponents = [${refs.join(', ')}]`,
+        '',
+        'export function ThreeDPropsCheck({ texChart }: { texChart: EChartsType }) {',
+        '  return (',
+        '    <>',
+        '      <Bar3DChart option={{ grid3D: { viewControl: { panSensitivity: [1, 0] } }, xAxis3D: { min: ({ min }) => min, max: ({ max }) => max }, yAxis3D: {}, zAxis3D: {}, series: [{ type: "bar3D", data: [[0, 0, 1]] }] }} />',
+        '      <Globe3DChart option={{ globe: { baseTexture: texChart, heightTexture: texChart, viewControl: { panSensitivity: 1 } }, series: [{ type: "scatter3D", coordinateSystem: "globe", data: [] }] }} />',
+        '      <GraphGLChart option={{ series: [{ type: "graphGL", nodes: [], edges: [] }] }} />',
+        '      <Lines3DChart option={{ globe: {}, series: [{ type: "lines3D", coordinateSystem: "globe", data: [] }] }} />',
+        '      <LinesGLChart option={{ geo: { map: "usa" }, series: [{ type: "linesGL", data: [] }] }} />',
+        '      <ScatterGLChart option={{ xAxis: {}, yAxis: {}, series: [{ type: "scatterGL", data: [[0, 0]] }] }} />',
+        '      <Surface3DChart option={{ grid3D: {}, xAxis3D: {}, yAxis3D: {}, zAxis3D: {}, series: [{ type: "surface", data: [] }] }} />',
+        '    </>',
+        '  )',
+        '}',
+      ].join('\n'),
       'utf8',
     )
 

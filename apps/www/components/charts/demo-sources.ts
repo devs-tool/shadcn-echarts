@@ -730,234 +730,279 @@ export function TreemapChartExample() {
 
   "bar-3d-chart": `"use client"
 
-import "echarts-gl"
 import { Bar3DChart } from "@/components/charts/bar-3d-chart"
 
+const hours = ["00h", "04h", "08h", "12h", "16h", "20h"]
+const days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+const data: [number, number, number][] = days.flatMap((_, day) =>
+  hours.map((__, hour) => [hour, day, ((day * 5 + hour * 3) % 14) + 4]),
+)
+
 const option = {
-  tooltip: {},
-  xAxis3D: { type: "category", data: ["Mon", "Tue", "Wed", "Thu"] },
-  yAxis3D: { type: "category", data: ["Q1", "Q2", "Q3"] },
-  zAxis3D: { type: "value" },
-  grid3D: { boxWidth: 120, boxDepth: 80 },
+  tooltip: { trigger: "item" as const },
+  visualMap: { show: false, min: 4, max: 18 },
+  xAxis3D: { type: "category" as const, data: hours },
+  yAxis3D: { type: "category" as const, data: days },
+  zAxis3D: { type: "value" as const },
+  grid3D: { boxWidth: 140, boxDepth: 85, boxHeight: 75 },
+  series: [{ type: "bar3D", shading: "lambert", data }],
+}
+
+export function Bar3DChartExample() {
+  return <Bar3DChart option={option} height={340} />
+}`,
+
+  "globe-3d-chart": `"use client"
+
+import { Globe3DChart } from "@/components/charts/globe-3d-chart"
+
+const option = {
+  tooltip: { trigger: "item" as const },
+  globe: {
+    shading: "lambert" as const,
+    atmosphere: { show: true },
+    viewControl: { autoRotate: true },
+  },
   series: [
     {
-      type: "bar3D",
-      shading: "lambert",
+      name: "Edge POPs",
+      type: "scatter3D",
+      coordinateSystem: "globe",
+      symbolSize: 8,
       data: [
-        [0, 0, 5], [1, 0, 8], [2, 0, 12], [3, 0, 9],
-        [0, 1, 7], [1, 1, 11], [2, 1, 15], [3, 1, 13],
+        { name: "San Francisco", value: [-122.42, 37.77, 18] },
+        { name: "New York", value: [-74.01, 40.71, 24] },
+        { name: "London", value: [-0.12, 51.51, 22] },
+        { name: "Tokyo", value: [139.69, 35.69, 25] },
       ],
     },
   ],
 }
 
-export function Bar3DChartExample() {
-  return <Bar3DChart option={option} height={360} />
-}`,
-
-  "globe-3d-chart": `"use client"
-
-import "echarts-gl"
-import { Globe3DChart } from "@/components/charts/globe-3d-chart"
-
-const option = {
-  globe: {
-    baseColor: "#171717",
-    shading: "lambert",
-    light: { main: { intensity: 1.2 }, ambient: { intensity: 0.4 } },
-  },
-  series: [],
-}
-
 export function Globe3DChartExample() {
-  return <Globe3DChart option={option} height={380} />
+  return <Globe3DChart option={option} height={340} />
 }`,
 
   "graph-gl-chart": `"use client"
 
-import "echarts-gl"
 import { GraphGLChart } from "@/components/charts/graph-gl-chart"
 
 const option = {
+  tooltip: { trigger: "item" as const },
   series: [
     {
       type: "graphGL",
+      layout: "forceAtlas2",
+      forceAtlas2: { steps: 1, stopThreshold: 1, edgeWeightInfluence: 4 },
       nodes: [
-        { name: "A", x: 0, y: 0, value: 10 },
-        { name: "B", x: 1, y: 0.6, value: 8 },
-        { name: "C", x: -0.8, y: 0.9, value: 6 },
+        { name: "Edge", x: -10, y: 8, value: 14 },
+        { name: "Router", x: 0, y: 0, value: 18 },
+        { name: "Worker", x: 12, y: 6, value: 12 },
+        { name: "Store", x: 4, y: -10, value: 10 },
       ],
       edges: [
-        { source: "A", target: "B" },
-        { source: "B", target: "C" },
+        { source: "Edge", target: "Router" },
+        { source: "Router", target: "Worker" },
+        { source: "Router", target: "Store" },
       ],
     },
   ],
 }
 
 export function GraphGLChartExample() {
-  return <GraphGLChart option={option} height={360} />
+  return <GraphGLChart option={option} height={340} />
 }`,
 
   "line-3d-chart": `"use client"
 
-import "echarts-gl"
 import { Line3DChart } from "@/components/charts/line-3d-chart"
 
-const points = Array.from({ length: 120 }, (_, i) => {
-  const t = i * 0.15
-  return [Math.cos(t), Math.sin(t), t * 0.2]
+const points = Array.from({ length: 200 }, (_, i) => {
+  const t = (i / 200) * Math.PI * 8
+  const r = 0.35 + (i / 200) * 0.65
+  return [Math.cos(t) * r, Math.sin(t) * r, i / 200]
 })
 
 const option = {
-  xAxis3D: { type: "value" },
-  yAxis3D: { type: "value" },
-  zAxis3D: { type: "value" },
-  grid3D: {},
-  series: [{ type: "line3D", data: points, lineStyle: { width: 2 } }],
+  visualMap: { show: false, dimension: 2, min: 0, max: 1 },
+  xAxis3D: { type: "value" as const },
+  yAxis3D: { type: "value" as const },
+  zAxis3D: { type: "value" as const },
+  grid3D: { boxWidth: 100, boxDepth: 100, boxHeight: 90 },
+  series: [{ type: "line3D", data: points, lineStyle: { width: 3 } }],
 }
 
 export function Line3DChartExample() {
-  return <Line3DChart option={option} height={360} />
+  return <Line3DChart option={option} height={340} />
 }`,
 
   "lines-3d-chart": `"use client"
 
-import "echarts-gl"
 import { Lines3DChart } from "@/components/charts/lines-3d-chart"
 
 const option = {
-  globe: { baseColor: "#171717" },
+  globe: {
+    shading: "lambert" as const,
+    viewControl: { autoRotate: true },
+  },
   series: [
     {
       type: "lines3D",
       coordinateSystem: "globe",
-      lineStyle: { width: 1.5, opacity: 0.7 },
+      effect: { show: true, trailWidth: 2, trailLength: 0.25 },
+      lineStyle: { width: 1.25, opacity: 0.4 },
       data: [
-        [[-122.4, 37.7], [13.4, 52.5]],
-        [[-74.0, 40.7], [139.7, 35.7]],
+        [[-122.42, 37.77], [-74.01, 40.71]],
+        [[-74.01, 40.71], [-0.12, 51.51]],
+        [[103.82, 1.35], [139.69, 35.69]],
       ],
     },
   ],
 }
 
 export function Lines3DChartExample() {
-  return <Lines3DChart option={option} height={360} />
+  return <Lines3DChart option={option} height={340} />
 }`,
 
   "lines-gl-chart": `"use client"
 
-import "echarts-gl"
+import * as echarts from "echarts/core"
+import { GeoComponent } from "echarts/components"
 import { LinesGLChart } from "@/components/charts/lines-gl-chart"
 
+// Register GeoComponent and your GeoJSON map once before rendering:
+// echarts.use([GeoComponent])
+// echarts.registerMap("USA", usaGeoJson)
+
 const option = {
-  geo: { map: "world", roam: true },
+  geo: { map: "USA", roam: true },
   series: [
     {
       type: "linesGL",
       coordinateSystem: "geo",
-      lineStyle: { width: 1, opacity: 0.6 },
-      data: [[[-122.4, 37.7], [-74.0, 40.7]]],
+      lineStyle: { width: 1, opacity: 0.85, curveness: 0.22 },
+      data: [
+        { coords: [[-122.42, 37.77], [-87.63, 41.88]] },
+        { coords: [[-87.63, 41.88], [-74.01, 40.71]] },
+        { coords: [[-96.8, 32.78], [-80.19, 25.76]] },
+      ],
     },
   ],
 }
 
 export function LinesGLChartExample() {
-  return <LinesGLChart option={option} height={360} />
+  return <LinesGLChart option={option} height={340} />
 }`,
 
   "map-3d-chart": `"use client"
 
-import "echarts-gl"
+import * as echarts from "echarts/core"
+import { GeoComponent } from "echarts/components"
 import { Map3DChart } from "@/components/charts/map-3d-chart"
 
+// Register GeoComponent and your GeoJSON map once before rendering:
+// echarts.use([GeoComponent])
+// echarts.registerMap("USA", usaGeoJson)
+
 const option = {
+  tooltip: { trigger: "item" as const },
+  visualMap: { show: false, min: 60, max: 100 },
   series: [
     {
       type: "map3D",
-      map: "world",
+      map: "USA",
       shading: "lambert",
-      regionHeight: 2.5,
+      regionHeight: 2.6,
+      data: [
+        { name: "California", value: 98 },
+        { name: "New York", value: 95 },
+        { name: "Texas", value: 92 },
+        { name: "Washington", value: 89 },
+      ],
     },
   ],
 }
 
 export function Map3DChartExample() {
-  return <Map3DChart option={option} height={360} />
+  return <Map3DChart option={option} height={340} />
 }`,
 
   "scatter-3d-chart": `"use client"
 
-import "echarts-gl"
 import { Scatter3DChart } from "@/components/charts/scatter-3d-chart"
 
 const option = {
-  xAxis3D: { type: "value" },
-  yAxis3D: { type: "value" },
-  zAxis3D: { type: "value" },
-  grid3D: {},
+  tooltip: { trigger: "item" as const },
+  visualMap: { show: false, dimension: 2, min: 10, max: 90 },
+  xAxis3D: { type: "value" as const, name: "X" },
+  yAxis3D: { type: "value" as const, name: "Y" },
+  zAxis3D: { type: "value" as const, name: "Z" },
+  grid3D: { boxWidth: 105, boxDepth: 105, boxHeight: 90 },
   series: [
     {
       type: "scatter3D",
       symbolSize: 8,
       data: [
-        [10, 20, 15],
-        [24, 18, 29],
-        [32, 41, 22],
-        [45, 36, 48],
+        [22, 24, 20],
+        [55, 58, 48],
+        [80, 32, 74],
+        [44, 62, 54],
       ],
     },
   ],
 }
 
 export function Scatter3DChartExample() {
-  return <Scatter3DChart option={option} height={360} />
+  return <Scatter3DChart option={option} height={340} />
 }`,
 
   "scatter-gl-chart": `"use client"
 
-import "echarts-gl"
 import { ScatterGLChart } from "@/components/charts/scatter-gl-chart"
 
-const points = Array.from({ length: 2000 }, (_, i) => [
-  Math.sin(i * 0.1) * 50 + (i % 17),
-  Math.cos(i * 0.13) * 50 + (i % 13),
+const points = Array.from({ length: 24000 }, (_, i) => [
+  Math.sin(i * 0.017) * 28 + (i % 13),
+  Math.cos(i * 0.019) * 24 + (i % 11),
 ])
 
 const option = {
-  xAxis: { type: "value" },
-  yAxis: { type: "value" },
-  series: [{ type: "scatterGL", symbolSize: 3, data: points }],
+  tooltip: { trigger: "item" as const },
+  xAxis: { type: "value" as const, scale: true },
+  yAxis: { type: "value" as const, scale: true },
+  series: [{ type: "scatterGL", symbolSize: 2.5, progressive: 1e5, data: points }],
 }
 
 export function ScatterGLChartExample() {
-  return <ScatterGLChart option={option} height={360} />
+  return <ScatterGLChart option={option} height={340} />
 }`,
 
   "surface-3d-chart": `"use client"
 
-import "echarts-gl"
 import { Surface3DChart } from "@/components/charts/surface-3d-chart"
 
 const option = {
-  xAxis3D: { type: "value" },
-  yAxis3D: { type: "value" },
-  zAxis3D: { type: "value" },
-  grid3D: {},
+  tooltip: { trigger: "item" as const },
+  visualMap: { show: false, dimension: 2, min: -0.9, max: 0.9 },
+  xAxis3D: { type: "value" as const },
+  yAxis3D: { type: "value" as const },
+  zAxis3D: { type: "value" as const, min: -1, max: 1 },
+  grid3D: { boxWidth: 110, boxDepth: 110, boxHeight: 75 },
   series: [
     {
       type: "surface",
       parametric: false,
+      shading: "lambert",
       equation: {
-        x: { step: 0.2, min: -3, max: 3 },
-        y: { step: 0.2, min: -3, max: 3 },
-        z: (x: number, y: number) => Math.sin(x * x + y * y) * 0.5,
+        x: { step: 0.14, min: -3, max: 3 },
+        y: { step: 0.14, min: -3, max: 3 },
+        z: (x: number, y: number) =>
+          Math.sin(x * x + y * y) * Math.exp(-0.12 * (x * x + y * y)),
       },
     },
   ],
 }
 
 export function Surface3DChartExample() {
-  return <Surface3DChart option={option} height={360} />
+  return <Surface3DChart option={option} height={340} />
 }`,
 };

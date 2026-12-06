@@ -83,6 +83,14 @@ function restoreArrayOrSingle<T>(
   return Array.isArray(original) ? next : next[0];
 }
 
+function applyComponentDefaults(value: any, defaults: AnyRecord): any {
+  const list = asArray<any>(value);
+  if (!list) return value;
+
+  const next = list.map((item) => mergeDefaults(item, defaults));
+  return restoreArrayOrSingle(value, next);
+}
+
 function escapeHtml(input: unknown): string {
   const str = String(input ?? "");
   return str
@@ -467,6 +475,26 @@ function applySeriesDefaults(
       typed = mergeDefaults(s, {
         lineStyle: { width: 1.5, opacity: 0.6, curveness: 0.2 },
       });
+    } else if (type === "surface") {
+      typed = mergeDefaults(s, {
+        wireframe: { show: true, lineStyle: { color: borderColor, width: 1 } },
+      });
+    } else if (type === "graphGL") {
+      typed = mergeDefaults(s, {
+        lineStyle: { color: borderColor, width: 1, opacity: 0.5 },
+      });
+    } else if (type === "lines3D") {
+      typed = mergeDefaults(s, {
+        lineStyle: { width: 1.5, opacity: 0.7 },
+      });
+    } else if (type === "linesGL") {
+      typed = mergeDefaults(s, {
+        lineStyle: { width: 1, opacity: 0.65 },
+      });
+    } else if (type === "map3D") {
+      typed = mergeDefaults(s, {
+        itemStyle: { borderColor, borderWidth: 0.75 },
+      });
     }
 
     // Shared fallback defaults applied after type-specific defaults
@@ -476,6 +504,19 @@ function applySeriesDefaults(
   });
 
   return restoreArrayOrSingle(series, next);
+}
+
+function isGLScatterOrLinesOnly(option: AnyRecord): boolean {
+  const list = asArray<AnyRecord>(option.series);
+  if (!list || list.length === 0) {
+    return false;
+  }
+  return list.every(
+    (entry) =>
+      entry?.type === "scatterGL" ||
+      entry?.type === "linesGL" ||
+      entry?.type === "graphGL",
+  );
 }
 
 /**
@@ -489,6 +530,7 @@ export function applyMinimalPreset(
   const base = option as AnyRecord;
 
   const cartesian = isCartesianOption(base);
+  const preferItemTrigger = !cartesian || isGLScatterOrLinesOnly(base);
   const borderColor = cssTokenColor(
     "--border",
     ctx.mode === "dark" ? "rgba(148, 163, 184, 0.28)" : "rgba(100, 116, 139, 0.2)",
@@ -500,6 +542,18 @@ export function applyMinimalPreset(
   const chartColor = cssTokenColor(
     "--chart-1",
     ctx.mode === "dark" ? "rgb(129, 140, 248)" : "rgb(99, 102, 241)",
+  );
+  const mutedColor = cssTokenColor(
+    "--muted",
+    ctx.mode === "dark" ? "rgb(38, 38, 38)" : "rgb(245, 245, 245)",
+  );
+  const mutedForegroundColor = cssTokenColor(
+    "--muted-foreground",
+    ctx.mode === "dark" ? "rgb(163, 163, 163)" : "rgb(115, 115, 115)",
+  );
+  const cardColor = cssTokenColor(
+    "--card",
+    ctx.mode === "dark" ? "rgb(23, 23, 23)" : "rgb(255, 255, 255)",
   );
   const boxplotFillColor = withAlpha(chartColor, ctx.mode === "dark" ? 0.42 : 0.24);
   const tooltipBackgroundColor = cssTokenColor(
@@ -521,7 +575,7 @@ export function applyMinimalPreset(
     renderMode: "html",
     appendToBody: true,
     confine: true,
-    ...(cartesian ? { trigger: "axis" } : { trigger: "item" }),
+    trigger: preferItemTrigger ? "item" : "axis",
   };
 
   if (!userHasTooltipFormatting) {
@@ -597,6 +651,39 @@ export function applyMinimalPreset(
       yearLabel: { show: false },
       dayLabel: { firstDay: 1, fontSize: 10 },
       monthLabel: { fontSize: 10 },
+    });
+  }
+
+  // 3D grid defaults
+  if (base.grid3D !== undefined) {
+    out.grid3D = applyComponentDefaults(base.grid3D, {
+      axisLine: { lineStyle: { color: borderColor, width: 1 } },
+      axisTick: { lineStyle: { color: borderColor } },
+      axisLabel: { color: mutedForegroundColor },
+      splitLine: { lineStyle: { color: [borderColor] } },
+      axisPointer: {
+        lineStyle: { color: mutedForegroundColor },
+        label: {
+          color: tooltipTextColor,
+          backgroundColor: tooltipBackgroundColor,
+        },
+      },
+    });
+  }
+
+  // 3D globe defaults
+  if (base.globe !== undefined) {
+    out.globe = applyComponentDefaults(base.globe, {
+      baseColor: cardColor,
+      atmosphere: { color: mutedColor },
+    });
+  }
+
+  // 3D geo defaults
+  if (base.geo3D !== undefined) {
+    out.geo3D = applyComponentDefaults(base.geo3D, {
+      itemStyle: { color: mutedColor, borderColor, borderWidth: 0.75 },
+      emphasis: { itemStyle: { color: emphasisBorderColor } },
     });
   }
 

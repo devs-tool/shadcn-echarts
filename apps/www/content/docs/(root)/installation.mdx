@@ -127,20 +127,16 @@ export function renderBarSvg() {
 
 ## 3D & WebGL setup
 
-All 26 2D charts work out of the box with `echarts`. The 10 3D WebGL charts require `echarts-gl`.
+All 26 2D charts work out of the box with `echarts`. The 10 3D and WebGL charts require `echarts-gl` as a peer dependency.
+
+When you add any 3D or WebGL component via the shadcn CLI, `echarts-gl` is installed automatically. For npm package installs, add `echarts-gl` alongside `echarts`:
 
 ```bash
 npm install echarts-gl
 ```
 
-Import `echarts-gl` once in a client entry file before rendering any 3D component.
-
-```tsx title="components/charts-gl-init.tsx"
-"use client";
-
-import "echarts-gl";
-```
+Each 3D and WebGL component lazily loads and registers only its required `echarts-gl` chart and coordinate system modules on the client (`typeof window !== "undefined"`), forces the `canvas` WebGL renderer, and tracks your dark/light CSS tokens automatically—no manual global `import "echarts-gl"` is needed.
 
 <Callout title="3D and WebGL note">
-  The 3D WebGL components wrap `echarts-gl` and inherit theme sync automatically, while the 26 2D charts remain the primary focus for SSR and responsive dashboards.
+  3D and WebGL charts require a browser WebGL canvas context and do not emit SSR SVG markup. Use `renderToSVGString()` with 2D charts for server-side SVG rendering.
 </Callout>

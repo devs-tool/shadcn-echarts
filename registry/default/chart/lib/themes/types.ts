@@ -442,6 +442,246 @@ export interface EChartsTheme {
       color?: string
     }
   }
+  categoryAxis3D?: {
+    axisLine?: {
+      lineStyle?: {
+        color?: string
+      }
+    }
+    axisTick?: {
+      lineStyle?: {
+        color?: string
+      }
+    }
+    axisLabel?: {
+      color?: string
+    }
+    nameTextStyle?: {
+      color?: string
+    }
+    splitLine?: {
+      lineStyle?: {
+        color?: string[]
+      }
+    }
+  }
+  valueAxis3D?: {
+    axisLine?: {
+      lineStyle?: {
+        color?: string
+      }
+    }
+    axisTick?: {
+      lineStyle?: {
+        color?: string
+      }
+    }
+    axisLabel?: {
+      color?: string
+    }
+    nameTextStyle?: {
+      color?: string
+    }
+    splitLine?: {
+      lineStyle?: {
+        color?: string[]
+      }
+    }
+  }
+  logAxis3D?: {
+    axisLine?: {
+      lineStyle?: {
+        color?: string
+      }
+    }
+    axisTick?: {
+      lineStyle?: {
+        color?: string
+      }
+    }
+    axisLabel?: {
+      color?: string
+    }
+    nameTextStyle?: {
+      color?: string
+    }
+    splitLine?: {
+      lineStyle?: {
+        color?: string[]
+      }
+    }
+  }
+  timeAxis3D?: {
+    axisLine?: {
+      lineStyle?: {
+        color?: string
+      }
+    }
+    axisTick?: {
+      lineStyle?: {
+        color?: string
+      }
+    }
+    axisLabel?: {
+      color?: string
+    }
+    nameTextStyle?: {
+      color?: string
+    }
+    splitLine?: {
+      lineStyle?: {
+        color?: string[]
+      }
+    }
+  }
+  grid3D?: {
+    axisLine?: {
+      lineStyle?: {
+        color?: string
+        width?: number
+      }
+    }
+    axisTick?: {
+      lineStyle?: {
+        color?: string
+      }
+    }
+    axisLabel?: {
+      color?: string
+      textStyle?: {
+        color?: string
+      }
+    }
+    splitLine?: {
+      lineStyle?: {
+        color?: string[]
+      }
+    }
+    axisPointer?: {
+      lineStyle?: {
+        color?: string
+      }
+      label?: {
+        color?: string
+        backgroundColor?: string
+        textStyle?: {
+          color?: string
+          backgroundColor?: string
+        }
+      }
+    }
+  }
+  geo3D?: {
+    itemStyle?: {
+      color?: string
+      borderColor?: string
+      borderWidth?: number
+    }
+    label?: {
+      color?: string
+      textStyle?: {
+        color?: string
+        backgroundColor?: string
+      }
+    }
+    emphasis?: {
+      itemStyle?: {
+        color?: string
+      }
+      label?: {
+        color?: string
+        textStyle?: {
+          color?: string
+          backgroundColor?: string
+        }
+      }
+    }
+  }
+  map3D?: {
+    itemStyle?: {
+      color?: string
+      borderColor?: string
+      borderWidth?: number
+    }
+    label?: {
+      color?: string
+      textStyle?: {
+        color?: string
+        backgroundColor?: string
+      }
+    }
+    emphasis?: {
+      itemStyle?: {
+        color?: string
+      }
+      label?: {
+        color?: string
+        textStyle?: {
+          color?: string
+          backgroundColor?: string
+        }
+      }
+    }
+  }
+  globe?: {
+    baseColor?: string
+    atmosphere?: {
+      color?: string
+    }
+  }
+  bar3D?: {
+    label?: {
+      color?: string
+      textStyle?: {
+        color?: string
+        backgroundColor?: string
+      }
+    }
+  }
+  scatter3D?: {
+    label?: {
+      color?: string
+      textStyle?: {
+        color?: string
+        backgroundColor?: string
+      }
+    }
+  }
+  line3D?: {
+    label?: {
+      color?: string
+    }
+  }
+  lines3D?: {
+    label?: {
+      color?: string
+    }
+  }
+  surface?: {
+    wireframe?: {
+      lineStyle?: {
+        color?: string
+      }
+    }
+  }
+  scatterGL?: {
+    label?: {
+      color?: string
+    }
+  }
+  linesGL?: {
+    label?: {
+      color?: string
+    }
+  }
+  graphGL?: {
+    itemStyle?: {
+      borderColor?: string
+    }
+    lineStyle?: {
+      color?: string
+    }
+  }
 }
 
 /**

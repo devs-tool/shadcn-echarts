@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ChartsGallery } from "@/components/charts-gallery";
 import { buttonVariants } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
-import { CHARTS_2D, CHARTS_CATALOG } from "@/lib/charts-catalog";
+import { CHARTS_2D, CHARTS_3D, CHARTS_CATALOG } from "@/lib/charts-catalog";
 import { ROUTES } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import { BreadcrumbJsonLd } from "@/seo/json-ld";
@@ -16,7 +16,7 @@ export const revalidate = false;
 export const metadata = createPageMetadata({
   title: "Charts",
   description:
-    "26 live 2D Apache ECharts components styled with neutral CSS tokens, ready to copy into any shadcn/ui app.",
+    "36 live 2D and 3D WebGL Apache ECharts components styled with neutral CSS tokens, ready to copy into any shadcn/ui app.",
   path: ROUTES.CHARTS,
 });
 
@@ -36,8 +36,9 @@ export default function ChartsPage() {
             Charts
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {CHARTS_2D.length} live 2D charts styled with monochrome CSS tokens.
-            Press <Kbd>D</Kbd> to switch between dark and light mode.
+            {CHARTS_2D.length} live 2D charts and {CHARTS_3D.length} WebGL 3D
+            charts styled with monochrome CSS tokens. Press <Kbd>D</Kbd> to
+            switch between dark and light mode.
           </p>
 
           <div className="pt-2">

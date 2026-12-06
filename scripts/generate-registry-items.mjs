@@ -83,6 +83,20 @@ const BASE_FILES = [
     target: '@components/charts/chart-provider.tsx',
   },
   {
+    src: 'components/gl-chart.tsx',
+    reg: 'chart/gl-chart.tsx',
+    type: 'registry:component',
+    target: '@components/charts/gl-chart.tsx',
+    transform: (content) =>
+      content.replaceAll("from './chart'", "from '@/components/charts/chart'"),
+  },
+  {
+    src: 'types/echarts-gl.d.ts',
+    reg: 'chart/lib/types/echarts-gl.d.ts',
+    type: 'registry:lib',
+    target: '@lib/shadcn-echarts/types/echarts-gl.d.ts',
+  },
+  {
     src: 'core/chart.ts',
     reg: 'chart/lib/core/echarts-core.ts',
     type: 'registry:lib',
@@ -239,6 +253,7 @@ function transformChartComponentSource(chartName, rawSource) {
   const { exportName, componentName } = toExportNames(chartName)
   const transformed = rawSource
     .replaceAll("from '../../chart'", "from '@/components/charts/chart'")
+    .replaceAll("from '../../gl-chart'", "from '@/components/charts/gl-chart'")
     .replaceAll("from '../../../core/types'", "from '@/lib/shadcn-echarts/core/types'")
     .trimEnd()
 

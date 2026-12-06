@@ -1,9 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import * as echarts from 'echarts/core'
 import { BarChart as EChartsBarChart } from 'echarts/charts'
 import { GridComponent } from 'echarts/components'
 import {
+  Lines3DChart,
   applyMinimalPreset,
   buildEChartsTheme,
   createMountSeedOption,
@@ -11,6 +15,7 @@ import {
   resolveColor,
   resolveOptionColorTokens,
 } from '../dist/index.js'
+import { createGLChartRegistrar } from '../dist/components/gl-chart.js'
 
 const SHADCN_TOKENS = {
   chart1: 'oklch(0.62 0.22 264)',
@@ -428,6 +433,212 @@ test('renderToSVGString renders SVG and respects animation: false', () => {
 
   assert.match(svg, /^<svg\b/)
   assert.ok(svg.includes('</svg>'))
+})
+
+test('theme includes complete 3D and WebGL sections across cartesian axes, coordinates, and series', () => {
+  const theme = buildEChartsTheme(SHADCN_TOKENS, 'dark')
+
+  assert.ok(theme.grid3D?.axisPointer?.lineStyle?.color)
+  assert.ok(theme.categoryAxis3D?.axisLine?.lineStyle?.color)
+  assert.ok(theme.valueAxis3D?.splitLine?.lineStyle?.color)
+  assert.ok(theme.logAxis3D?.axisLabel?.color)
+  assert.ok(theme.timeAxis3D?.axisLabel?.color)
+  assert.ok(theme.geo3D?.itemStyle?.color)
+  assert.ok(theme.map3D?.itemStyle?.borderColor)
+  assert.ok(theme.globe?.atmosphere?.color)
+  assert.ok(theme.bar3D?.label?.color)
+  assert.ok(theme.scatter3D?.label?.color)
+  assert.ok(theme.line3D?.label?.color)
+  assert.ok(theme.lines3D?.label?.color)
+  assert.ok(theme.surface?.wireframe?.lineStyle?.color)
+  assert.ok(theme.scatterGL?.label?.color)
+  assert.ok(theme.linesGL?.label?.color)
+  assert.ok(theme.graphGL?.lineStyle?.color)
+})
+
+test('minimal preset applies 3D coordinate tokens and item tooltip trigger for GL scatter/lines series', () => {
+  const glOut = applyMinimalPreset(
+    {
+      geo: { map: 'usa' },
+      series: [
+        { type: 'linesGL', data: [] },
+        { type: 'scatterGL', data: [] },
+      ],
+    },
+    { mode: 'light' },
+  )
+
+  assert.equal(glOut.tooltip.trigger, 'item')
+  assert.equal(glOut.series[0].lineStyle.opacity, 0.65)
+
+  const threeDOut = applyMinimalPreset(
+    {
+      grid3D: {},
+      xAxis3D: { type: 'category' },
+      yAxis3D: { type: 'value' },
+      zAxis3D: { type: 'value' },
+      series: [{ type: 'surface', data: [] }],
+    },
+    { mode: 'dark' },
+  )
+
+  assert.ok(threeDOut.grid3D.axisPointer.lineStyle.color)
+  assert.equal(threeDOut.series[0].wireframe.show, true)
+})
+
+test('createMountSeedOption empties edges alongside data/links/nodes', () => {
+  const seed = createMountSeedOption({
+    series: [
+      {
+        type: 'graph',
+        nodes: [{ name: 'A' }, { name: 'B' }],
+        edges: [{ source: 'A', target: 'B' }],
+      },
+    ],
+  })
+
+  assert.deepEqual(seed.series[0].nodes, [])
+  assert.deepEqual(seed.series[0].edges, [])
+})
+
+test('minimal preset normalizes scalar and array 3D options for grid3D, globe, and geo3D', () => {
+  const scalarOut = applyMinimalPreset(
+    {
+      grid3D: { boxWidth: 120 },
+      globe: { globeRadius: 90 },
+      geo3D: { map: 'USA' },
+      series: [],
+    },
+    { mode: 'dark' },
+  )
+
+  assert.equal(Array.isArray(scalarOut.grid3D), false)
+  assert.equal(scalarOut.grid3D.boxWidth, 120)
+  assert.ok(scalarOut.grid3D.axisPointer?.lineStyle?.color)
+  assert.equal(Array.isArray(scalarOut.globe), false)
+  assert.equal(scalarOut.globe.globeRadius, 90)
+  assert.ok(scalarOut.globe.baseColor)
+  assert.equal(Array.isArray(scalarOut.geo3D), false)
+  assert.equal(scalarOut.geo3D.map, 'USA')
+  assert.ok(scalarOut.geo3D.itemStyle?.borderColor)
+
+  const arrayOut = applyMinimalPreset(
+    {
+      grid3D: [{ boxWidth: 80 }, { boxWidth: 140 }],
+      globe: [{ globeRadius: 60 }, { baseColor: '#123456' }],
+      geo3D: [{ map: 'USA' }, { map: 'world', itemStyle: { borderWidth: 2 } }],
+      series: [],
+    },
+    { mode: 'light' },
+  )
+
+  assert.equal(Array.isArray(arrayOut.grid3D), true)
+  assert.equal(arrayOut.grid3D.length, 2)
+  assert.equal(arrayOut.grid3D[0].boxWidth, 80)
+  assert.equal(arrayOut.grid3D[1].boxWidth, 140)
+  assert.ok(arrayOut.grid3D[0].axisLabel?.color)
+  assert.ok(arrayOut.grid3D[1].axisPointer?.lineStyle?.color)
+
+  assert.equal(Array.isArray(arrayOut.globe), true)
+  assert.equal(arrayOut.globe.length, 2)
+  assert.equal(arrayOut.globe[0].globeRadius, 60)
+  assert.ok(arrayOut.globe[0].baseColor)
+  assert.equal(arrayOut.globe[1].baseColor, '#123456')
+  assert.ok(arrayOut.globe[1].atmosphere?.color)
+
+  assert.equal(Array.isArray(arrayOut.geo3D), true)
+  assert.equal(arrayOut.geo3D.length, 2)
+  assert.equal(arrayOut.geo3D[0].map, 'USA')
+  assert.ok(arrayOut.geo3D[0].emphasis?.itemStyle?.color)
+  assert.equal(arrayOut.geo3D[1].itemStyle.borderWidth, 2)
+  assert.ok(arrayOut.geo3D[1].itemStyle.color)
+
+  const emptyArrayOut = applyMinimalPreset(
+    {
+      grid3D: [],
+      globe: [],
+      geo3D: [],
+      series: [],
+    },
+    { mode: 'dark' },
+  )
+  assert.deepEqual(emptyArrayOut.grid3D, [])
+  assert.deepEqual(emptyArrayOut.globe, [])
+  assert.deepEqual(emptyArrayOut.geo3D, [])
+})
+
+test('createGLChartRegistrar caches ready state and resets pending promise on failure', async () => {
+  let calls = 0
+  let shouldFail = true
+  const registrar = createGLChartRegistrar(async () => {
+    calls += 1
+    if (shouldFail) {
+      throw new Error('load failed')
+    }
+    return []
+  })
+
+  const prevWindow = globalThis.window
+  globalThis.window = globalThis
+  try {
+    assert.equal(registrar.isReady(), false)
+    await assert.rejects(() => registrar.ensureRegistered(), /load failed/)
+    assert.equal(registrar.isReady(), false)
+    assert.equal(calls, 1)
+
+    shouldFail = false
+    await registrar.ensureRegistered()
+    assert.equal(registrar.isReady(), true)
+    assert.equal(calls, 2)
+
+    await registrar.ensureRegistered()
+    assert.equal(calls, 2)
+  } finally {
+    if (prevWindow === undefined) {
+      delete globalThis.window
+    } else {
+      globalThis.window = prevWindow
+    }
+  }
+})
+
+test('Lines3DChart omits Grid3DComponent and guards cartesian3D/grid3D options cleanly', () => {
+  const lines3dDist = readFileSync(
+    new URL('../dist/components/charts/3d/lines-3d-chart.js', import.meta.url),
+    'utf8',
+  )
+  assert.ok(!lines3dDist.includes('Grid3DComponent'))
+  assert.ok(lines3dDist.includes('GlobeComponent'))
+  assert.ok(lines3dDist.includes('Geo3DComponent'))
+
+  const cartesianHtml = renderToStaticMarkup(
+    createElement(Lines3DChart, {
+      option: {
+        series: [{ type: 'lines3D', coordinateSystem: 'cartesian3D', data: [] }],
+      },
+    }),
+  )
+  assert.match(cartesianHtml, /data-error="cartesian3d-unsupported"/)
+
+  const grid3dHtml = renderToStaticMarkup(
+    createElement(Lines3DChart, {
+      option: {
+        grid3D: {},
+        series: [{ type: 'lines3D', data: [] }],
+      },
+    }),
+  )
+  assert.match(grid3dHtml, /data-error="cartesian3d-unsupported"/)
+
+  const globeHtml = renderToStaticMarkup(
+    createElement(Lines3DChart, {
+      option: {
+        globe: {},
+        series: [{ type: 'lines3D', coordinateSystem: 'globe', data: [] }],
+      },
+    }),
+  )
+  assert.doesNotMatch(globeHtml, /cartesian3d-unsupported/)
 })
 
 
