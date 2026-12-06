@@ -193,7 +193,7 @@ const GLOBE_POPS: { name: string; value: [number, number, number] }[] = [
   { name: "Sao Paulo", value: [-46.63, -23.55, 15] },
 ];
 
-export function Globe3DDemo({ height = 340 }: { height?: number }) {
+function Globe3DDemoContent({ height }: { height: number }) {
   const tokens = useMonochromeTokens();
   const soundEvents = useChartSoundEvents();
   const isVisible = useChartVisibility();
@@ -244,9 +244,13 @@ export function Globe3DDemo({ height = 340 }: { height?: number }) {
     [isVisible, texture, tokens],
   );
 
+  return <Globe3DChart option={option} height={height} onEvents={soundEvents} />;
+}
+
+export function Globe3DDemo({ height = 340 }: { height?: number }) {
   return (
     <ChartFrame height={height} label="Globe 3D chart">
-      <Globe3DChart option={option} height={height} onEvents={soundEvents} />
+      <Globe3DDemoContent height={height} />
     </ChartFrame>
   );
 }
@@ -403,7 +407,7 @@ const LINES_3D_ROUTES: [[number, number], [number, number]][] = [
   [[103.82, 1.35], [151.21, -33.87]],
 ];
 
-export function Lines3DDemo({ height = 340 }: { height?: number }) {
+function Lines3DDemoContent({ height }: { height: number }) {
   const tokens = useMonochromeTokens();
   const soundEvents = useChartSoundEvents();
   const isVisible = useChartVisibility();
@@ -462,9 +466,13 @@ export function Lines3DDemo({ height = 340 }: { height?: number }) {
     [isVisible, texture, tokens],
   );
 
+  return <Lines3DChart option={option} height={height} onEvents={soundEvents} />;
+}
+
+export function Lines3DDemo({ height = 340 }: { height?: number }) {
   return (
     <ChartFrame height={height} label="Lines 3D chart">
-      <Lines3DChart option={option} height={height} onEvents={soundEvents} />
+      <Lines3DDemoContent height={height} />
     </ChartFrame>
   );
 }
