@@ -184,7 +184,7 @@ export function AreaTelemetryDemo({ height = 272 }: { height?: number }) {
             }
           }}
         >
-          <TabsList aria-label="Time window">
+          <TabsList variant="segmented" aria-label="Time window">
             <TabsIndicator />
             {(["7d", "30d", "90d"] as const).map((key) => (
               <TabsTab key={key} value={key} data-sound="custom">
@@ -293,7 +293,7 @@ export function BarContributionDemo({ height = 260 }: { height?: number }) {
             }
           }}
         >
-          <TabsList aria-label="Interval">
+          <TabsList variant="segmented" aria-label="Interval">
             <TabsIndicator />
             {(
               [

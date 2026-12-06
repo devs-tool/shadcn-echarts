@@ -1,7 +1,9 @@
 "use client";
 
 import {
-  MenuIcon,
+  CheckIcon,
+  EqualIcon,
+  MonitorIcon,
   MoonIcon,
   SunIcon,
   Volume2Icon,
@@ -14,7 +16,7 @@ import { useTheme } from "next-themes";
 import * as React from "react";
 
 import { CommandMenu } from "@/components/command-menu";
-import { GitHubIcon } from "@/components/logo";
+import { BrandSlash, DevstoolMark, GitHubIcon } from "@/components/logo";
 import { useAppSound } from "@/components/sound-provider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -25,13 +27,19 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import { Kbd } from "@/components/ui/kbd";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useFeedback } from "@/hooks/use-feedback";
+import { useMounted } from "@/hooks/use-mounted";
 import { CHARTS_2D, CHARTS_3D } from "@/lib/charts-catalog";
 import { ROUTES, SITE } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
@@ -40,18 +48,41 @@ const NAV_ITEMS = [
   { href: ROUTES.DOCS, label: "Docs" },
   { href: ROUTES.DOCS_COMPONENTS, label: "Components" },
   { href: ROUTES.CHARTS, label: "Charts" },
+  { href: ROUTES.BLOCKS, label: "Blocks" },
   { href: ROUTES.DOCS_REGISTRY, label: "Registry" },
+] as const;
+
+const THEME_OPTIONS = [
+  { id: "light", label: "Light", icon: SunIcon },
+  { id: "dark", label: "Dark", icon: MoonIcon },
+  { id: "system", label: "System", icon: MonitorIcon },
 ] as const;
 
 export function SiteHeader() {
   const pathname = usePathname() ?? "/";
-  const { resolvedTheme, setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
+  const mounted = useMounted();
   const { enabled: soundEnabled, toggleEnabled } = useAppSound();
   const feedback = useFeedback("toggle");
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-40 h-(--header-height) w-full bg-background/85 backdrop-blur-md">
+    <header
+      className={cn(
+        "sticky top-0 z-40 h-(--header-height) w-full border-b bg-background transition-colors",
+        scrolled ? "border-line" : "border-transparent",
+      )}
+    >
       <div className="container-wrapper flex h-full items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3 sm:gap-5">
           <div className="lg:hidden">
@@ -67,15 +98,17 @@ export function SiteHeader() {
                     size="icon-sm"
                     aria-label="Open navigation"
                   >
-                    <MenuIcon className="size-4" />
+                    <EqualIcon className="size-4" />
                   </Button>
                 }
               />
               <DrawerBackdrop />
               <DrawerContent className="p-0">
                 <div className="flex h-14 items-center justify-between px-4">
-                  <DrawerTitle className="text-sm font-semibold tracking-tight">
-                    {SITE.name}
+                  <DrawerTitle className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+                    <DevstoolMark className="size-3.5" />
+                    <BrandSlash className="size-3.5" />
+                    <span>{SITE.name}</span>
                   </DrawerTitle>
                   <DrawerClose
                     render={
@@ -165,12 +198,24 @@ export function SiteHeader() {
             </Drawer>
           </div>
 
-          <Link
-            href={ROUTES.HOME}
-            className="text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
-          >
-            {SITE.name}
-          </Link>
+          <div className="flex items-center gap-2 select-none">
+            <a
+              href={SITE.orgUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="devs-tool"
+              className="inline-flex items-center text-foreground transition-opacity hover:opacity-75"
+            >
+              <DevstoolMark className="size-4" />
+            </a>
+            <BrandSlash className="size-4" />
+            <Link
+              href={ROUTES.HOME}
+              className="text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
+            >
+              {SITE.name}
+            </Link>
+          </div>
 
           <nav
             aria-label="Main navigation"
@@ -203,7 +248,7 @@ export function SiteHeader() {
         </div>
 
         <div className="flex items-center gap-1">
-          <div className="shrink-0 pr-0.5">
+          <div className="shrink-0 sm:pr-0.5">
             <CommandMenu />
           </div>
 
@@ -251,18 +296,13 @@ export function SiteHeader() {
             </TooltipContent>
           </Tooltip>
 
-          <Tooltip>
-            <TooltipTrigger
+          <DropdownMenu>
+            <DropdownMenuTrigger
               render={
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  data-sound="custom"
-                  onClick={() => {
-                    feedback("toggle");
-                    setTheme(resolvedTheme === "dark" ? "light" : "dark");
-                  }}
                   aria-label="Toggle color theme"
                   className="relative"
                 >
@@ -271,11 +311,25 @@ export function SiteHeader() {
                 </Button>
               }
             />
-            <TooltipContent>
-              <span>Theme</span>
-              <Kbd>D</Kbd>
-            </TooltipContent>
-          </Tooltip>
+            <DropdownMenuContent align="end" className="w-36">
+              {THEME_OPTIONS.map(({ id, label, icon: Icon }) => {
+                const active = mounted && (theme ?? "system") === id;
+                return (
+                  <DropdownMenuItem
+                    key={id}
+                    onClick={() => {
+                      feedback("toggle");
+                      setTheme(id);
+                    }}
+                  >
+                    <Icon className="size-4" />
+                    <span className="flex-1">{label}</span>
+                    {active ? <CheckIcon className="size-3.5" /> : null}
+                  </DropdownMenuItem>
+                );
+              })}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>

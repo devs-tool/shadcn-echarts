@@ -21,6 +21,7 @@ export const SITE = {
   githubUrl: "https://github.com/devs-tool/shadcn-echarts",
   npmUrl: "https://www.npmjs.com/package/@devstool/shadcn-echarts",
   issuesUrl: "https://github.com/devs-tool/shadcn-echarts/issues",
+  licenseUrl: "https://github.com/devs-tool/shadcn-echarts/blob/main/LICENSE",
   version: "0.4.0",
 } as const;
 
@@ -32,6 +33,7 @@ export const ROUTES = {
   DOCS_REGISTRY: "/docs/registry",
   DOCS_COMPONENTS: "/docs/components",
   CHARTS: "/charts",
+  BLOCKS: "/blocks",
   LLMS: "/llms.txt",
   LLMS_FULL: "/llms-full.txt",
   LLMS_MD_DOCS: "/llms.md/docs",
@@ -44,8 +46,8 @@ export function registryItemUrl(name: string): string {
   return `${SITE.url}/r/${name}.json`;
 }
 
-export function githubAddCommand(
-  name: string,
+export function githubAddManyCommand(
+  names: readonly string[],
   pm: "pnpm" | "npm" | "bun" | "yarn" = "npm",
 ): string {
   const runner =
@@ -56,5 +58,13 @@ export function githubAddCommand(
         : pm === "yarn"
           ? "yarn dlx"
           : "npx";
-  return `${runner} shadcn@latest add ${GITHUB_REGISTRY_PREFIX}/${name}`;
+  const targets = names.map((name) => `${GITHUB_REGISTRY_PREFIX}/${name}`).join(" ");
+  return `${runner} shadcn@latest add ${targets}`;
+}
+
+export function githubAddCommand(
+  name: string,
+  pm: "pnpm" | "npm" | "bun" | "yarn" = "npm",
+): string {
+  return githubAddManyCommand([name], pm);
 }

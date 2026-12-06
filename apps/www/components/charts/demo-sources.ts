@@ -759,8 +759,8 @@ import { Globe3DChart } from "@/components/charts/globe-3d-chart"
 const option = {
   tooltip: { trigger: "item" as const },
   globe: {
-    shading: "lambert" as const,
-    atmosphere: { show: true },
+    shading: "color" as const,
+    atmosphere: { show: false },
     viewControl: { autoRotate: true },
   },
   series: [

@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 
 export function SiteFooterWordmark() {
   const [atBottom, setAtBottom] = React.useState(false);
+  const svgRef = React.useRef<SVGSVGElement | null>(null);
+  const textRef = React.useRef<SVGTextElement | null>(null);
 
   React.useEffect(() => {
     let rafId: number | null = null;
@@ -41,19 +43,67 @@ export function SiteFooterWordmark() {
     };
   }, []);
 
+  React.useEffect(() => {
+    let cancelled = false;
+
+    const fitViewBox = () => {
+      if (cancelled) {
+        return;
+      }
+      const svg = svgRef.current;
+      const text = textRef.current;
+      if (!svg || !text) {
+        return;
+      }
+      const box = text.getBBox();
+      if (box.width <= 0 || box.height <= 0) {
+        return;
+      }
+      const padX = 1.5;
+      const padY = 2;
+      svg.setAttribute(
+        "viewBox",
+        `${(box.x - padX).toFixed(2)} ${(box.y - padY).toFixed(2)} ${(box.width + padX * 2).toFixed(2)} ${(box.height + padY * 2).toFixed(2)}`,
+      );
+    };
+
+    fitViewBox();
+    void document.fonts?.ready.then(fitViewBox);
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
-    <div className="overflow-hidden pt-4 pb-10 select-none sm:pt-6 sm:pb-14">
-      <p
+    <div className="pt-2 pb-10 select-none sm:pt-4 sm:pb-14">
+      <svg
+        ref={svgRef}
+        viewBox="0 0 680 96"
+        preserveAspectRatio="xMidYMid meet"
         aria-hidden="true"
-        className={cn(
-          "cursor-default text-center text-[clamp(2.5rem,11vw,7.2rem)] leading-[0.88] font-semibold tracking-[-0.055em] transition-[color,-webkit-text-stroke-color] duration-500 ease-out",
-          atBottom
-            ? "text-foreground [-webkit-text-stroke:1.15px_var(--foreground)]"
-            : "text-transparent [-webkit-text-stroke:1.15px_color-mix(in_oklab,var(--foreground)_18%,transparent)] hover:text-foreground hover:[-webkit-text-stroke:1.15px_var(--foreground)]",
-        )}
+        className="group block w-full overflow-visible"
       >
-        {SITE.name}
-      </p>
+        <text
+          ref={textRef}
+          x="0"
+          y="80"
+          fontSize="100"
+          fontWeight="600"
+          letterSpacing="-0.055em"
+          vectorEffect="non-scaling-stroke"
+          strokeWidth="1.2"
+          style={{ fontFamily: "var(--font-sans), sans-serif" }}
+          className={cn(
+            "cursor-default transition-[fill,stroke] duration-500 ease-out",
+            atBottom
+              ? "fill-foreground stroke-foreground"
+              : "fill-transparent stroke-[color-mix(in_oklab,var(--foreground)_18%,transparent)] group-hover:fill-foreground group-hover:stroke-foreground",
+          )}
+        >
+          {SITE.name}
+        </text>
+      </svg>
     </div>
   );
 }

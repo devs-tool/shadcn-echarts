@@ -37,7 +37,7 @@ ${docIndex}
 ## Machine-Readable Endpoints
 
 - [Full Documentation (${ROUTES.LLMS_FULL})](${base}${ROUTES.LLMS_FULL})
-- [Charts Gallery (${ROUTES.CHARTS})](${base}${ROUTES.CHARTS})
+- [Dashboard Blocks (${ROUTES.BLOCKS})](${base}${ROUTES.BLOCKS})
 - [Registry Index (/registry.json)](${base}/registry.json)
 
 ## All 36 Registry Charts

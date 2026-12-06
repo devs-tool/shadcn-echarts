@@ -66,7 +66,7 @@ export function HeroInstallBar({ className }: { className?: string }) {
             }
           }}
         >
-          <TabsList aria-label="Install method" className="-ml-2.5">
+          <TabsList variant="line" aria-label="Install method">
             <TabsIndicator />
             <TabsTab value="registry" data-sound="custom">
               shadcn add
@@ -86,7 +86,7 @@ export function HeroInstallBar({ className }: { className?: string }) {
             }
           }}
         >
-          <TabsList aria-label="Package manager">
+          <TabsList variant="segmented" aria-label="Package manager">
             <TabsIndicator />
             {PACKAGE_MANAGERS.map((key) => (
               <TabsTab key={key} value={key} data-sound="custom">

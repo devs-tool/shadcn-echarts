@@ -69,9 +69,14 @@ const DOC_LINKS = [
     keywords: ["components", "charts", "all", "36"],
   },
   {
-    title: "Charts gallery",
+    title: "Dashboard blocks",
+    href: ROUTES.BLOCKS,
+    keywords: ["blocks", "dashboard", "templates", "saas", "observability", "trading", "geo", "3d"],
+  },
+  {
+    title: "Charts",
     href: ROUTES.CHARTS,
-    keywords: ["gallery", "showcase", "examples", "monochrome"],
+    keywords: ["gallery", "showcase", "examples", "monochrome", "charts"],
   },
 ] as const;
 
@@ -119,6 +124,21 @@ export function CommandMenu() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        data-sound="custom"
+        aria-label="Search documentation and charts"
+        onClick={() => {
+          feedback("open");
+          setOpen(true);
+        }}
+        className="sm:hidden"
+      >
+        <SearchIcon className="size-4" />
+      </Button>
+
       <DialogTrigger
         render={
           <Button
@@ -128,15 +148,13 @@ export function CommandMenu() {
             data-command-trigger=""
             aria-label="Search documentation and charts"
             onClick={() => feedback("open")}
-            className="w-8 justify-center px-0 text-xs font-normal sm:w-52 sm:justify-between sm:px-2.5 lg:w-60"
+            className="hidden w-52 justify-between px-2.5 text-xs font-normal sm:inline-flex lg:w-60"
           >
             <span className="inline-flex items-center gap-1.5 truncate">
               <SearchIcon className="size-3.5 shrink-0" />
-              <span className="hidden text-muted-foreground sm:inline">
-                Search docs...
-              </span>
+              <span className="text-muted-foreground">Search docs...</span>
             </span>
-            <span className="hidden items-center gap-0.5 sm:inline-flex">
+            <span className="inline-flex items-center gap-0.5">
               <Kbd>⌘</Kbd>
               <Kbd>K</Kbd>
             </span>

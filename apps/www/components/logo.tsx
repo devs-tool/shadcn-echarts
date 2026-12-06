@@ -1,5 +1,36 @@
 import { cn } from "@/lib/utils";
 
+export function DevstoolMark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden="true"
+      className={cn("size-4 shrink-0", className)}
+    >
+      <path d="M14.5 1.5V14.5H1.5L14.5 1.5Z" />
+    </svg>
+  );
+}
+
+export function BrandSlash({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className={cn("size-4 shrink-0 text-muted-foreground/45", className)}
+    >
+      <path
+        d="M10.5 2L5.5 14"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function GitHubIcon({ className }: { className?: string }) {
   return (
     <svg

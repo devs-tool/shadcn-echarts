@@ -1,12 +1,10 @@
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowRightIcon, BookOpenIcon, LayoutGridIcon } from "lucide-react";
 import Link from "next/link";
 
 import { ChartsGallery } from "@/components/charts-gallery";
 import { buttonVariants } from "@/components/ui/button";
-import { Kbd } from "@/components/ui/kbd";
-import { CHARTS_2D, CHARTS_3D, CHARTS_CATALOG } from "@/lib/charts-catalog";
+import { CHARTS_2D, CHARTS_3D } from "@/lib/charts-catalog";
 import { ROUTES } from "@/lib/site-config";
-import { cn } from "@/lib/utils";
 import { BreadcrumbJsonLd } from "@/seo/json-ld";
 import { createPageMetadata } from "@/seo/metadata";
 
@@ -16,11 +14,13 @@ export const revalidate = false;
 export const metadata = createPageMetadata({
   title: "Charts",
   description:
-    "36 live 2D and 3D WebGL Apache ECharts components styled with neutral CSS tokens, ready to copy into any shadcn/ui app.",
+    "All 36 interactive 2D Canvas, SVG, and 3D WebGL charts styled for shadcn/ui.",
   path: ROUTES.CHARTS,
 });
 
 export default function ChartsPage() {
+  const totalCharts = CHARTS_2D.length + CHARTS_3D.length;
+
   return (
     <>
       <BreadcrumbJsonLd
@@ -32,22 +32,29 @@ export default function ChartsPage() {
 
       <div className="container-wrapper py-10 lg:py-14">
         <div className="mb-8 flex max-w-2xl flex-col items-start gap-2.5">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="text-[34px] leading-[1.04] font-[450] tracking-[-0.045em] sm:text-[44px]">
             Charts
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {CHARTS_2D.length} live 2D charts and {CHARTS_3D.length} WebGL 3D
-            charts styled with monochrome CSS tokens. Press <Kbd>D</Kbd> to
-            switch between dark and light mode.
+            {totalCharts} interactive components across Canvas, SVG, and WebGL.
+            Filter by family or click any card to open its docs.
           </p>
 
-          <div className="pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-1.5">
+            <Link
+              href={ROUTES.BLOCKS}
+              className={buttonVariants({ variant: "default" })}
+            >
+              <LayoutGridIcon />
+              <span>Explore blocks</span>
+              <ArrowRightIcon />
+            </Link>
             <Link
               href={ROUTES.DOCS_COMPONENTS}
-              className={cn(buttonVariants({ variant: "default" }), "gap-1.5")}
+              className={buttonVariants({ variant: "outline" })}
             >
-              <span>All {CHARTS_CATALOG.length} components</span>
-              <ArrowRightIcon className="size-4" />
+              <BookOpenIcon />
+              <span>Component docs</span>
             </Link>
           </div>
         </div>
