@@ -1,6 +1,5 @@
 import {
   ArrowRightIcon,
-  ArrowUpRightIcon,
   BarChart3Icon,
   BookOpenIcon,
   CpuIcon,
@@ -102,24 +101,14 @@ export default function HomePage() {
         aria-label="Live chart showcase"
         className="container-wrapper scroll-mt-16 py-10 lg:py-14"
       >
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="text-xl font-medium tracking-tight text-foreground sm:text-2xl">
-              Charts
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {totalCharts} interactive components. Filter by family or jump
-              into docs.
-            </p>
-          </div>
-
-          <Link
-            href={ROUTES.DOCS_COMPONENTS}
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <span>Component docs</span>
-            <ArrowUpRightIcon className="size-3.5" />
-          </Link>
+        <div className="mb-6 space-y-1">
+          <h2 className="text-xl font-medium tracking-tight text-foreground sm:text-2xl">
+            Charts
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {totalCharts} interactive components. Filter by family or click any
+            card to open its docs.
+          </p>
         </div>
 
         <ChartsGallery />

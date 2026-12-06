@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { FooterThemeSwitcher } from "@/components/footer-theme-switcher";
+import { BrandSlash, DevstoolMark } from "@/components/logo";
 import { SiteFooterWordmark } from "@/components/site-footer-wordmark";
 import { ROUTES, SITE } from "@/lib/site-config";
 
@@ -43,132 +44,162 @@ const RESOURCE_LINKS = [
 export function SiteFooter() {
   return (
     <footer className="mt-auto w-full border-t border-line bg-background">
-      <div className="container-wrapper pt-12 sm:pt-14">
-        <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4">
-          <div className="space-y-3.5">
-            <p className="text-[13px] font-medium text-foreground">Docs</p>
-            <nav
-              aria-label="Documentation links"
-              className="flex flex-col gap-2.5 text-sm"
-            >
-              {DOCS_LINKS.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="w-fit text-muted-foreground transition-colors hover:text-foreground"
+      <div className="container-wrapper pt-12 sm:pt-16">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="flex flex-col justify-between gap-6 lg:col-span-4">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 select-none">
+                <a
+                  href={SITE.orgUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="devs-tool"
+                  className="inline-flex items-center text-foreground transition-opacity hover:opacity-75"
                 >
-                  {item.label}
+                  <DevstoolMark className="size-4" />
+                </a>
+                <BrandSlash className="size-4" />
+                <Link
+                  href={ROUTES.HOME}
+                  className="text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
+                >
+                  {SITE.name}
                 </Link>
-              ))}
-            </nav>
+              </div>
+
+              <div className="space-y-1 text-xs leading-relaxed text-muted-foreground">
+                <p>
+                  Built by{" "}
+                  <a
+                    href={SITE.authorUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground/85 transition-colors hover:text-foreground"
+                  >
+                    @{SITE.author}
+                  </a>{" "}
+                  under{" "}
+                  <a
+                    href={SITE.orgUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground/85 transition-colors hover:text-foreground"
+                  >
+                    @devs-tool
+                  </a>
+                  .
+                </p>
+                <p className="font-mono text-[11px] text-muted-foreground/80">
+                  MIT License · v{SITE.version}
+                </p>
+              </div>
+            </div>
+
+            <FooterThemeSwitcher />
           </div>
 
-          <div className="space-y-3.5">
-            <p className="text-[13px] font-medium text-foreground">Charts</p>
-            <nav
-              aria-label="Chart links"
-              className="flex flex-col gap-2.5 text-sm"
-            >
-              {CHART_LINKS.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="w-fit text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
+          <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4 lg:col-span-8">
+            <div className="space-y-3.5">
+              <p className="text-[13px] font-medium text-foreground">Docs</p>
+              <nav
+                aria-label="Documentation links"
+                className="flex flex-col gap-2.5 text-sm"
+              >
+                {DOCS_LINKS.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="w-fit text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+            </div>
 
-          <div className="space-y-3.5">
-            <p className="text-[13px] font-medium text-foreground">Blocks</p>
-            <nav
-              aria-label="Dashboard block links"
-              className="flex flex-col gap-2.5 text-sm"
-            >
-              {BLOCK_LINKS.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="w-fit text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
+            <div className="space-y-3.5">
+              <p className="text-[13px] font-medium text-foreground">Charts</p>
+              <nav
+                aria-label="Chart links"
+                className="flex flex-col gap-2.5 text-sm"
+              >
+                {CHART_LINKS.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="w-fit text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+            </div>
 
-          <div className="space-y-3.5">
-            <p className="text-[13px] font-medium text-foreground">Resources</p>
-            <nav
-              aria-label="Resource links"
-              className="flex flex-col gap-2.5 text-sm"
-            >
-              {RESOURCE_LINKS.map((item) => {
-                const isExternal = "external" in item && item.external;
-                const isMono = "mono" in item && item.mono;
-                const className = isMono
-                  ? "w-fit font-mono text-[13px] text-muted-foreground transition-colors hover:text-foreground"
-                  : "w-fit text-muted-foreground transition-colors hover:text-foreground";
+            <div className="space-y-3.5">
+              <p className="text-[13px] font-medium text-foreground">Blocks</p>
+              <nav
+                aria-label="Dashboard block links"
+                className="flex flex-col gap-2.5 text-sm"
+              >
+                {BLOCK_LINKS.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="w-fit text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+            </div>
 
-                if (isExternal) {
+            <div className="space-y-3.5">
+              <p className="text-[13px] font-medium text-foreground">
+                Resources
+              </p>
+              <nav
+                aria-label="Resource links"
+                className="flex flex-col gap-2.5 text-sm"
+              >
+                {RESOURCE_LINKS.map((item) => {
+                  const isExternal = "external" in item && item.external;
+                  const isMono = "mono" in item && item.mono;
+                  const className = isMono
+                    ? "w-fit font-mono text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+                    : "w-fit text-muted-foreground transition-colors hover:text-foreground";
+
+                  if (isExternal) {
+                    return (
+                      <a
+                        key={item.href}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={className}
+                      >
+                        {item.label}
+                      </a>
+                    );
+                  }
+
                   return (
-                    <a
+                    <Link
                       key={item.href}
                       href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className={className}
                     >
                       {item.label}
-                    </a>
+                    </Link>
                   );
-                }
-
-                return (
-                  <Link key={item.href} href={item.href} className={className}>
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
+                })}
+              </nav>
+            </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            <span className="font-medium text-foreground">{SITE.name}</span>
-            <span aria-hidden="true">·</span>
-            <span>
-              Built by{" "}
-              <a
-                href={SITE.authorUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-underline text-foreground"
-              >
-                @{SITE.author}
-              </a>{" "}
-              under{" "}
-              <a
-                href={SITE.orgUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-underline text-foreground"
-              >
-                @devs-tool
-              </a>
-              .
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono text-[11px]">v{SITE.version} · MIT</span>
-          </div>
-
-          <FooterThemeSwitcher />
+        <div className="mt-10 sm:mt-14">
+          <SiteFooterWordmark />
         </div>
-
-        <SiteFooterWordmark />
       </div>
     </footer>
   );

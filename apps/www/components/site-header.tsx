@@ -14,7 +14,7 @@ import { useTheme } from "next-themes";
 import * as React from "react";
 
 import { CommandMenu } from "@/components/command-menu";
-import { GitHubIcon } from "@/components/logo";
+import { BrandSlash, DevstoolMark, GitHubIcon } from "@/components/logo";
 import { useAppSound } from "@/components/sound-provider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -74,8 +74,10 @@ export function SiteHeader() {
               <DrawerBackdrop />
               <DrawerContent className="p-0">
                 <div className="flex h-14 items-center justify-between px-4">
-                  <DrawerTitle className="text-sm font-semibold tracking-tight">
-                    {SITE.name}
+                  <DrawerTitle className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+                    <DevstoolMark className="size-3.5" />
+                    <BrandSlash className="size-3.5" />
+                    <span>{SITE.name}</span>
                   </DrawerTitle>
                   <DrawerClose
                     render={
@@ -165,12 +167,24 @@ export function SiteHeader() {
             </Drawer>
           </div>
 
-          <Link
-            href={ROUTES.HOME}
-            className="text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
-          >
-            {SITE.name}
-          </Link>
+          <div className="flex items-center gap-2 select-none">
+            <a
+              href={SITE.orgUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="devs-tool"
+              className="inline-flex items-center text-foreground transition-opacity hover:opacity-75"
+            >
+              <DevstoolMark className="size-4" />
+            </a>
+            <BrandSlash className="size-4" />
+            <Link
+              href={ROUTES.HOME}
+              className="text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
+            >
+              {SITE.name}
+            </Link>
+          </div>
 
           <nav
             aria-label="Main navigation"
