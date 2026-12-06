@@ -1,5 +1,7 @@
 # All 10 3D & WebGL Charts Reference
 
+> **CSS tokens in 3D/GL options:** WebGL renderers cannot parse raw `"var(--chart-1)"` strings. Omit `color` to inherit the active shadcn theme palette, or pass concrete colors resolved via `resolveColor(getCSSVariable("--chart-1"))` / `resolveOptionColorTokens(option)` inside `useMemo(..., [mode])` with `useEChartsTheme().mode`.
+
 ## Cartesian 3D Series (`grid3D` + `xAxis3D` + `yAxis3D` + `zAxis3D`)
 
 All Cartesian 3D charts require `grid3D`, `xAxis3D`, `yAxis3D`, and `zAxis3D` alongside `series`.
@@ -12,7 +14,7 @@ All Cartesian 3D charts require `grid3D`, `xAxis3D`, `yAxis3D`, and `zAxis3D` al
 ### 2. `line-3d-chart` (`Line3DChart`)
 - **Registry:** `npx shadcn@latest add devs-tool/shadcn-echarts/line-3d-chart`
 - **Data:** Continuous parametric `[x, y, z]` points along `value` axes.
-- **Series:** `{ type: "line3D", lineStyle: { width: 3, color: "var(--chart-1)" }, data }`
+- **Series:** `{ type: "line3D", lineStyle: { width: 3, color: resolvedChart1 }, data }` (where `resolvedChart1 = resolveColor(getCSSVariable("--chart-1"))` inside `useMemo(..., [mode])`, or omit `color` / wrap `option` with `resolveOptionColorTokens`)
 
 ### 3. `scatter-3d-chart` (`Scatter3DChart`)
 - **Registry:** `npx shadcn@latest add devs-tool/shadcn-echarts/scatter-3d-chart`
@@ -21,8 +23,9 @@ All Cartesian 3D charts require `grid3D`, `xAxis3D`, `yAxis3D`, and `zAxis3D` al
 
 ### 4. `surface-3d-chart` (`Surface3DChart`)
 - **Registry:** `npx shadcn@latest add devs-tool/shadcn-echarts/surface-3d-chart`
-- **Data:** Parametric equation `{ equation: { x, y, z } }` or gridded point matrix.
-- **Series:** `{ type: "surface", wireframe: { show: true }, equation: { u: ..., v: ..., x, y, z } }`
+- **Data:** Parametric surfaces (`parametric: true` + `parametricEquation`), explicit `z = f(x, y)` function surfaces (`equation`), or gridded `[x, y, z]` point matrices (`data`).
+- **Series (parametric):** `{ type: "surface", parametric: true, wireframe: { show: true }, parametricEquation: { u: { min: -Math.PI, max: Math.PI, step: Math.PI / 20 }, v: { min: 0, max: Math.PI, step: Math.PI / 20 }, x: (u, v) => ..., y: (u, v) => ..., z: (u, v) => ... } }`
+- **Series (function `z = f(x, y)`):** `{ type: "surface", parametric: false, wireframe: { show: true }, equation: { x: { min: -3, max: 3, step: 0.2 }, y: { min: -3, max: 3, step: 0.2 }, z: (x, y) => ... } }`
 
 ## Spatial & Trajectory 3D (`globe` / `geo3D` / `map3D`)
 
@@ -46,7 +49,7 @@ All Cartesian 3D charts require `grid3D`, `xAxis3D`, `yAxis3D`, and `zAxis3D` al
 ### 8. `scatter-gl-chart` (`ScatterGLChart`)
 - **Registry:** `npx shadcn@latest add devs-tool/shadcn-echarts/scatter-gl-chart`
 - **Use for:** 10k–1M+ 2D points without DOM/Canvas frame drops.
-- **Series:** `{ type: "scatterGL", symbolSize: 3, itemStyle: { color: "var(--chart-1)", opacity: 0.55 }, data }`
+- **Series:** `{ type: "scatterGL", symbolSize: 3, itemStyle: { color: resolvedChart1, opacity: 0.55 }, data }` (resolve with `resolveColor(getCSSVariable("--chart-1"))` or `resolveOptionColorTokens(option)` inside `useMemo(..., [mode])`)
 
 ### 9. `lines-gl-chart` (`LinesGLChart`)
 - **Registry:** `npx shadcn@latest add devs-tool/shadcn-echarts/lines-gl-chart`

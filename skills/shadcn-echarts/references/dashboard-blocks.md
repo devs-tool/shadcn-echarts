@@ -13,11 +13,12 @@
    - Every `Chart` defaults to `autoResize: true` (`ResizeObserver`), so charts automatically adapt when cards resize across Desktop, Tablet, and Mobile widths.
    - Always give each panel explicit pixel `height` (`210`–`280`) to maintain zero CLS.
 3. **Sync all chart options in a block to one `useEChartsTheme().mode`:**
-   - Recompute memoized options when `mode` switches so gradient fills, border strokes (`"var(--card)"`), and color scales (`inRange.color`) invert cleanly between light and dark themes.
+   - Recompute memoized options when `mode` switches and resolve any `"var(--...)"` tokens via `resolveOptionColorTokens(option)` (or `resolveColor(getCSSVariable(...))`) so gradient fills, border strokes (`"var(--card)"`), and color scales (`inRange.color`) invert cleanly between light and dark themes.
 4. **Enforce crisp monochrome label contrast:**
-   - In `FunnelChart` and `TreemapChart`, high-emphasis slices (`"var(--chart-1)"` / `"var(--chart-2)"`) invert brightness between light mode (dark fill -> light `"var(--card)"` label) and dark mode (white fill -> dark `"var(--card)"` label). Always pair high-contrast slice fills with `label: { color: "var(--card)" }` and low-contrast fills (`"var(--muted)"` / `"var(--chart-4)"`) with `label: { color: "var(--foreground)" }`.
-5. **Lazy-mount dense multi-chart pages & WebGL grids:**
-   - If a page renders many WebGL or stacked charts below the fold, gate heavy cards with `IntersectionObserver` (`threshold: 0.02`, `rootMargin: "160px 0px"`) so charts mount smoothly before scrolling into view while staying well within browser WebGL context budgets.
+   - In `FunnelChart` and `TreemapChart`, high-emphasis slices (`"var(--chart-1)"` / `"var(--chart-2)"`) invert brightness between light mode (dark fill -> light `"var(--card)"` label) and dark mode (white fill -> dark `"var(--card)"` label). Always pair high-contrast slice fills with resolved `label.color` matching `--card` and low-contrast fills (`--muted` / `--chart-4`) with resolved `label.color` matching `--foreground` (using `resolveOptionColorTokens(option)` or `resolveColor`).
+5. **Lazy-mount dense multi-chart pages & manage WebGL budgets:**
+   - For heavy 2D dashboards below the fold, one-shot `IntersectionObserver` gating (`threshold: 0.02`, `rootMargin: "160px 0px"`) defers initial mount until near-viewport.
+   - Note that one-shot `IntersectionObserver` gating **only defers initial mount** and does **not** release or limit active WebGL contexts once mounted (contexts stay allocated until unmount/dispose). For multi-card 3D/GL grids, either unmount off-screen 3D/GL cards when they leave the viewport (`setShouldMount(entry.isIntersecting)` without disconnecting) or cap simultaneously mounted WebGL charts per page (browsers cap active WebGL contexts at ~8–16 per tab; use tabs or pagination for large galleries).
 
 ## Proven 4–5 Panel Archetypes
 

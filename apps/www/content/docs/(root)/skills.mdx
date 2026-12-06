@@ -39,7 +39,7 @@ Guides coding agents through the 26 2D chart components, styling, SSR output, an
 | --- | --- |
 | Core entry (`SKILL.md`) | Choosing GitHub registry vs `@devstool/shadcn-echarts`, `'use client'` boundaries, ECharts 6 outer-bounds grid rules, zero collision with `ui/chart.tsx` |
 | `references/cli-and-registry.md` | Exact installed paths (`@components/charts/*`, `@lib/shadcn-echarts/*`, `@hooks/use-echarts-theme.ts`), hosted `@devstool` namespace setup, npm subpaths |
-| `references/theming-and-presets.md` | Dynamic OKLCH/`var(--chart-1..5)` resolution, reactive `useEChartsTheme().mode` hook dependencies, defaults-only `applyMinimalPreset` |
+| `references/theming-and-presets.md` | Automatic dark/light theme sync, opt-in `resolveOptionColorTokens` for CSS variables in custom options, reactive `useEChartsTheme().mode` hook dependencies, defaults-only `applyMinimalPreset` |
 | `references/2d-charts-catalog.md` | Strict literal typing across all 26 2D charts, OHLC tuple order for `CandlestickChart`, GeoJSON registration for `GeoChart`/`MapChart`/`LinesChart` |
 | `references/ssr-svg-rendering.md` | Zero-runtime `renderToSVGString` and `renderToSVGStringWithTheme` server usage with explicit `echarts.use([...])` |
 | `references/dashboard-blocks.md` | Responsive `@container` grid layouts, fixed-height CLS prevention, dark/light label contrast in monochrome funnels and treemaps |

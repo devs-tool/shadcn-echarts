@@ -26,7 +26,7 @@ metadata:
 5. **`Globe3DChart` textures must use URLs or PNG `dataURL` strings:**
    - Never pass a raw `HTMLCanvasElement` into `globe.baseTexture` — `graphicGL.loadTexture` invokes its synchronous callback before `material.set(...)` runs. Always convert procedural canvases via `canvas.toDataURL("image/png")`.
 6. **Budget active WebGL contexts:**
-   - Browsers cap simultaneous WebGL contexts (~8–16 per tab). When showing grids or multiple 3D cards on one page, gate below-the-fold cards with `IntersectionObserver`.
+   - Browsers cap simultaneous WebGL contexts (~8–16 per tab). One-shot `IntersectionObserver` gating only defers initial mount and does not release contexts once scrolled into view; unmount off-screen 3D/GL cards on viewport exit or cap simultaneously mounted WebGL charts per page (e.g., via tabs or pagination).
 
 ## Deep References
 

@@ -19,9 +19,9 @@ Apache ECharts v6 components styled cleanly for shadcn/ui: copy-and-own registry
 2. **Respect Next.js App Router `'use client'` boundaries:**
    - Every UI chart component (`BarChart`, `AreaChart`, `GeoChart`, etc.) is a client component. Wrap interactive wrappers with `'use client'`.
    - Server Components or Route Handlers rendering static markup must use `renderToSVGString` or `renderToSVGStringWithTheme` directly (never client components).
-3. **Pass `"var(--chart-1)"` CSS variables safely without fighting dark/light mode:**
-   - The base `Chart` component runs `resolveOptionColorTokens` and `applyMinimalPreset` automatically before calling ECharts `setOption`.
-   - When computing memoized `option` objects using CSS variables or computed colors, include `useEChartsTheme().mode` in your `useMemo` dependency array so ECharts re-evaluates color tokens immediately when `<html class="dark">` toggles.
+3. **Resolve `"var(--chart-1)"` / `oklch(...)` CSS tokens explicitly in custom options:**
+   - The base `Chart` component runs `applyMinimalPreset` automatically (when `preset` is `true`), **not** `resolveOptionColorTokens`. ECharts Canvas/WebGL renderers cannot parse raw `"var(--chart-1)"` or `oklch(...)` strings inside custom `option` color fields on their own.
+   - Wrap custom `option` objects containing CSS variables or modern color functions with `resolveOptionColorTokens(option)` (from `@devstool/shadcn-echarts/themes` or `@/lib/shadcn-echarts/themes`) — or read tokens via `resolveColor(getCSSVariable("--chart-1"))` — inside `useMemo` with `useEChartsTheme().mode` in the dependency array so tokens re-resolve immediately when `<html class="dark">` toggles.
 4. **Never pass deprecated ECharts 5 options:**
    - `applyMinimalPreset` uses ECharts 6 outer-bounds grid positioning (`outerBoundsMode: "same"`, `outerBoundsContain: "axisLabel"`). Do not re-introduce `grid.containLabel`.
 5. **For 3D & WebGL charts (`Bar3DChart`, `Globe3DChart`, `ScatterGLChart`, etc.):**
@@ -34,9 +34,9 @@ All 26 2D chart components accept the same core props:
 | Prop | Type | Default | Purpose |
 | --- | --- | --- | --- |
 | `option` | `EChartsCoreOption` (strict chart variant) | required | ECharts option object (`series[i].type` typed strictly; mark literal types `as const` in hooks) |
-| `height` | `number \| string` | `300` | Explicit container height (`Chart` uses `ResizeObserver` via `autoResize`) |
+| `height` | `number \| string` | `"400px"` | Explicit container height (`Chart` uses `ResizeObserver` via `autoResize`) |
 | `width` | `number \| string` | `"100%"` | Container width |
-| `theme` | `"auto" \| "shadcn-light" \| "shadcn-dark" \| string \| object` | `"auto"` | Follows `.dark`/`.light`, `data-theme`, `data-mode`, `prefers-color-scheme` |
+| `theme` | `string` | `undefined` | Omit (`undefined`) for automatic dark/light sync (`.dark`/`.light`, `data-theme`, `data-mode`, `prefers-color-scheme`), or pass `"light"`, `"dark"`, `"shadcn-light"`, `"shadcn-dark"`, or a custom theme name (never pass `"auto"`; theme objects are only for `initChart` / SSR helpers) |
 | `preset` | `boolean` | `true` | Applies minimal shadcn defaults without overwriting explicit keys |
 | `renderer` | `"canvas" \| "svg"` | `"canvas"` | Overridable per instance or via `<ChartProvider>` |
 | `animateOnMount` | `boolean` | `true` | Seeds explicit 2D data frames so mount animations play reliably |
