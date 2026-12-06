@@ -1,11 +1,12 @@
 import {
   ArrowRightIcon,
+  BarChart3Icon,
   BookOpenIcon,
   LayoutGridIcon,
 } from "lucide-react";
 import Link from "next/link";
 
-import { ChartsGallery } from "@/components/charts-gallery";
+import { FeaturedChartsGrid } from "@/components/charts-gallery";
 import { HeroInstallBar } from "@/components/hero-install-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { CHARTS_2D, CHARTS_3D } from "@/lib/charts-catalog";
@@ -14,6 +15,13 @@ import { BreadcrumbJsonLd } from "@/seo/json-ld";
 
 export const dynamic = "force-static";
 export const revalidate = false;
+
+const FEATURED_CHART_SLUGS = [
+  "area-chart",
+  "bar-chart",
+  "candlestick-chart",
+  "globe-3d-chart",
+] as const;
 
 const CORE_CAPABILITIES = [
   {
@@ -56,18 +64,18 @@ export default function HomePage() {
       <BreadcrumbJsonLd items={[{ name: "Home", path: ROUTES.HOME }]} />
 
       <section className="relative">
-        <div className="container-wrapper pt-20 pb-14 sm:pt-28 sm:pb-20">
+        <div className="container-wrapper pt-14 pb-10 sm:pt-20 sm:pb-12">
           <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
             <h1 className="text-[42px] leading-[1.02] font-[450] tracking-[-0.055em] text-balance text-foreground sm:text-[60px] lg:text-[72px] lg:leading-[1]">
               Apache ECharts, styled for shadcn/ui.
             </h1>
 
-            <p className="mt-6 max-w-[48ch] text-base leading-[1.6] text-pretty text-muted-foreground sm:text-[18px] sm:leading-[28px]">
+            <p className="mt-5 max-w-[48ch] text-base leading-[1.6] text-pretty text-muted-foreground sm:text-[18px] sm:leading-[28px]">
               {totalCharts} charts for React on Canvas, SVG, and WebGL. Owned in
               your repo, synced to your CSS tokens.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href={ROUTES.DOCS}
                 className={buttonVariants({ variant: "default", size: "lg" })}
@@ -76,34 +84,52 @@ export default function HomePage() {
                 <ArrowRightIcon />
               </Link>
               <Link
-                href={ROUTES.BLOCKS}
+                href={ROUTES.CHARTS}
                 className={buttonVariants({ variant: "outline", size: "lg" })}
               >
-                <LayoutGridIcon />
-                <span>Explore blocks</span>
+                <BarChart3Icon />
+                <span>Browse {totalCharts} charts</span>
               </Link>
             </div>
 
-            <HeroInstallBar className="mt-10 max-w-2xl text-left" />
+            <HeroInstallBar className="mt-8 max-w-2xl text-left" />
           </div>
         </div>
       </section>
 
       <section
-        aria-label="Core capabilities"
-        className="container-wrapper py-14 sm:py-20"
+        id="charts"
+        aria-label="Featured charts"
+        className="container-wrapper pt-2 pb-14 sm:pb-20"
       >
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <h2 className="text-[32px] leading-[1.06] font-[450] tracking-[-0.045em] text-balance text-foreground sm:text-[40px] lg:col-span-6 lg:text-[44px]">
+        <FeaturedChartsGrid slugs={FEATURED_CHART_SLUGS} />
+
+        <div className="mt-8 flex justify-center">
+          <Link
+            href={ROUTES.CHARTS}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            <span>View all {totalCharts} charts</span>
+            <ArrowRightIcon />
+          </Link>
+        </div>
+      </section>
+
+      <section
+        aria-label="Core capabilities"
+        className="container-wrapper py-10 sm:py-16"
+      >
+        <div className="max-w-2xl space-y-3">
+          <h2 className="text-[32px] leading-[1.06] font-[450] tracking-[-0.045em] text-balance text-foreground sm:text-[40px] lg:text-[44px]">
             Built for real data, owned in your codebase.
           </h2>
-          <p className="max-w-[46ch] text-base leading-[26px] text-pretty text-muted-foreground lg:col-span-6 lg:ml-auto">
+          <p className="max-w-[52ch] text-base leading-[26px] text-pretty text-muted-foreground">
             Every chart compiles from your design tokens, switches to WebGL when
             DOM nodes hit their ceiling, and ships with zero lock-in.
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3">
           {CORE_CAPABILITIES.map(({ title, description }, index) => {
             const isMiddleOrRightLg = index % 3 !== 0;
             const isRightSm = index % 2 === 1;
@@ -129,24 +155,6 @@ export default function HomePage() {
             );
           })}
         </div>
-      </section>
-
-      <section
-        id="charts"
-        aria-label="Live chart showcase"
-        className="container-wrapper scroll-mt-16 py-12 lg:py-16"
-      >
-        <div className="mb-7 space-y-2">
-          <h2 className="text-[28px] leading-[1.08] font-[450] tracking-[-0.04em] text-foreground sm:text-[36px]">
-            Charts
-          </h2>
-          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {totalCharts} interactive components. Filter by family or click any
-            card to open its docs.
-          </p>
-        </div>
-
-        <ChartsGallery />
       </section>
 
       <section

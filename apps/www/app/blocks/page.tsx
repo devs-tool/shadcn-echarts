@@ -49,7 +49,7 @@ export default async function BlocksPage() {
               <ArrowRightIcon />
             </Link>
             <Link
-              href="/#charts"
+              href={ROUTES.CHARTS}
               className={buttonVariants({ variant: "outline" })}
             >
               <BarChart3Icon />

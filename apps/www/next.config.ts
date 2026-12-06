@@ -30,11 +30,6 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
-        source: "/charts",
-        destination: "/",
-        permanent: true,
-      },
-      {
         source: "/install",
         destination: "/docs/installation",
         permanent: true,

@@ -74,8 +74,8 @@ const DOC_LINKS = [
     keywords: ["blocks", "dashboard", "templates", "saas", "observability", "trading", "geo", "3d"],
   },
   {
-    title: "Chart showcase",
-    href: "/#charts",
+    title: "Charts",
+    href: ROUTES.CHARTS,
     keywords: ["gallery", "showcase", "examples", "monochrome", "charts"],
   },
 ] as const;

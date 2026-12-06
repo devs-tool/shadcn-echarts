@@ -25,26 +25,27 @@ import { useMonochromeTokens } from "@/hooks/use-monochrome-tokens";
 
 export function createMonochromeGlobeTexture(
   mode: "light" | "dark",
+  backgroundColor?: string,
 ): string | undefined {
   if (typeof document === "undefined") {
     return undefined;
   }
 
   const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 512;
+  canvas.width = 2048;
+  canvas.height = 1024;
   const ctx = canvas.getContext("2d");
   if (!ctx) {
     return undefined;
   }
 
-  ctx.fillStyle = mode === "dark" ? "#171717" : "#f4f4f4";
+  ctx.fillStyle = backgroundColor ?? (mode === "dark" ? "#090909" : "#ffffff");
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Latitude and longitude graticule lines
+  // Crisp latitude and longitude wireframe graticule
   ctx.strokeStyle =
-    mode === "dark" ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.18)";
-  ctx.lineWidth = 1.5;
+    mode === "dark" ? "rgba(255,255,255,0.42)" : "rgba(0,0,0,0.42)";
+  ctx.lineWidth = 2.4;
 
   for (let lon = -180; lon <= 180; lon += 15) {
     const x = ((lon + 180) / 360) * canvas.width;
@@ -62,28 +63,14 @@ export function createMonochromeGlobeTexture(
     ctx.stroke();
   }
 
-  // Equator emphasis
+  // Subtle equator emphasis
   ctx.strokeStyle =
-    mode === "dark" ? "rgba(255,255,255,0.38)" : "rgba(0,0,0,0.30)";
-  ctx.lineWidth = 2;
+    mode === "dark" ? "rgba(255,255,255,0.68)" : "rgba(0,0,0,0.68)";
+  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(0, canvas.height / 2);
   ctx.lineTo(canvas.width, canvas.height / 2);
   ctx.stroke();
-
-  // Procedural stipple grid for continental surface cues
-  ctx.fillStyle =
-    mode === "dark" ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)";
-  for (let gx = 10; gx < canvas.width; gx += 14) {
-    for (let gy = 28; gy < canvas.height - 28; gy += 14) {
-      const wave =
-        Math.sin(gx * 0.014) * Math.cos(gy * 0.022) +
-        0.35 * Math.cos(gx * 0.031 - gy * 0.019);
-      if (wave > 0.2) {
-        ctx.fillRect(gx, gy, 4, 4);
-      }
-    }
-  }
 
   return canvas.toDataURL("image/png");
 }
@@ -198,8 +185,8 @@ function Globe3DDemoContent({ height }: { height: number }) {
   const soundEvents = useChartSoundEvents();
   const isVisible = useChartVisibility();
   const texture = React.useMemo(
-    () => createMonochromeGlobeTexture(tokens.mode),
-    [tokens.mode],
+    () => createMonochromeGlobeTexture(tokens.mode, tokens.card),
+    [tokens.card, tokens.mode],
   );
 
   const option = React.useMemo(
@@ -207,26 +194,15 @@ function Globe3DDemoContent({ height }: { height: number }) {
       tooltip: { trigger: "item" as const },
       globe: {
         globeRadius: 100,
-        globeOuterRadius: 104,
+        globeOuterRadius: 103,
         baseColor: "#ffffff",
         baseTexture: texture,
-        shading: "lambert" as const,
-        atmosphere: {
-          show: true,
-          color:
-            tokens.mode === "dark"
-              ? "rgba(255,255,255,0.12)"
-              : "rgba(0,0,0,0.06)",
-          glowPower: 7,
-        },
-        light: {
-          main: { intensity: 1.05, alpha: 30, beta: 40 },
-          ambient: { intensity: 0.65 },
-        },
+        shading: "color" as const,
+        atmosphere: { show: false },
         viewControl: {
           autoRotate: isVisible,
           autoRotateSpeed: 6,
-          distance: 168,
+          distance: 172,
           targetCoord: [-30, 26],
         },
       },
@@ -235,7 +211,7 @@ function Globe3DDemoContent({ height }: { height: number }) {
           name: "Edge POPs",
           type: "scatter3D",
           coordinateSystem: "globe",
-          symbolSize: 10,
+          symbolSize: 9,
           itemStyle: { color: tokens.chart1, opacity: 1 },
           data: GLOBE_POPS,
         },
@@ -412,8 +388,8 @@ function Lines3DDemoContent({ height }: { height: number }) {
   const soundEvents = useChartSoundEvents();
   const isVisible = useChartVisibility();
   const texture = React.useMemo(
-    () => createMonochromeGlobeTexture(tokens.mode),
-    [tokens.mode],
+    () => createMonochromeGlobeTexture(tokens.mode, tokens.card),
+    [tokens.card, tokens.mode],
   );
 
   const option = React.useMemo(
@@ -421,23 +397,12 @@ function Lines3DDemoContent({ height }: { height: number }) {
       globe: {
         baseColor: "#ffffff",
         baseTexture: texture,
-        shading: "lambert" as const,
-        atmosphere: {
-          show: true,
-          color:
-            tokens.mode === "dark"
-              ? "rgba(255,255,255,0.10)"
-              : "rgba(0,0,0,0.06)",
-          glowPower: 7,
-        },
-        light: {
-          main: { intensity: 1.05, alpha: 30, beta: 40 },
-          ambient: { intensity: 0.65 },
-        },
+        shading: "color" as const,
+        atmosphere: { show: false },
         viewControl: {
           autoRotate: isVisible,
           autoRotateSpeed: 5,
-          distance: 168,
+          distance: 172,
           targetCoord: [-20, 28],
         },
       },

@@ -3,18 +3,24 @@ import Link from "next/link";
 import { FooterThemeSwitcher } from "@/components/footer-theme-switcher";
 import { BrandSlash, DevstoolMark } from "@/components/logo";
 import { SiteFooterWordmark } from "@/components/site-footer-wordmark";
+import { Badge } from "@/components/ui/badge";
 import { ROUTES, SITE } from "@/lib/site-config";
 
-const DOCS_LINKS = [
+const DOCS_LINKS: readonly {
+  href: string;
+  label: string;
+  external?: boolean;
+}[] = [
   { href: ROUTES.DOCS, label: "Introduction" },
   { href: ROUTES.DOCS_INSTALLATION, label: "Installation" },
   { href: ROUTES.DOCS_THEMING, label: "Theming" },
   { href: ROUTES.DOCS_REGISTRY, label: "Registry" },
   { href: ROUTES.DOCS_COMPONENTS, label: "Components" },
-] as const;
+  { href: SITE.licenseUrl, label: "License", external: true },
+];
 
 const CHART_LINKS = [
-  { href: "/#charts", label: "All 36 charts" },
+  { href: ROUTES.CHARTS, label: "All 36 charts" },
   { href: `${ROUTES.DOCS_COMPONENTS}/area-chart`, label: "Area chart" },
   {
     href: `${ROUTES.DOCS_COMPONENTS}/candlestick-chart`,
@@ -47,52 +53,30 @@ export function SiteFooter() {
       <div className="container-wrapper pt-12 sm:pt-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
           <div className="flex flex-col justify-between gap-6 lg:col-span-4">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 select-none">
-                <a
-                  href={SITE.orgUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="devs-tool"
-                  className="inline-flex items-center text-foreground transition-opacity hover:opacity-75"
-                >
-                  <DevstoolMark className="size-4" />
-                </a>
-                <BrandSlash className="size-4" />
-                <Link
-                  href={ROUTES.HOME}
-                  className="text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
-                >
-                  {SITE.name}
-                </Link>
-              </div>
-
-              <div className="space-y-1 text-xs leading-relaxed text-muted-foreground">
-                <p>
-                  Built by{" "}
-                  <a
-                    href={SITE.authorUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-foreground/85 transition-colors hover:text-foreground"
-                  >
-                    @{SITE.author}
-                  </a>{" "}
-                  under{" "}
-                  <a
-                    href={SITE.orgUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-foreground/85 transition-colors hover:text-foreground"
-                  >
-                    @devs-tool
-                  </a>
-                  .
-                </p>
-                <p className="font-mono text-[11px] text-muted-foreground/80">
-                  MIT License · v{SITE.version}
-                </p>
-              </div>
+            <div className="flex items-center gap-2 select-none">
+              <a
+                href={SITE.orgUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="devs-tool"
+                className="inline-flex items-center text-foreground transition-opacity hover:opacity-75"
+              >
+                <DevstoolMark className="size-4" />
+              </a>
+              <BrandSlash className="size-4" />
+              <Link
+                href={ROUTES.HOME}
+                className="text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
+              >
+                {SITE.name}
+              </Link>
+              <Badge
+                variant="outline"
+                size="sm"
+                className="ml-0.5 font-mono text-muted-foreground"
+              >
+                v{SITE.version}
+              </Badge>
             </div>
 
             <FooterThemeSwitcher />
@@ -105,15 +89,27 @@ export function SiteFooter() {
                 aria-label="Documentation links"
                 className="flex flex-col gap-2.5 text-sm"
               >
-                {DOCS_LINKS.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="w-fit text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
+                {DOCS_LINKS.map((item) =>
+                  item.external ? (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-fit text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {item.label}
+                    </a>
+                  ) : (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="w-fit text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {item.label}
+                    </Link>
+                  ),
+                )}
               </nav>
             </div>
 

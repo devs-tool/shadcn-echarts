@@ -131,8 +131,8 @@ export function WebGLTelemetryBlock() {
   const [autoRotate, setAutoRotate] = React.useState(true);
 
   const texture = React.useMemo(
-    () => createMonochromeGlobeTexture(tokens.mode),
-    [tokens.mode],
+    () => createMonochromeGlobeTexture(tokens.mode, tokens.card),
+    [tokens.card, tokens.mode],
   );
 
   const globeOption = React.useMemo(
@@ -140,14 +140,11 @@ export function WebGLTelemetryBlock() {
       tooltip: { trigger: "item" as const },
       globe: {
         globeRadius: 100,
-        globeOuterRadius: 104,
+        globeOuterRadius: 103,
         baseColor: "#ffffff",
         baseTexture: texture,
-        shading: "lambert" as const,
-        light: {
-          main: { intensity: 1.05, alpha: 30, beta: 40 },
-          ambient: { intensity: 0.65 },
-        },
+        shading: "color" as const,
+        atmosphere: { show: false },
         viewControl: {
           autoRotate,
           autoRotateSpeed: 6,
@@ -160,7 +157,7 @@ export function WebGLTelemetryBlock() {
           name: "Global hubs",
           type: "scatter3D",
           coordinateSystem: "globe",
-          symbolSize: 10,
+          symbolSize: 9,
           itemStyle: { color: tokens.chart1, opacity: 1 },
           data: GLOBE_HUBS,
         },

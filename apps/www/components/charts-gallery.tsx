@@ -129,6 +129,24 @@ function GalleryCard({ chart }: { chart: ChartCatalogItem }) {
   );
 }
 
+export function FeaturedChartsGrid({ slugs }: { slugs: readonly string[] }) {
+  const featuredCharts = React.useMemo(
+    () =>
+      slugs
+        .map((slug) => LIVE_CHARTS.find((chart) => chart.slug === slug))
+        .filter((chart): chart is ChartCatalogItem => Boolean(chart)),
+    [slugs],
+  );
+
+  return (
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      {featuredCharts.map((chart) => (
+        <GalleryCard key={chart.slug} chart={chart} visible />
+      ))}
+    </div>
+  );
+}
+
 export function ChartsGallery() {
   const [group, setGroup] = React.useState<GalleryFilter>("all");
   const feedback = useFeedback("tick");
