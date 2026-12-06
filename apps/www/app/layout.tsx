@@ -109,7 +109,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn(fontSans.variable, fontMono.variable)}
     >
-      <body className="flex min-h-svh flex-col">
+      <body suppressHydrationWarning className="flex min-h-svh flex-col">
         <JsonLd data={getGlobalJsonLd()} />
         <Providers>
           <SiteHeader />
