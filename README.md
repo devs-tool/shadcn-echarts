@@ -238,9 +238,8 @@ pnpm registry:generate
 pnpm registry:build
 pnpm registry:verify
 
-# Run local docs site or interactive demo workbench
+# Run local docs, showcase, and blocks site
 pnpm www:dev
-pnpm -C demo dev
 ```
 
 ## Repository Layout
@@ -253,8 +252,7 @@ skills/              # Official skills.sh agent skills with progressive referenc
 skills.sh.json       # skills.sh grouping manifest
 tests/               # Core behavior, node16/nodenext types, tree-shaking, registry tests
 scripts/             # Registry generation, build, and verification scripts
-apps/www/            # Docs, dashboard blocks, and registry web app
-demo/                # Interactive demo workbench + Playwright visual tests
+apps/www/            # Docs, chart showcase, dashboard blocks, and registry web app
 docs/                # Design specs (style, presets, theming) and release docs
 ```
 

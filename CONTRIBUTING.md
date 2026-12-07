@@ -91,11 +91,10 @@ pnpm registry:build
 pnpm registry:verify
 pnpm test:registry
 
-# 4. Verify workspace apps and parity checks
+# 4. Verify docs site and verification suite
 pnpm -C apps/www lint
 pnpm -C apps/www build
-pnpm -C demo build
-SKIP_VISUAL=1 pnpm verify
+pnpm verify
 ```
 
 ## Changesets

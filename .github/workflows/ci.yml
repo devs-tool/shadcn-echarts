@@ -61,10 +61,5 @@ jobs:
       - name: Build docs app
         run: pnpm -C apps/www build
 
-      - name: Build demo app
-        run: pnpm -C demo build
-
-      - name: Verification suite (without visual baseline)
+      - name: Verification suite
         run: pnpm verify
-        env:
-          SKIP_VISUAL: "1"
