@@ -28,8 +28,15 @@ const rolldownEntry = tsdownRequire.resolve('rolldown')
 const { rolldown } = await import(pathToFileURL(rolldownEntry).href)
 
 function resolveEsbuildEntry() {
+  // Resolve esbuild via tsdown -> tsx (root devDependency) or apps/www -> fumadocs-mdx
+  try {
+    const tsxPkg = tsdownRequire.resolve('tsx/package.json')
+    return createRequire(tsxPkg).resolve('esbuild')
+  } catch {
+    // Fallback to workspace packages
+  }
+
   const candidates = [
-    join(rootDir, 'demo', 'package.json'),
     join(rootDir, 'apps', 'www', 'package.json'),
     join(rootDir, 'package.json'),
   ]
@@ -39,8 +46,8 @@ function resolveEsbuildEntry() {
       try {
         return wsRequire.resolve('esbuild')
       } catch {
-        const vitePkg = wsRequire.resolve('vite/package.json')
-        return createRequire(vitePkg).resolve('esbuild')
+        const fumadocsPkg = wsRequire.resolve('fumadocs-mdx/package.json')
+        return createRequire(fumadocsPkg).resolve('esbuild')
       }
     } catch {
       // Try next workspace package

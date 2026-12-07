@@ -14,7 +14,6 @@
 import { readFileSync, existsSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
-import { spawnSync } from 'child_process'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
@@ -76,21 +75,6 @@ function readJSON(path) {
 
 function exists(path) {
   return existsSync(path)
-}
-
-function run(cmd, args, options) {
-  const result = spawnSync(cmd, args, {
-    stdio: 'inherit',
-    ...options,
-    // On Windows, spawning a bare command without a shell can fail.
-    shell: process.platform === 'win32',
-  })
-
-  if (result.error) {
-    return { ok: false, code: 1, error: result.error }
-  }
-
-  return { ok: result.status === 0, code: result.status ?? 1 }
 }
 
 function getChartType(chartName) {
@@ -341,52 +325,11 @@ console.log(`   Warnings: ${totalWarnings}`)
 if (totalErrors === 0 && totalWarnings === 0) {
   console.log('\n   ✅ All verifications passed!')
 
-  // Verify demo example parity (manifest/scripts/assets coverage).
-  const skipParity =
-    process.env.SHADCN_ECHARTS_SKIP_PARITY === '1' ||
-    process.env.SKIP_DEMO_PARITY === '1'
-  if (!skipParity) {
-    console.log('\n5️⃣  Running demo parity verification...')
-    const parityRes = run('node', ['scripts/verify-demo-parity.mjs'], { cwd: rootDir })
-    if (!parityRes.ok) {
-      totalErrors++
-      console.error('\n   ❌ Demo parity verification failed.')
-    } else {
-      console.log('\n   ✅ Demo parity verification passed!')
-    }
-  } else {
-    console.log('\n5️⃣  Skipping demo parity verification (SKIP_DEMO_PARITY=1)')
-  }
-
-  // Optional: run demo visual regression (golden set) as part of verification.
-  const skipVisual =
-    process.env.SHADCN_ECHARTS_SKIP_VISUAL === '1' ||
-    process.env.SKIP_VISUAL === '1'
-
-  const demoDir = join(rootDir, 'demo')
-  if (!skipVisual && exists(demoDir)) {
-    console.log('\n6️⃣  Running demo visual regression...')
-    const res = run('pnpm', ['-C', 'demo', 'test:visual'], { cwd: rootDir })
-    if (!res.ok) {
-      totalErrors++
-      console.error('\n   ❌ Visual regression failed.')
-    } else {
-      console.log('\n   ✅ Visual regression passed!')
-    }
-  } else if (skipVisual) {
-    console.log('\n6️⃣  Skipping demo visual regression (SKIP_VISUAL=1)')
-  } else {
-    console.log('\n6️⃣  Skipping demo visual regression (demo/ not found)')
-  }
-
   console.log('\n   Next steps:')
   console.log('   - Run type-check: pnpm type-check')
   console.log('   - Run lint: pnpm lint')
   console.log('   - Build package: pnpm build')
-  if (!skipVisual && exists(demoDir)) {
-    console.log('   - Update visual snapshots: pnpm -C demo test:visual:update')
-  }
-  process.exit(totalErrors === 0 ? 0 : 1)
+  process.exit(0)
 } else {
   console.error('\n   ❌ Verification failed. Please fix the errors above.')
   process.exit(1)
