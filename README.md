@@ -1,9 +1,9 @@
+# shadcn-echarts
+
+36 charts for React. They look like shadcn/ui. They run on Apache ECharts.
+
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/header/grid.svg?title=shadcn-echarts&subtitle=Apache+ECharts+components+for+shadcn%2Fui&font=geist&align=center&border=true&mode=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/header/grid.svg?title=shadcn-echarts&subtitle=Apache+ECharts+components+for+shadcn%2Fui&font=geist&align=center&border=true&mode=light" />
-    <img alt="shadcn-echarts — Apache ECharts components for shadcn/ui" src="https://shieldcn.dev/header/grid.svg?title=shadcn-echarts&subtitle=Apache+ECharts+components+for+shadcn%2Fui&font=geist&align=center&border=true&mode=dark" width="100%" />
-  </picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/site-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/site-light.png"><img alt="shadcn-echarts live site" src="docs/assets/site-light.png"></picture>
 </p>
 
 <p align="center">
@@ -54,6 +54,21 @@
 Apache ECharts components styled for shadcn/ui — automatic light/dark mode sync, minimal defaults-only presets, and 36 chart types across 2D and 3D/WebGL. Install standalone copy-and-own source via the **shadcn GitHub registry** (zero library dependency) or as a **tree-shakeable npm package**.
 
 Maintained under **[@devs-tool](https://github.com/devs-tool)** by **[@noobships](https://github.com/noobships)**.
+
+See them live first: https://shadcn-echarts.vercel.app/
+
+If you use shadcn/ui and you need more charts, this is for you.
+If you use ECharts and you want ready React parts, this is also for you.
+
+- 36 charts: bar, line, area, pie, map, and more
+- Light mode and dark mode work on their own
+- The charts use your own colors
+- You copy the code into your project. You own it.
+- It can draw on Canvas, SVG, or WebGL for big data
+
+Try one chart:
+
+pnpm dlx shadcn@latest add devs-tool/shadcn-echarts/bar-chart
 
 ## Features
 
