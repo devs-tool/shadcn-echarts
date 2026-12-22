@@ -19,6 +19,7 @@ import {
 import * as React from "react";
 
 import { ChartFrame } from "@/components/chart-frame";
+import { useChartRenderer } from "@/components/chart-renderer-provider";
 import {
   ensureRegionsMapRegistered,
   USA_CHOROPLETH_DATA,
@@ -300,6 +301,7 @@ export function LinesRoutesDemo({ height = 250 }: { height?: number }) {
   ensureRegionsMapRegistered();
   const tokens = useMonochromeTokens();
   const soundEvents = useChartSoundEvents();
+  const { renderer } = useChartRenderer();
 
   const option = React.useMemo(
     () => ({
@@ -333,7 +335,7 @@ export function LinesRoutesDemo({ height = 250 }: { height?: number }) {
           effect: {
             show: true,
             period: 4,
-            trailLength: 0.25,
+            trailLength: renderer === "canvas" ? 0.25 : 0,
             symbolSize: 3.5,
             color: tokens.chart1,
           },
@@ -412,7 +414,7 @@ export function LinesRoutesDemo({ height = 250 }: { height?: number }) {
         },
       ],
     }),
-    [tokens],
+    [tokens, renderer],
   );
 
   return (

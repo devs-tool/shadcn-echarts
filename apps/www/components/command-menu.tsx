@@ -5,10 +5,12 @@ import {
   BarChart3Icon,
   BookOpenIcon,
   CornerDownLeftIcon,
+  Grid2x2Icon,
   LayersIcon,
   MoonIcon,
   SearchIcon,
   SparklesIcon,
+  SplineIcon,
   SunIcon,
   Volume2Icon,
   VolumeXIcon,
@@ -17,6 +19,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import * as React from "react";
 
+import { useChartRenderer } from "@/components/chart-renderer-provider";
 import { useAppSound } from "@/components/sound-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -88,6 +91,7 @@ const DOC_LINKS = [
 export function CommandMenu() {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
+  const { renderer, toggleRenderer } = useChartRenderer();
   const { enabled: soundEnabled, toggleEnabled } = useAppSound();
   const feedback = useFeedback("open");
   const [open, setOpen] = React.useState(false);
@@ -183,6 +187,12 @@ export function CommandMenu() {
               setOpen(false);
               return;
             }
+            if (value === "action:renderer") {
+              feedback("toggle");
+              toggleRenderer();
+              setOpen(false);
+              return;
+            }
             if (value === "action:sound") {
               toggleEnabled();
               setOpen(false);
@@ -250,6 +260,16 @@ export function CommandMenu() {
                 {resolvedTheme === "dark" ? <SunIcon /> : <MoonIcon />}
                 <CommandItemText>
                   Switch to {resolvedTheme === "dark" ? "light" : "dark"} mode
+                </CommandItemText>
+              </CommandItem>
+              <CommandItem
+                value="action:renderer"
+                label="Switch chart renderer"
+                keywords={["renderer", "svg", "canvas", "vector", "bitmap", "echarts"]}
+              >
+                {renderer === "svg" ? <Grid2x2Icon /> : <SplineIcon />}
+                <CommandItemText>
+                  Switch to {renderer === "svg" ? "Canvas" : "SVG"} renderer
                 </CommandItemText>
               </CommandItem>
               <CommandItem
