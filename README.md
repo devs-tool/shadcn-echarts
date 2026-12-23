@@ -1,9 +1,13 @@
 # shadcn-echarts
 
-36 charts for React. They look like shadcn/ui. They run on Apache ECharts.
+Apache ECharts components styled for shadcn/ui — 36 charts across 2D and 3D/WebGL, automatic light/dark CSS token sync, and copy-and-own registry support.
+
+**[Live Demo](https://shadcn-echarts.vercel.app/)** · **[Browse 36 Charts](https://shadcn-echarts.vercel.app/charts)** · **[Blocks](https://shadcn-echarts.vercel.app/blocks)** · **[Docs](https://shadcn-echarts.vercel.app/docs)**
 
 <p align="center">
-  <img alt="shadcn-echarts live site" src="https://ex0ohfr6qm.ufs.sh/f/CSv6di4J8kPHSiP53T8vQ6hFqKocHJdX9YzwVeujANP0I35W" width="100%" />
+  <a href="https://shadcn-echarts.vercel.app/">
+    <img alt="shadcn-echarts live site" src="https://ex0ohfr6qm.ufs.sh/f/CSv6di4J8kPHSiP53T8vQ6hFqKocHJdX9YzwVeujANP0I35W" width="100%" />
+  </a>
 </p>
 
 <p align="center">
@@ -51,26 +55,7 @@
   </a>
 </p>
 
-Apache ECharts components styled for shadcn/ui — automatic light/dark mode sync, minimal defaults-only presets, and 36 chart types across 2D and 3D/WebGL. Install standalone copy-and-own source via the **shadcn GitHub registry** (zero library dependency) or as a **tree-shakeable npm package**.
-
-Maintained under **[@devs-tool](https://github.com/devs-tool)** by **[@noobships](https://github.com/noobships)**.
-
-See them live first: https://shadcn-echarts.vercel.app/
-
-If you use shadcn/ui and you need more charts, this is for you.
-If you use ECharts and you want ready React parts, this is also for you.
-
-- 36 charts: bar, line, area, pie, map, and more
-- Light mode and dark mode work on their own
-- The charts use your own colors
-- You copy the code into your project. You own it.
-- It can draw on Canvas, SVG, or WebGL for big data
-
-Try one chart:
-
-```bash
-pnpm dlx shadcn@latest add devs-tool/shadcn-echarts/bar-chart
-```
+Built for **shadcn/ui** users who need more chart types and **Apache ECharts** users who want ready-to-use React components. Install standalone copy-and-own source via the **shadcn GitHub registry** (zero library dependency) or as a **tree-shakeable npm package**.
 
 ## Features
 
@@ -78,16 +63,18 @@ pnpm dlx shadcn@latest add devs-tool/shadcn-echarts/bar-chart
 - **Automatic dark/light theme sync:** Reads shadcn CSS tokens (`--chart-1`..`--chart-5`, `--background`, `--foreground`, `--border`, `--popover`, etc., including `oklch` alpha) and tracks `.dark`/`.light`, `data-theme`, `data-mode`, `data-color-scheme`, and `prefers-color-scheme`.
 - **Defaults-only minimal preset:** Polished axes, grid spacing, series defaults, and HTML popover tooltips that never overwrite explicit user options (opt out anytime with `preset={false}`).
 - **Tree-shakeable npm package:** Unbundled ESM/CJS modules with lazy ECharts registration (`"sideEffects": false`), preserved `"use client"` directives, and full `node16`/`nodenext`/`bundler` TypeScript support.
-- **36 chart components:** 26 2D charts out of the box plus 10 3D/WebGL charts with optional `echarts-gl`.
+- **36 chart components:** 26 2D charts out of the box (Canvas or SVG) plus 10 3D/WebGL charts with optional `echarts-gl`.
 
 ## Installation
 
-### Option 1: shadcn GitHub Registry (copy-and-own, no package lock-in)
+### Option 1: shadcn GitHub Registry (Recommended)
 
-Install any chart directly from this repository using the shadcn CLI:
+Install any chart directly into your project with zero package lock-in:
 
 ```bash
 npx shadcn@latest add devs-tool/shadcn-echarts/bar-chart
+# or with pnpm
+pnpm dlx shadcn@latest add devs-tool/shadcn-echarts/bar-chart
 ```
 
 This automatically pulls the standalone base `chart` block (`Chart`, `ChartProvider`, theme/preset utilities, `useEChartsTheme`) and only installs `echarts` and `culori` (plus `echarts-gl` for 3D/GL charts) — **no dependency on `@devstool/shadcn-echarts`**.
@@ -102,15 +89,15 @@ npx shadcn@latest list devs-tool/shadcn-echarts
 npx shadcn@latest add devs-tool/shadcn-echarts/bar-chart --dry-run
 ```
 
-### Option 2: npm package (tree-shakeable library)
+### Option 2: npm Package
 
-If you prefer managing updates via npm:
+If you prefer managing updates via npm as a tree-shakeable library:
 
 ```bash
 pnpm add @devstool/shadcn-echarts echarts react
 ```
 
-## Quick Usage
+## Usage
 
 ```tsx
 // If installed via shadcn GitHub registry:
@@ -132,7 +119,7 @@ export function RevenueChart() {
 }
 ```
 
-### Global defaults with `ChartProvider`
+### Global Defaults with `ChartProvider`
 
 Wrap your app or dashboard layout in `ChartProvider` to configure defaults for all nested charts (instance props always win):
 
@@ -150,7 +137,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
 Supported defaults: `preset`, `theme`, `renderer`, `autoResize`, `animateOnMount`, and `animateOnMountDelayMs`.
 
-### First-load animation
+### First-Load Animation
 
 Charts with explicit series data animate on initial mount by default:
 
@@ -161,7 +148,7 @@ Charts with explicit series data animate on initial mount by default:
 <BarChart option={option} animateOnMount={false} />
 ```
 
-### Resolving CSS color tokens in custom options
+### Resolving CSS Color Tokens
 
 If you pass deeply customized options containing `var(...)`, `oklch(...)`, or `color-mix(...)` color strings, pre-resolve them with `resolveOptionColorTokens`:
 
@@ -171,7 +158,7 @@ import { resolveOptionColorTokens } from "@devstool/shadcn-echarts/themes";
 const safeOption = resolveOptionColorTokens(option);
 ```
 
-### Server-side SVG rendering (SSR)
+### Server-Side SVG Rendering (SSR)
 
 `renderToSVGString` and `renderToSVGStringWithTheme` register `SVGRenderer` automatically. Because the package is tree-shakeable and runs no global chart registrations on import, register the ECharts series and components your server option uses first:
 
@@ -201,7 +188,7 @@ const svg = renderToSVGString(
 | **2D Charts** | 26 | `area-chart`, `bar-chart`, `boxplot-chart`, `calendar-chart`, `candlestick-chart`, `chord-chart`, `custom-chart`, `funnel-chart`, `gauge-chart`, `geo-chart`, `graph-chart`, `heatmap-chart`, `line-chart`, `lines-chart`, `map-chart`, `matrix-chart`, `parallel-chart`, `pictorial-bar-chart`, `pie-chart`, `radar-chart`, `sankey-chart`, `scatter-chart`, `sunburst-chart`, `theme-river-chart`, `tree-chart`, `treemap-chart` |
 | **3D / WebGL** | 10 | `bar-3d-chart`, `globe-3d-chart`, `graph-gl-chart`, `line-3d-chart`, `lines-3d-chart`, `lines-gl-chart`, `map-3d-chart`, `scatter-3d-chart`, `scatter-gl-chart`, `surface-3d-chart` |
 
-### 3D / WebGL setup
+### 3D / WebGL Setup
 
 2D charts work out of the box with `echarts`. 3D/WebGL charts use `echarts-gl` as an optional peer dependency and lazily register their modules, shaders, and canvas-locked WebGL renderer on the client automatically (no manual `import "echarts-gl"` required, and safe with Next.js SSR):
 
@@ -230,7 +217,7 @@ Available skills in [`skills/`](./skills):
 
 See [the `/docs/skills` guide](./apps/www/content/docs/%28root%29/skills.mdx) for details.
 
-## Local Development
+## Development
 
 ### Requirements
 
@@ -263,7 +250,7 @@ pnpm registry:verify
 pnpm www:dev
 ```
 
-## Repository Layout
+### Repository Layout
 
 ```txt
 src/                 # Single source of truth: components, hooks, themes, presets, SSR
@@ -279,6 +266,8 @@ docs/                # Design specs (style, presets, theming) and release docs
 
 ## Links
 
+- **Live Demo:** [shadcn-echarts.vercel.app](https://shadcn-echarts.vercel.app/)
+- **Documentation:** [shadcn-echarts.vercel.app/docs](https://shadcn-echarts.vercel.app/docs)
 - **Repository:** [github.com/devs-tool/shadcn-echarts](https://github.com/devs-tool/shadcn-echarts)
 - **npm Package:** [@devstool/shadcn-echarts](https://www.npmjs.com/package/@devstool/shadcn-echarts)
 - **Demo Repository:** [github.com/devs-tool/shadcn-echarts-demo](https://github.com/devs-tool/shadcn-echarts-demo)
