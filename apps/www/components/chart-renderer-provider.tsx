@@ -11,10 +11,12 @@ const STORAGE_KEY = "shadcn-echarts:chart-renderer";
 const RENDERER_STORE_EVENT = "shadcn-echarts:chart-renderer-change";
 
 let memoryRenderer: ChartRenderer = DEFAULT_CHART_RENDERER;
+let preferMemoryRenderer = false;
 
 function subscribeRendererPreference(callback: () => void) {
   const handleStorage = (event: StorageEvent) => {
     if (event.key === null || event.key === STORAGE_KEY) {
+      preferMemoryRenderer = false;
       callback();
     }
   };
@@ -28,6 +30,9 @@ function subscribeRendererPreference(callback: () => void) {
 }
 
 function getRendererSnapshot(): ChartRenderer {
+  if (preferMemoryRenderer) {
+    return memoryRenderer;
+  }
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored === "canvas" || stored === "svg") {
@@ -68,8 +73,10 @@ export function ChartRendererProvider({
     memoryRenderer = next;
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
+      preferMemoryRenderer = false;
     } catch {
-      // Ignore storage errors in restricted contexts.
+      // Keep the in-memory selection when storage writes fail.
+      preferMemoryRenderer = true;
     }
     window.dispatchEvent(new Event(RENDERER_STORE_EVENT));
   }, []);
