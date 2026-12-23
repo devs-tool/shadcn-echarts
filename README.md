@@ -3,50 +3,50 @@
 36 charts for React. They look like shadcn/ui. They run on Apache ECharts.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/site-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/assets/site-light.png"><img alt="shadcn-echarts live site" src="docs/assets/site-light.png"></picture>
+  <img alt="shadcn-echarts live site" src="https://ex0ohfr6qm.ufs.sh/f/CSv6di4J8kPHSiP53T8vQ6hFqKocHJdX9YzwVeujANP0I35W" width="100%" />
 </p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@devstool/shadcn-echarts">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/npm/@devstool/shadcn-echarts.svg?variant=outline&font=geist&logo=npm&mode=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/npm/@devstool/shadcn-echarts.svg?variant=outline&font=geist&logo=npm&mode=light" />
-      <img alt="npm version" src="https://shieldcn.dev/npm/@devstool/shadcn-echarts.svg?variant=outline&font=geist&logo=npm&mode=dark" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/npm/@devstool/shadcn-echarts.svg?variant=default&font=geist&logo=npm&logoColor=black&mode=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/npm/@devstool/shadcn-echarts.svg?variant=default&font=geist&logo=npm&logoColor=white&mode=light" />
+      <img alt="npm version" src="https://shieldcn.dev/npm/@devstool/shadcn-echarts.svg?variant=default&font=geist&logo=npm&logoColor=white&mode=light" />
     </picture>
   </a>
   <a href="https://github.com/devs-tool/shadcn-echarts/actions/workflows/ci.yml">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/github/ci/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=light" />
-      <img alt="CI status" src="https://shieldcn.dev/github/ci/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=dark" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/github/ci/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=light" />
+      <img alt="CI status" src="https://shieldcn.dev/github/ci/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=light" />
     </picture>
   </a>
   <a href="./registry.json">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/registry-37%20items.svg?variant=outline&font=geist&logo=shadcnui&mode=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/badge/registry-37%20items.svg?variant=outline&font=geist&logo=shadcnui&mode=light" />
-      <img alt="shadcn registry items" src="https://shieldcn.dev/badge/registry-37%20items.svg?variant=outline&font=geist&logo=shadcnui&mode=dark" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/registry-37%20items.svg?variant=default&font=geist&logo=shadcnui&logoColor=black&mode=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/badge/registry-37%20items.svg?variant=default&font=geist&logo=shadcnui&logoColor=white&mode=light" />
+      <img alt="shadcn registry items" src="https://shieldcn.dev/badge/registry-37%20items.svg?variant=default&font=geist&logo=shadcnui&logoColor=white&mode=light" />
     </picture>
   </a>
   <a href="https://echarts.apache.org/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/echarts-v6.svg?variant=outline&font=geist&logo=apacheecharts&mode=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/badge/echarts-v6.svg?variant=outline&font=geist&logo=apacheecharts&mode=light" />
-      <img alt="Apache ECharts v6" src="https://shieldcn.dev/badge/echarts-v6.svg?variant=outline&font=geist&logo=apacheecharts&mode=dark" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/echarts-v6.svg?variant=default&font=geist&logo=apacheecharts&logoColor=black&mode=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/badge/echarts-v6.svg?variant=default&font=geist&logo=apacheecharts&logoColor=white&mode=light" />
+      <img alt="Apache ECharts v6" src="https://shieldcn.dev/badge/echarts-v6.svg?variant=default&font=geist&logo=apacheecharts&logoColor=white&mode=light" />
     </picture>
   </a>
   <a href="https://github.com/devs-tool/shadcn-echarts/stargazers">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/stars/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/github/stars/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=light" />
-      <img alt="GitHub stars" src="https://shieldcn.dev/github/stars/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=dark" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/stars/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/github/stars/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=light" />
+      <img alt="GitHub stars" src="https://shieldcn.dev/github/stars/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=light" />
     </picture>
   </a>
   <a href="./LICENSE">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/license/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/github/license/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=light" />
-      <img alt="MIT License" src="https://shieldcn.dev/github/license/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=dark" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/license/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/github/license/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=light" />
+      <img alt="MIT License" src="https://shieldcn.dev/github/license/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=light" />
     </picture>
   </a>
 </p>
@@ -68,7 +68,9 @@ If you use ECharts and you want ready React parts, this is also for you.
 
 Try one chart:
 
+```bash
 pnpm dlx shadcn@latest add devs-tool/shadcn-echarts/bar-chart
+```
 
 ## Features
 
@@ -207,7 +209,11 @@ const svg = renderToSVGString(
 pnpm add echarts-gl
 ```
 
-Or install any 3D chart directly from the registry (`npx shadcn@latest add devs-tool/shadcn-echarts/globe-3d-chart`), which pulls `echarts-gl@^2.1.0` automatically.
+Or install any 3D chart directly from the registry, which pulls `echarts-gl@^2.1.0` automatically:
+
+```bash
+npx shadcn@latest add devs-tool/shadcn-echarts/globe-3d-chart
+```
 
 ## Agent Skills
 
