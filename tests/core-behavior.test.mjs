@@ -1,12 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { createElement } from 'react'
+import React, { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import * as echarts from 'echarts/core'
 import { BarChart as EChartsBarChart } from 'echarts/charts'
 import { GridComponent } from 'echarts/components'
 import {
+  ChartProvider,
   Lines3DChart,
   applyMinimalPreset,
   buildEChartsTheme,
@@ -14,6 +15,7 @@ import {
   renderToSVGString,
   resolveColor,
   resolveOptionColorTokens,
+  useChartDefaults,
 } from '../dist/index.js'
 import { createGLChartRegistrar } from '../dist/components/gl-chart.js'
 
@@ -640,5 +642,52 @@ test('Lines3DChart omits Grid3DComponent and guards cartesian3D/grid3D options c
   )
   assert.doesNotMatch(globeHtml, /cartesian3d-unsupported/)
 })
+
+test('ChartProvider propagates renderer="svg" and memoizes its context value', () => {
+  function DefaultsConsumer() {
+    const defaults = useChartDefaults()
+    return createElement('span', { 'data-renderer': defaults.renderer ?? '' })
+  }
+
+  const html = renderToStaticMarkup(
+    createElement(ChartProvider, { renderer: 'svg' }, createElement(DefaultsConsumer)),
+  )
+  assert.match(html, /data-renderer="svg"/)
+
+  const internals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE
+  const prevDispatcher = internals.H
+  let cachedDeps = null
+  let cachedValue = null
+  internals.H = {
+    useMemo(factory, deps) {
+      if (
+        cachedDeps &&
+        deps &&
+        cachedDeps.length === deps.length &&
+        deps.every((dep, idx) => Object.is(dep, cachedDeps[idx]))
+      ) {
+        return cachedValue
+      }
+      cachedDeps = deps
+      cachedValue = factory()
+      return cachedValue
+    },
+  }
+
+  try {
+    const child = createElement('div')
+    const first = ChartProvider({ renderer: 'svg', children: child })
+    const second = ChartProvider({ renderer: 'svg', children: child })
+    const third = ChartProvider({ renderer: 'canvas', children: child })
+
+    assert.equal(first.props.value.renderer, 'svg')
+    assert.strictEqual(first.props.value, second.props.value)
+    assert.notStrictEqual(first.props.value, third.props.value)
+    assert.equal(third.props.value.renderer, 'canvas')
+  } finally {
+    internals.H = prevDispatcher
+  }
+})
+
 
 

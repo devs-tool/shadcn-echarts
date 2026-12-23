@@ -7,7 +7,7 @@
 
 'use client'
 
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useMemo } from 'react'
 import type { ReactNode } from 'react'
 
 /**
@@ -47,9 +47,29 @@ export interface ChartProviderProps extends ChartDefaults {
  * </ChartProvider>
  * ```
  */
-export function ChartProvider({ children, ...defaults }: ChartProviderProps): React.JSX.Element {
+export function ChartProvider({
+  children,
+  preset,
+  theme,
+  renderer,
+  autoResize,
+  animateOnMount,
+  animateOnMountDelayMs,
+}: ChartProviderProps): React.JSX.Element {
+  const value = useMemo<ChartDefaults>(
+    () => ({
+      preset,
+      theme,
+      renderer,
+      autoResize,
+      animateOnMount,
+      animateOnMountDelayMs,
+    }),
+    [preset, theme, renderer, autoResize, animateOnMount, animateOnMountDelayMs],
+  )
+
   return (
-    <ChartDefaultsContext.Provider value={defaults}>
+    <ChartDefaultsContext.Provider value={value}>
       {children}
     </ChartDefaultsContext.Provider>
   )

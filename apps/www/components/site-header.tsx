@@ -2,9 +2,12 @@
 
 import {
   CheckIcon,
+  ChevronDownIcon,
   EqualIcon,
+  Grid2x2Icon,
   MonitorIcon,
   MoonIcon,
+  SplineIcon,
   SunIcon,
   Volume2Icon,
   VolumeXIcon,
@@ -15,6 +18,10 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import * as React from "react";
 
+import {
+  type ChartRenderer,
+  useChartRenderer,
+} from "@/components/chart-renderer-provider";
 import { CommandMenu } from "@/components/command-menu";
 import { BrandSlash, DevstoolMark, GitHubIcon } from "@/components/logo";
 import { useAppSound } from "@/components/sound-provider";
@@ -30,7 +37,9 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -58,10 +67,27 @@ const THEME_OPTIONS = [
   { id: "system", label: "System", icon: MonitorIcon },
 ] as const;
 
+const RENDERER_OPTIONS = [
+  {
+    id: "svg",
+    label: "SVG",
+    description: "Crisp vectors",
+    icon: SplineIcon,
+  },
+  {
+    id: "canvas",
+    label: "Canvas",
+    description: "High-density bitmap",
+    icon: Grid2x2Icon,
+  },
+] as const;
+
 export function SiteHeader() {
   const pathname = usePathname() ?? "/";
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
+  const { renderer, setRenderer } = useChartRenderer();
+  const activeRenderer: ChartRenderer = mounted ? renderer : "svg";
   const { enabled: soundEnabled, toggleEnabled } = useAppSound();
   const feedback = useFeedback("toggle");
   const [mobileOpen, setMobileOpen] = React.useState(false);
@@ -143,6 +169,37 @@ export function SiteHeader() {
                       </Link>
                     ))}
                   </div>
+                  <div className="space-y-1.5">
+                    <p className="px-2 text-xs font-medium text-muted-foreground">
+                      2D Renderer
+                    </p>
+                    <div className="grid grid-cols-2 gap-1.5 px-2">
+                      {RENDERER_OPTIONS.map(({ id, label, icon: Icon }) => {
+                        const active = activeRenderer === id;
+                        return (
+                          <Button
+                            key={id}
+                            type="button"
+                            variant={active ? "secondary" : "outline"}
+                            size="sm"
+                            data-sound="custom"
+                            aria-pressed={active}
+                            onClick={() => {
+                              if (active) {
+                                return;
+                              }
+                              feedback("toggle");
+                              setRenderer(id);
+                            }}
+                            className="justify-start gap-1.5 font-mono text-[11px]"
+                          >
+                            <Icon className="size-3.5" />
+                            <span>{label}</span>
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  </div>
                   <div className="space-y-0.5">
                     <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">
                       Getting started
@@ -212,7 +269,7 @@ export function SiteHeader() {
             <BrandSlash className="size-4" />
             <Link
               href={ROUTES.HOME}
-              className="text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
+              className="whitespace-nowrap text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
             >
               {SITE.name}
             </Link>
@@ -297,6 +354,54 @@ export function SiteHeader() {
               {soundEnabled ? "Sound on" : "Sound muted"}
             </TooltipContent>
           </Tooltip>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  data-sound="custom"
+                  aria-label={`Chart renderer: ${activeRenderer === "svg" ? "SVG" : "Canvas"}`}
+                  className="hidden gap-1 px-2 font-mono text-[11px] font-medium text-foreground/80 hover:text-foreground sm:inline-flex"
+                >
+                  <span>{activeRenderer === "svg" ? "SVG" : "Canvas"}</span>
+                  <ChevronDownIcon className="size-3 text-muted-foreground" />
+                </Button>
+              }
+            />
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>2D Renderer</DropdownMenuLabel>
+                {RENDERER_OPTIONS.map(({ id, label, description, icon: Icon }) => {
+                  const active = activeRenderer === id;
+                  return (
+                    <DropdownMenuItem
+                      key={id}
+                      data-sound="custom"
+                      onClick={() => {
+                        if (active) {
+                          return;
+                        }
+                        feedback("toggle");
+                        setRenderer(id);
+                      }}
+                    >
+                      <Icon className="size-4" />
+                      <div className="flex flex-1 flex-col">
+                        <span className="leading-tight font-medium">{label}</span>
+                        <span className="text-[11px] leading-tight text-muted-foreground">
+                          {description}
+                        </span>
+                      </div>
+                      {active ? <CheckIcon className="size-3.5" /> : null}
+                    </DropdownMenuItem>
+                  );
+                })}
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <DropdownMenu>
             <DropdownMenuTrigger

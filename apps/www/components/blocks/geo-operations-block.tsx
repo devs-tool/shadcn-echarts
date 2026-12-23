@@ -20,6 +20,7 @@ import {
   useBlockViewport,
 } from "@/components/blocks/block-viewport-context";
 import { ChartFrame } from "@/components/chart-frame";
+import { useChartRenderer } from "@/components/chart-renderer-provider";
 import {
   ensureRegionsMapRegistered,
   USA_MAP_NAME,
@@ -129,6 +130,7 @@ export function GeoOperationsBlock() {
   ensureRegionsMapRegistered();
   const tokens = useMonochromeTokens();
   const soundEvents = useChartSoundEvents();
+  const { renderer } = useChartRenderer();
   const viewport = useBlockViewport();
   const [sidebarOpen, setSidebarOpen] = useBlockSidebarOpen();
   const [corridor, setCorridor] = React.useState<CorridorFilter>("all");
@@ -186,13 +188,13 @@ export function GeoOperationsBlock() {
             period: 5,
             symbolSize: 4,
             color: tokens.chart1,
-            trailLength: 0.25,
+            trailLength: renderer === "canvas" ? 0.25 : 0,
           },
           data: visibleRoutes.map((route) => ({ coords: route.coords })),
         },
       ],
     }),
-    [tokens, visibleRoutes],
+    [tokens, visibleRoutes, renderer],
   );
 
   const popBarOption = React.useMemo(
