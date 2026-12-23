@@ -15,8 +15,10 @@ let preferMemoryRenderer = false;
 
 function subscribeRendererPreference(callback: () => void) {
   const handleStorage = (event: StorageEvent) => {
+    if (preferMemoryRenderer) {
+      return;
+    }
     if (event.key === null || event.key === STORAGE_KEY) {
-      preferMemoryRenderer = false;
       callback();
     }
   };
