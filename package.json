@@ -1,6 +1,6 @@
 {
   "name": "@devstool/shadcn-echarts",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Apache ECharts charts styled to match shadcn/ui's design language with full dark/light mode support",
   "type": "module",
   "main": "./dist/index.cjs",
