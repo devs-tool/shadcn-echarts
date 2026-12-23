@@ -1,67 +1,76 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/header/grid.svg?title=shadcn-echarts&subtitle=Apache+ECharts+components+for+shadcn%2Fui&font=geist&align=center&border=true&mode=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/header/grid.svg?title=shadcn-echarts&subtitle=Apache+ECharts+components+for+shadcn%2Fui&font=geist&align=center&border=true&mode=light" />
-    <img alt="shadcn-echarts — Apache ECharts components for shadcn/ui" src="https://shieldcn.dev/header/grid.svg?title=shadcn-echarts&subtitle=Apache+ECharts+components+for+shadcn%2Fui&font=geist&align=center&border=true&mode=dark" width="100%" />
-  </picture>
-</p>
+# ◢ shadcn-echarts
 
-<p align="center">
+36 charts for React — 26 2D and 10 3D/WebGL. They look like shadcn/ui. They run on Apache ECharts.
+
+<div align="left">
   <a href="https://www.npmjs.com/package/@devstool/shadcn-echarts">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/npm/@devstool/shadcn-echarts.svg?variant=outline&font=geist&logo=npm&mode=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/npm/@devstool/shadcn-echarts.svg?variant=outline&font=geist&logo=npm&mode=light" />
-      <img alt="npm version" src="https://shieldcn.dev/npm/@devstool/shadcn-echarts.svg?variant=outline&font=geist&logo=npm&mode=dark" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/npm/@devstool/shadcn-echarts.svg?variant=default&font=geist&logo=npm&logoColor=black&mode=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/npm/@devstool/shadcn-echarts.svg?variant=default&font=geist&logo=npm&logoColor=white&mode=light" />
+      <img alt="npm version" src="https://shieldcn.dev/npm/@devstool/shadcn-echarts.svg?variant=default&font=geist&logo=npm&logoColor=white&mode=light" />
     </picture>
   </a>
   <a href="https://github.com/devs-tool/shadcn-echarts/actions/workflows/ci.yml">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/github/ci/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=light" />
-      <img alt="CI status" src="https://shieldcn.dev/github/ci/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=dark" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/github/ci/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=light" />
+      <img alt="CI status" src="https://shieldcn.dev/github/ci/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=light" />
     </picture>
   </a>
   <a href="./registry.json">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/registry-37%20items.svg?variant=outline&font=geist&logo=shadcnui&mode=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/badge/registry-37%20items.svg?variant=outline&font=geist&logo=shadcnui&mode=light" />
-      <img alt="shadcn registry items" src="https://shieldcn.dev/badge/registry-37%20items.svg?variant=outline&font=geist&logo=shadcnui&mode=dark" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/registry-37%20items.svg?variant=default&font=geist&logo=shadcnui&logoColor=black&mode=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/badge/registry-37%20items.svg?variant=default&font=geist&logo=shadcnui&logoColor=white&mode=light" />
+      <img alt="shadcn registry items" src="https://shieldcn.dev/badge/registry-37%20items.svg?variant=default&font=geist&logo=shadcnui&logoColor=white&mode=light" />
     </picture>
   </a>
   <a href="https://echarts.apache.org/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/echarts-v6.svg?variant=outline&font=geist&logo=apacheecharts&mode=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/badge/echarts-v6.svg?variant=outline&font=geist&logo=apacheecharts&mode=light" />
-      <img alt="Apache ECharts v6" src="https://shieldcn.dev/badge/echarts-v6.svg?variant=outline&font=geist&logo=apacheecharts&mode=dark" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/echarts-v6.svg?variant=default&font=geist&logo=apacheecharts&logoColor=black&mode=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/badge/echarts-v6.svg?variant=default&font=geist&logo=apacheecharts&logoColor=white&mode=light" />
+      <img alt="Apache ECharts v6" src="https://shieldcn.dev/badge/echarts-v6.svg?variant=default&font=geist&logo=apacheecharts&logoColor=white&mode=light" />
     </picture>
   </a>
   <a href="https://github.com/devs-tool/shadcn-echarts/stargazers">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/stars/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/github/stars/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=light" />
-      <img alt="GitHub stars" src="https://shieldcn.dev/github/stars/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=dark" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/stars/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/github/stars/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=light" />
+      <img alt="GitHub stars" src="https://shieldcn.dev/github/stars/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=light" />
     </picture>
   </a>
   <a href="./LICENSE">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/license/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/github/license/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=light" />
-      <img alt="MIT License" src="https://shieldcn.dev/github/license/devs-tool/shadcn-echarts.svg?variant=outline&font=geist&mode=dark" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/license/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/github/license/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=light" />
+      <img alt="MIT License" src="https://shieldcn.dev/github/license/devs-tool/shadcn-echarts.svg?variant=default&font=geist&mode=light" />
     </picture>
   </a>
-</p>
+</div>
 
-Apache ECharts components styled for shadcn/ui — automatic light/dark mode sync, minimal defaults-only presets, and 36 chart types across 2D and 3D/WebGL. Install standalone copy-and-own source via the **shadcn GitHub registry** (zero library dependency) or as a **tree-shakeable npm package**.
+## Live demo
 
-Maintained under **[@devs-tool](https://github.com/devs-tool)** by **[@noobships](https://github.com/noobships)**.
+<a href="https://shadcn-echarts.vercel.app/" target="_blank" rel="noopener noreferrer">
+  <img alt="shadcn-echarts live site" src="https://ex0ohfr6qm.ufs.sh/f/CSv6di4J8kPHSiP53T8vQ6hFqKocHJdX9YzwVeujANP0I35W" width="100%" />
+</a>
 
-## Features
+See them live first: https://shadcn-echarts.vercel.app/
 
-- **Copy-and-own shadcn registry:** Install directly from GitHub with zero `@devstool/shadcn-echarts` dependency. Files install to `@components/charts/*`, `@lib/shadcn-echarts/*`, and `@hooks/use-echarts-theme.ts` so they never collide with shadcn's Recharts `ui/chart.tsx`.
-- **Automatic dark/light theme sync:** Reads shadcn CSS tokens (`--chart-1`..`--chart-5`, `--background`, `--foreground`, `--border`, `--popover`, etc., including `oklch` alpha) and tracks `.dark`/`.light`, `data-theme`, `data-mode`, `data-color-scheme`, and `prefers-color-scheme`.
-- **Defaults-only minimal preset:** Polished axes, grid spacing, series defaults, and HTML popover tooltips that never overwrite explicit user options (opt out anytime with `preset={false}`).
-- **Tree-shakeable npm package:** Unbundled ESM/CJS modules with lazy ECharts registration (`"sideEffects": false`), preserved `"use client"` directives, and full `node16`/`nodenext`/`bundler` TypeScript support.
-- **36 chart components:** 26 2D charts out of the box plus 10 3D/WebGL charts with optional `echarts-gl`.
+## Who it is for
+
+If you use shadcn/ui and you need more charts, this is for you.
+If you use ECharts and you want ready React parts, this is also for you.
+
+- 36 charts: bar, line, area, pie, map, and more
+- Light mode and dark mode work on their own
+- The charts use your own colors
+- You copy the code into your project. You own it.
+- It can draw on Canvas, SVG, or WebGL for big data
+
+Try one chart:
+
+```bash
+pnpm dlx shadcn@latest add devs-tool/shadcn-echarts/bar-chart
+```
 
 ## Installation
 
@@ -93,7 +102,7 @@ If you prefer managing updates via npm:
 pnpm add @devstool/shadcn-echarts echarts react
 ```
 
-## Quick Usage
+## Quick usage
 
 ```tsx
 // If installed via shadcn GitHub registry:
@@ -176,10 +185,18 @@ const svg = renderToSVGString(
 );
 ```
 
-## Charts Included (36)
+## Features
+
+- **Copy-and-own shadcn registry:** Install directly from GitHub with zero `@devstool/shadcn-echarts` dependency. Files install to `@components/charts/*`, `@lib/shadcn-echarts/*`, and `@hooks/use-echarts-theme.ts` so they never collide with shadcn's Recharts `ui/chart.tsx`.
+- **Automatic dark/light theme sync:** Reads shadcn CSS tokens (`--chart-1`..`--chart-5`, `--background`, `--foreground`, `--border`, `--popover`, etc., including `oklch` alpha) and tracks `.dark`/`.light`, `data-theme`, `data-mode`, `data-color-scheme`, and `prefers-color-scheme`.
+- **Defaults-only minimal preset:** Polished axes, grid spacing, series defaults, and HTML popover tooltips that never overwrite explicit user options (opt out anytime with `preset={false}`).
+- **Tree-shakeable npm package:** Unbundled ESM/CJS modules with lazy ECharts registration (`"sideEffects": false`), preserved `"use client"` directives, and full `node16`/`nodenext`/`bundler` TypeScript support.
+- **36 chart components:** 26 2D charts out of the box plus 10 3D/WebGL charts with optional `echarts-gl`.
+
+## Charts included (36)
 
 | Category | Count | Registry / Component Names |
-| --- | :---: | --- |
+| --- | --- | --- |
 | **Base** | 1 | `chart` (`Chart`, `ChartProvider`, themes, presets, `useEChartsTheme`) |
 | **2D Charts** | 26 | `area-chart`, `bar-chart`, `boxplot-chart`, `calendar-chart`, `candlestick-chart`, `chord-chart`, `custom-chart`, `funnel-chart`, `gauge-chart`, `geo-chart`, `graph-chart`, `heatmap-chart`, `line-chart`, `lines-chart`, `map-chart`, `matrix-chart`, `parallel-chart`, `pictorial-bar-chart`, `pie-chart`, `radar-chart`, `sankey-chart`, `scatter-chart`, `sunburst-chart`, `theme-river-chart`, `tree-chart`, `treemap-chart` |
 | **3D / WebGL** | 10 | `bar-3d-chart`, `globe-3d-chart`, `graph-gl-chart`, `line-3d-chart`, `lines-3d-chart`, `lines-gl-chart`, `map-3d-chart`, `scatter-3d-chart`, `scatter-gl-chart`, `surface-3d-chart` |
@@ -192,9 +209,13 @@ const svg = renderToSVGString(
 pnpm add echarts-gl
 ```
 
-Or install any 3D chart directly from the registry (`npx shadcn@latest add devs-tool/shadcn-echarts/globe-3d-chart`), which pulls `echarts-gl@^2.1.0` automatically.
+Or install any 3D chart directly from the registry, which pulls `echarts-gl@^2.1.0` automatically:
 
-## Agent Skills
+```bash
+npx shadcn@latest add devs-tool/shadcn-echarts/globe-3d-chart
+```
+
+## Agent skills
 
 Install official `skills.sh` skills so AI coding agents know the standalone registry targets, OKLCH CSS token syncing, 26 2D recipes, SSR SVG output, and 10 `echarts-gl` WebGL components:
 
@@ -209,14 +230,14 @@ Available skills in [`skills/`](./skills):
 
 See [the `/docs/skills` guide](./apps/www/content/docs/%28root%29/skills.mdx) for details.
 
-## Local Development
+## Local development
 
 ### Requirements
 
 - **Node.js:** `22.18+` or `24.11+` (Node 24 LTS recommended for local builds; published package supports Node `20+`)
 - **pnpm:** `10+`
 
-### Common Commands
+### Common commands
 
 ```bash
 # Install workspace dependencies
@@ -242,7 +263,7 @@ pnpm registry:verify
 pnpm www:dev
 ```
 
-## Repository Layout
+### Repository layout
 
 ```txt
 src/                 # Single source of truth: components, hooks, themes, presets, SSR
@@ -258,6 +279,7 @@ docs/                # Design specs (style, presets, theming) and release docs
 
 ## Links
 
+- **Live Demo:** [shadcn-echarts.vercel.app](https://shadcn-echarts.vercel.app/)
 - **Repository:** [github.com/devs-tool/shadcn-echarts](https://github.com/devs-tool/shadcn-echarts)
 - **npm Package:** [@devstool/shadcn-echarts](https://www.npmjs.com/package/@devstool/shadcn-echarts)
 - **Demo Repository:** [github.com/devs-tool/shadcn-echarts-demo](https://github.com/devs-tool/shadcn-echarts-demo)
