@@ -1,6 +1,6 @@
-# shadcn-echarts
+# ◢ shadcn-echarts
 
-36 charts for React. They look like shadcn/ui. They run on Apache ECharts.
+36 charts for React — 26 2D and 10 3D/WebGL. They look like shadcn/ui. They run on Apache ECharts.
 
 <div align="left">
   <a href="https://www.npmjs.com/package/@devstool/shadcn-echarts">
